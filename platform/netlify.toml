@@ -1,0 +1,9 @@
+# Netlify builds the Next.js app from this folder (the site's base directory is essarnooristani/platform).
+[build]
+  command = "npm run build"
+  publish = ".next"
+  # the repo holds other projects too: skip the build unless something in this folder changed
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ."
+
+[build.environment]
+  NODE_VERSION = "22"
