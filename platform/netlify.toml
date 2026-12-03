@@ -7,3 +7,7 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+# Netlify's Next.js runtime: without it the raw .next folder is published as static files and every page is a 404
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
