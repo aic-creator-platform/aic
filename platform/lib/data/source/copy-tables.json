@@ -1,0 +1,5510 @@
+{
+ "States: pill text and tooltip": {
+  "head": [
+   "State",
+   "Pill",
+   "Tooltip"
+  ],
+  "rows": [
+   [
+    "Settling",
+    "Settling",
+    "Still inside its 14 day window, so this figure can still change."
+   ],
+   [
+    "Final",
+    "Final",
+    "Its 14 day window has closed, so this figure won't change."
+   ],
+   [
+    "Projected",
+    "no pill; \"about\" before the figure",
+    "An estimate of where settling figures are likely to end up. Never used on a statement."
+   ],
+   [
+    "Locked",
+    "Locked",
+    "This statement is closed. It is the record for the month."
+   ],
+   [
+    "Adjustment",
+    "Adjustment",
+    "A change your admin added, such as a refund."
+   ],
+   [
+    "Failed",
+    "Failed",
+    "The last Amazon sync didn't finish. Figures are from the last good sync."
+   ]
+  ]
+ },
+ "Creators section (id for-creators)": {
+  "head": [
+   "Name",
+   "Role line"
+  ],
+  "rows": [
+   [
+    "Imani Brooks",
+    "ManyChat, Haverly Skin"
+   ],
+   [
+    "Theo Lindqvist",
+    "Facebook bio button, Northfield Naturals"
+   ],
+   [
+    "Marcus Webb",
+    "Link-in-bio, Haverly Skin"
+   ],
+   [
+    "Jade Okafor",
+    "ManyChat, Northfield Naturals"
+   ],
+   [
+    "Priya Raman",
+    "Link-in-bio, Haverly Skin"
+   ],
+   [
+    "Lena Morales",
+    "Facebook bio button, Northfield Naturals"
+   ],
+   [
+    "Sadie Quinn",
+    "ManyChat, Haverly Skin"
+   ],
+   [
+    "Ana Ferreira",
+    "Link-in-bio, Northfield Naturals"
+   ]
+  ]
+ },
+ "Invite card": {
+  "head": [
+   "Placement",
+   "Rate"
+  ],
+  "rows": [
+   [
+    "ManyChat",
+    "10%"
+   ],
+   [
+    "Link-in-bio",
+    "8%"
+   ],
+   [
+    "Facebook bio button",
+    "6%"
+   ]
+  ]
+ },
+ "Overview (admin-overview.html)": {
+  "head": [
+   "Tile",
+   "Meta line"
+  ],
+  "rows": [
+   [
+    "Sales",
+    "\"+$X settling\""
+   ],
+   [
+    "Clicks",
+    "\"Counted at the click\""
+   ],
+   [
+    "Creators active",
+    "\"of 214\""
+   ],
+   [
+    "Items needing action",
+    "\"Across 4 lists\""
+   ]
+  ]
+ },
+ "Commission rules (admin-commissions.html)": {
+  "head": [
+   "Row",
+   "Value",
+   "Action"
+  ],
+  "rows": [
+   [
+    "ManyChat",
+    "12%",
+    "Save"
+   ],
+   [
+    "Link-in-bio",
+    "10%",
+    "Save"
+   ],
+   [
+    "Facebook bio button",
+    "8%",
+    "Save"
+   ],
+   [
+    "Monthly retainer",
+    "$500.00",
+    "Save"
+   ]
+  ]
+ },
+ "Statement (admin document view)": {
+  "head": [
+   "Line",
+   "Amount"
+  ],
+  "rows": [
+   [
+    "Commission, ManyChat, 12% of $2,938.33",
+    "$352.60"
+   ],
+   [
+    "Commission, Link-in-bio, 10% of $2,389.00",
+    "$238.90"
+   ],
+   [
+    "Commission, Facebook bio button, 8% of $1,466.25",
+    "$117.30"
+   ],
+   [
+    "Retainer, October",
+    "$500.00"
+   ],
+   [
+    "Refund adjustment, Haverly Skin orders (brick)",
+    "−$22.40"
+   ],
+   [
+    "Total",
+    "$1,186.40"
+   ]
+  ]
+ },
+ "Overview (brand-overview.html) / Figure, per view": {
+  "head": [
+   "View",
+   "Label",
+   "Line under the figure"
+  ],
+  "rows": [
+   [
+    "Final",
+    "\"Final sales from creators\"",
+    "\"$19,870.15 more is still settling from clicks in the last 14 days.\""
+   ],
+   [
+    "Settling",
+    "\"Sales from creators, with settling\"",
+    "\"$19,870.15 of it is still settling from clicks in the last 14 days.\""
+   ],
+   [
+    "Projected",
+    "\"Projected sales from creators\", figure as \"about $X\"",
+    "\"An estimate. Final so far: $28,346.25.\""
+   ]
+  ]
+ },
+ "Overview (brand-overview.html) / KPI tiles": {
+  "head": [
+   "Tile",
+   "Meta line"
+  ],
+  "rows": [
+   [
+    "Clicks",
+    "\"Counted at the click\""
+   ],
+   [
+    "Detail page views",
+    "\"+3,852 settling\""
+   ],
+   [
+    "Add to carts",
+    "\"+972 settling\""
+   ],
+   [
+    "Purchases",
+    "\"+502 settling\""
+   ],
+   [
+    "Units sold",
+    "\"+584 settling\""
+   ],
+   [
+    "Sales",
+    "\"+$19,870 settling\""
+   ]
+  ]
+ },
+ "Statements (creator-statements.html) / Statement view (creator)": {
+  "head": [
+   "Line",
+   "Amount"
+  ],
+  "rows": [
+   [
+    "Commission, ManyChat, 12% of $3,000.83",
+    "$360.10"
+   ],
+   [
+    "Commission, Link-in-bio, 10% of $2,235.00",
+    "$223.50"
+   ],
+   [
+    "Commission, Facebook bio button, 8% of $1,540.00",
+    "$123.20"
+   ],
+   [
+    "Retainer, November",
+    "$500.00"
+   ],
+   [
+    "Total",
+    "$1,206.80"
+   ]
+  ]
+ },
+ "Alt text (every image slot)": {
+  "head": [
+   "File",
+   "Used for",
+   "Alt when it stands alone"
+  ],
+  "rows": [
+   [
+    "creators/creator-gimbal-grey.jpg (4:5)",
+    "Imani Brooks: hero creator card, login panel",
+    "\"Imani Brooks smiling, holding a camera on a gimbal\""
+   ],
+   [
+    "creators/creator-gimbal-grey-square.jpg",
+    "Imani Brooks: avatar, proof strip",
+    "\"Imani Brooks smiling, holding a camera rig\""
+   ],
+   [
+    "creators/creator-red-hair-beanie.jpg",
+    "Sadie Quinn",
+    "\"Sadie Quinn in a blue beanie, taking a selfie at home\""
+   ],
+   [
+    "creators/creator-hand-chin-teal.jpg",
+    "Marcus Webb",
+    "\"Marcus Webb smiling, chin resting on his hand\""
+   ],
+   [
+    "creators/creator-curls-outdoor.jpg",
+    "Ana Ferreira",
+    "\"Ana Ferreira laughing in the sun\""
+   ],
+   [
+    "creators/creator-glasses-green-tee.jpg",
+    "Theo Lindqvist",
+    "\"Theo Lindqvist in glasses and a green T-shirt, smiling\""
+   ],
+   [
+    "creators/creator-long-hair-park.jpg",
+    "Priya Raman",
+    "\"Priya Raman smiling outdoors\""
+   ],
+   [
+    "creators/creator-sunset-curls.jpg",
+    "Jade Okafor",
+    "\"Jade Okafor smiling at sunset\""
+   ],
+   [
+    "creators/creator-phone-call-cream.jpg",
+    "Lena Morales",
+    "\"Lena Morales smiling on a phone call at home\""
+   ],
+   [
+    "people/person-black-jacket.jpg",
+    "the brand user's top bar avatar",
+    "\"\" (it sits inside the \"Your account\" button)"
+   ],
+   [
+    "products/product-amber-dropper.jpg",
+    "Vitamin C serum, Haverly Skin",
+    "\"Amber glass dropper bottle of Vitamin C serum\""
+   ],
+   [
+    "products/product-frosted-jar.jpg",
+    "Retinol night cream, Haverly Skin",
+    "\"Frosted glass jar of Retinol night cream beside its box\""
+   ],
+   [
+    "products/product-capsule-bottle.jpg",
+    "Magnesium capsules, Northfield Naturals (invite card)",
+    "\"Bottle of Northfield Naturals magnesium capsules\""
+   ],
+   [
+    "products/product-black-jar.jpg",
+    "Plant protein powder, Northfield Naturals",
+    "\"Black tub of Northfield Naturals plant protein powder\""
+   ],
+   [
+    "Footer background photo",
+    "decorative",
+    "\"\""
+   ]
+  ]
+ },
+ "Strings confirmed or replaced": {
+  "head": [
+   "String as built",
+   "Where",
+   "Verdict",
+   "Use"
+  ],
+  "rows": [
+   [
+    "\"2 units through ManyChat\"",
+    "Hero sale card, under \"Vitamin C serum\" (index and the 390 menu glimpse)",
+    "Confirmed",
+    "\"2 units through ManyChat\". It matches the How it works crop (\"Vitamin C serum, 2 units\") and the ManyChat link the story follows."
+   ],
+   [
+    "\"Day 14 of 14\"",
+    "Home 14-day line, sale card, at rest and on the last segment, beside the Final pill",
+    "Confirmed",
+    "\"Day n of 14\" while scrubbing, \"Day 14 of 14\" with Final at the end. It agrees with the hero thread's \"Day 14, final\". The day buttons keep \"Day n of 14\" as their names."
+   ],
+   [
+    "\"3,852 still settling\"",
+    "Brand overview KPI tiles, Settling view",
+    "Confirmed",
+    "\"3,852 still settling\" (money tiles: \"$19,870 still settling\"). Final view keeps \"+3,852 settling\"."
+   ],
+   [
+    "\"$9,021 settling\"",
+    "Placements rows, Settling view",
+    "Replaced",
+    "\"$9,021 still settling\", to match the tiles in the same view. Final view keeps \"+$9,021 settling\"."
+   ],
+   [
+    "\"$21,890 so far\"",
+    "Placements rows and KPI tiles, Projected view",
+    "Replaced",
+    "\"$21,890 reported so far\". The KPI tiles take the same ending after their figure. In the same view the figure line says \"Final so far: $28,346.25\", which counts final sales only, so a bare \"so far\" read as two different numbers. \"Reported so far\" is the window bar's own wording."
+   ],
+   [
+    "Chart readout split",
+    "Brand overview chart head, hover and focus",
+    "Replaced, see below",
+    ""
+   ],
+   [
+    "\"Copy did not work here\"",
+    "Share report toast (brand overview)",
+    "Replaced",
+    "\"The link didn't copy. Copy it from your browser's address bar.\""
+   ],
+   [
+    "\"Copy did not work here. Press and hold the link to copy it.\"",
+    "Copy a link sheet and link rows, status line",
+    "Replaced",
+    "\"That didn't copy. Select the link and copy it yourself.\" Selecting covers press and hold on a phone and a mouse on a desktop."
+   ]
+  ]
+ },
+ "Page sizes and pager strings": {
+  "head": [
+   "Table",
+   "Rows written",
+   "Default sort",
+   "Pager"
+  ],
+  "rows": [
+   [
+    "Admin creators, All",
+    "20",
+    "Final sales, highest first",
+    "\"1 to 20 of 214\""
+   ],
+   [
+    "Admin creators, Active chip",
+    "the same 20",
+    "Final sales, highest first",
+    "\"1 to 20 of 199\""
+   ],
+   [
+    "Admin creators, Invited chip",
+    "9",
+    "Name, A to Z",
+    "\"1 to 9 of 9\""
+   ],
+   [
+    "Admin creators, Applied chip",
+    "6",
+    "Applied, newest first",
+    "\"1 to 6 of 6\""
+   ],
+   [
+    "Admin tracking links",
+    "20",
+    "Created, newest first",
+    "\"1 to 20 of 1,284\""
+   ],
+   [
+    "Admin statements, October 2026",
+    "20",
+    "Status (Approved, then Locked), then total, highest first",
+    "\"1 to 20 of 148\""
+   ],
+   [
+    "Admin statements, November 2026",
+    "20",
+    "Total, highest first",
+    "\"1 to 20 of 171\""
+   ],
+   [
+    "Admin users and roles",
+    "20",
+    "Last active, most recent first",
+    "\"1 to 20 of 226\""
+   ],
+   [
+    "Brand creators",
+    "20",
+    "Final sales, highest first",
+    "\"1 to 20 of 38\""
+   ],
+   [
+    "Brand tracking links",
+    "20",
+    "Final sales, highest first",
+    "\"1 to 20 of 114\""
+   ],
+   [
+    "Winter glow, Tracking links tab",
+    "20",
+    "Final sales, highest first",
+    "\"1 to 20 of 54\""
+   ],
+   [
+    "Admin brands (10), campaigns (14), applications (10), Winter glow creators tab (18), reports (10), sync (10)",
+    "all",
+    "as listed",
+    "no pager, every row fits"
+   ]
+  ]
+ },
+ "Admin: app chrome / Notifications panel": {
+  "head": [
+   "Group",
+   "Title",
+   "Body",
+   "Opens"
+  ],
+  "rows": [
+   [
+    "New",
+    "Celia Bramwell applied",
+    "Instagram 31.4K, TikTok 12.9K. Shares links in ManyChat and link-in-bio.",
+    "admin-applications.html"
+   ],
+   [
+    "New",
+    "Copperleaf Kitchen's sync failed",
+    "Failed at 8:12. Figures are from the last good sync, at 7:12.",
+    "admin-sync.html"
+   ],
+   [
+    "Earlier",
+    "9 October statements are ready to lock",
+    "All 9 are approved, $4,418.25 in total.",
+    "admin-statements.html, October 2026, Approved chip"
+   ]
+  ]
+ },
+ "Admin: overview (admin-overview.html) / Window bar": {
+  "head": [
+   "Day",
+   "Day of 14",
+   "Reported so far"
+  ],
+  "rows": [
+   [
+    "Nov 19",
+    "14",
+    "$1,151.98"
+   ],
+   [
+    "Nov 20",
+    "13",
+    "$1,305.39"
+   ],
+   [
+    "Nov 21",
+    "12",
+    "$1,418.40"
+   ],
+   [
+    "Nov 22",
+    "11",
+    "$1,334.18"
+   ],
+   [
+    "Nov 23",
+    "10",
+    "$1,242.93"
+   ],
+   [
+    "Nov 24",
+    "9",
+    "$1,187.24"
+   ],
+   [
+    "Nov 25",
+    "8",
+    "$1,215.93"
+   ],
+   [
+    "Nov 26",
+    "7",
+    "$1,091.87"
+   ],
+   [
+    "Nov 27",
+    "6",
+    "$1,111.22"
+   ],
+   [
+    "Nov 28",
+    "5",
+    "$1,167.29"
+   ],
+   [
+    "Nov 29",
+    "4",
+    "$1,047.12"
+   ],
+   [
+    "Nov 30",
+    "3",
+    "$933.20"
+   ],
+   [
+    "Dec 1",
+    "2",
+    "$715.77"
+   ],
+   [
+    "Dec 2",
+    "1",
+    "$552.51"
+   ]
+  ]
+ },
+ "Admin: overview (admin-overview.html) / Strip": {
+  "head": [
+   "Tile",
+   "Value",
+   "Meta line"
+  ],
+  "rows": [
+   [
+    "Sales",
+    "$238,616",
+    "\"+$168,393 settling\""
+   ],
+   [
+    "Clicks",
+    "182,406",
+    "\"Counted at the click\""
+   ],
+   [
+    "Creators active",
+    "199",
+    "\"of 214\""
+   ],
+   [
+    "Items needing action",
+    "18",
+    "\"Across 4 lists\""
+   ]
+  ]
+ },
+ "Admin: overview (admin-overview.html) / Amazon sync tile": {
+  "head": [
+   "Brand",
+   "State",
+   "Line",
+   "Action"
+  ],
+  "rows": [
+   [
+    "Copperleaf Kitchen",
+    "Failed pill",
+    "\"Failed at 8:12, last good sync 7:12\"",
+    "\"Retry\""
+   ],
+   [
+    "Haverly Skin",
+    "",
+    "\"Synced 4 min ago\"",
+    ""
+   ],
+   [
+    "Northfield Naturals",
+    "",
+    "\"Synced 4 min ago\"",
+    ""
+   ],
+   [
+    "Fernway Home",
+    "",
+    "\"Synced 5 min ago\"",
+    ""
+   ]
+  ]
+ },
+ "Admin: brands (admin-brands.html)": {
+  "head": [
+   "Brand",
+   "Marketplace",
+   "Amazon Ads",
+   "Campaigns",
+   "Creators",
+   "Final sales, 30 days",
+   "Last sync"
+  ],
+  "rows": [
+   [
+    "Briarleaf Tea",
+    "Amazon.com",
+    "Not connected",
+    "1",
+    "0",
+    "$0.00",
+    "Never"
+   ],
+   [
+    "Cairnline Gear",
+    "Amazon.com",
+    "Invite sent",
+    "0",
+    "0",
+    "$0.00",
+    "Never"
+   ],
+   [
+    "Copperleaf Kitchen",
+    "Amazon.com",
+    "Failed",
+    "2",
+    "71",
+    "$38,264.90",
+    "Today at 7:12"
+   ],
+   [
+    "Fernway Home",
+    "Amazon.com",
+    "Connected",
+    "1",
+    "54",
+    "$36,902.15",
+    "5 min ago"
+   ],
+   [
+    "Haverly Skin",
+    "Amazon.com",
+    "Connected",
+    "3",
+    "38",
+    "$28,346.25",
+    "4 min ago"
+   ],
+   [
+    "Hollow Creek Pets",
+    "Amazon.com",
+    "Connected",
+    "1",
+    "52",
+    "$33,175.60",
+    "6 min ago"
+   ],
+   [
+    "Juniper Row Hair",
+    "Amazon.com",
+    "Connected",
+    "2",
+    "55",
+    "$27,830.45",
+    "7 min ago"
+   ],
+   [
+    "Northfield Naturals",
+    "Amazon.com",
+    "Connected",
+    "2",
+    "76",
+    "$42,618.40",
+    "4 min ago"
+   ],
+   [
+    "Pipwell Baby",
+    "Amazon.com",
+    "Connected",
+    "1",
+    "47",
+    "$31,477.80",
+    "8 min ago"
+   ],
+   [
+    "Tidewell Fitness",
+    "Amazon.com",
+    "Connected",
+    "1",
+    "21",
+    "$0.00",
+    "9 min ago"
+   ]
+  ]
+ },
+ "Admin: brands (admin-brands.html) #2": {
+  "head": [
+   "Brand",
+   "Clicks, 30 days",
+   "Settling"
+  ],
+  "rows": [
+   [
+    "Copperleaf Kitchen",
+    "29,577",
+    "$26,481.35"
+   ],
+   [
+    "Fernway Home",
+    "24,816",
+    "$25,118.60"
+   ],
+   [
+    "Haverly Skin",
+    "18,420",
+    "$19,870.15"
+   ],
+   [
+    "Hollow Creek Pets",
+    "27,093",
+    "$23,940.10"
+   ],
+   [
+    "Juniper Row Hair",
+    "22,688",
+    "$20,712.30"
+   ],
+   [
+    "Northfield Naturals",
+    "31,204",
+    "$29,904.85"
+   ],
+   [
+    "Pipwell Baby",
+    "28,608",
+    "$22,365.45"
+   ]
+  ]
+ },
+ "Admin: brand detail, Haverly Skin (admin-brand.html) / Team tab": {
+  "head": [
+   "Name",
+   "Email",
+   "Last active"
+  ],
+  "rows": [
+   [
+    "Nathan Ellery",
+    "nathan@haverlyskin.example",
+    "6 min ago"
+   ],
+   [
+    "Joanna Pike",
+    "joanna@haverlyskin.example",
+    "Yesterday"
+   ],
+   [
+    "Ravi Anand",
+    "ravi@haverlyskin.example",
+    "Nov 27"
+   ]
+  ]
+ },
+ "Admin: brand detail, Haverly Skin (admin-brand.html) / API keys tab": {
+  "head": [
+   "Key",
+   "Created and used",
+   "Masked",
+   "Revealed"
+  ],
+  "rows": [
+   [
+    "Haverly Skin, Reporting key",
+    "Created Nov 12, last used 2 days ago",
+    "aic_live_••••3f9a",
+    "aic_live_K7mQ2xVb9TrN4wLp3f9a"
+   ],
+   [
+    "Haverly Skin, Spreadsheet sync",
+    "Created Nov 20, last used today",
+    "aic_live_••••c2e4",
+    "aic_live_P3nX8cRt5HqZ1vYmc2e4"
+   ]
+  ]
+ },
+ "Admin: creators (admin-creators.html) / All, page 1": {
+  "head": [
+   "#",
+   "Creator",
+   "Handle",
+   "Email",
+   "Brands",
+   "Campaigns",
+   "Placements",
+   "Clicks",
+   "Final sales",
+   "Earned, November",
+   "Status"
+  ],
+  "rows": [
+   [
+    "1",
+    "Imani Brooks",
+    "@imanimakes",
+    "imani.brooks@mail.example",
+    "Haverly Skin, Juniper Row Hair",
+    "Winter glow, Summer shine",
+    "ManyChat, Link-in-bio, Facebook bio button",
+    "2,410",
+    "$5,495.16",
+    "$1,206.80",
+    "Active"
+   ],
+   [
+    "2",
+    "Rafe Donnelly",
+    "@rafedonnelly",
+    "rafe.donnelly@mail.example",
+    "Northfield Naturals",
+    "Morning routine, Spring reset",
+    "ManyChat, Link-in-bio, Facebook bio button",
+    "2,604",
+    "$4,218.35",
+    "$1,045.20",
+    "Active"
+   ],
+   [
+    "3",
+    "Arjun Mehta",
+    "@arjuncooks",
+    "arjun.mehta@mail.example",
+    "Copperleaf Kitchen",
+    "Holiday baking, Cast iron basics",
+    "ManyChat, Link-in-bio",
+    "2,981",
+    "$3,987.60",
+    "$611.40",
+    "Active"
+   ],
+   [
+    "4",
+    "Hugo Bellamy",
+    "@hugobellamy",
+    "hugo.bellamy@mail.example",
+    "Fernway Home",
+    "Cozy corners",
+    "Link-in-bio, Facebook bio button",
+    "1,874",
+    "$3,702.45",
+    "$583.95",
+    "Active"
+   ],
+   [
+    "5",
+    "Theo Lindqvist",
+    "@theo.lindq",
+    "theo.lindqvist@mail.example",
+    "Haverly Skin, Northfield Naturals",
+    "Holiday sets, Morning routine",
+    "ManyChat, Link-in-bio, Facebook bio button",
+    "2,056",
+    "$3,556.96",
+    "$467.35",
+    "Active"
+   ],
+   [
+    "6",
+    "Ana Ferreira",
+    "@ana.ferreira",
+    "ana.ferreira@mail.example",
+    "Haverly Skin, Northfield Naturals",
+    "Winter glow, Morning routine",
+    "ManyChat, Link-in-bio, Facebook bio button",
+    "2,232",
+    "$3,364.56",
+    "$423.10",
+    "Active"
+   ],
+   [
+    "7",
+    "Zuri Banks",
+    "@zuricurls",
+    "zuri.banks@mail.example",
+    "Juniper Row Hair",
+    "Curl care",
+    "ManyChat, Link-in-bio, Facebook bio button",
+    "1,532",
+    "$3,128.90",
+    "$489.30",
+    "Active"
+   ],
+   [
+    "8",
+    "Sam Whitlock",
+    "@samandmilo",
+    "sam.whitlock@mail.example",
+    "Hollow Creek Pets",
+    "Calm paws",
+    "ManyChat, Facebook bio button",
+    "1,467",
+    "$2,976.30",
+    "$702.15",
+    "Active"
+   ],
+   [
+    "9",
+    "Sadie Quinn",
+    "@sadiequinn",
+    "sadie.quinn@mail.example",
+    "Haverly Skin",
+    "Winter glow",
+    "ManyChat, Link-in-bio, Facebook bio button",
+    "1,733",
+    "$2,893.05",
+    "$456.90",
+    "Active"
+   ],
+   [
+    "10",
+    "Beth Calloway",
+    "@bethcalloway",
+    "beth.calloway@mail.example",
+    "Pipwell Baby",
+    "First foods",
+    "ManyChat, Link-in-bio, Facebook bio button",
+    "1,618",
+    "$2,744.15",
+    "$431.80",
+    "Active"
+   ],
+   [
+    "11",
+    "Lottie Fraser",
+    "@lottiebakes",
+    "lottie.fraser@mail.example",
+    "Copperleaf Kitchen",
+    "Holiday baking, Cast iron basics",
+    "ManyChat",
+    "1,402",
+    "$2,612.80",
+    "$398.25",
+    "Active"
+   ],
+   [
+    "12",
+    "Marcus Webb",
+    "@marcuswebb",
+    "marcus.webb@mail.example",
+    "Haverly Skin",
+    "Winter glow",
+    "ManyChat, Link-in-bio, Facebook bio button",
+    "1,634",
+    "$2,561.43",
+    "$671.25",
+    "Active"
+   ],
+   [
+    "13",
+    "Lena Morales",
+    "@lenamorales",
+    "lena.morales@mail.example",
+    "Haverly Skin, Northfield Naturals",
+    "Holiday sets, Morning routine",
+    "ManyChat, Link-in-bio, Facebook bio button",
+    "1,631",
+    "$2,470.96",
+    "$339.05",
+    "Active"
+   ],
+   [
+    "14",
+    "Jade Okafor",
+    "@jadeokafor",
+    "jade.okafor@mail.example",
+    "Haverly Skin, Northfield Naturals",
+    "Holiday sets, Morning routine",
+    "ManyChat, Link-in-bio, Facebook bio button",
+    "1,711",
+    "$2,457.67",
+    "$343.60",
+    "Active"
+   ],
+   [
+    "15",
+    "Daisy Pemberton",
+    "@daisypemberton",
+    "daisy.pemberton@mail.example",
+    "Fernway Home",
+    "Cozy corners",
+    "Link-in-bio",
+    "1,226",
+    "$2,318.25",
+    "$352.60",
+    "Active"
+   ],
+   [
+    "16",
+    "Maya Lund",
+    "@mayalund",
+    "maya.lund@mail.example",
+    "Hollow Creek Pets",
+    "Calm paws",
+    "ManyChat, Link-in-bio, Facebook bio button",
+    "1,195",
+    "$2,107.40",
+    "$327.45",
+    "Active"
+   ],
+   [
+    "17",
+    "Niamh Corrigan",
+    "@niamhcorrigan",
+    "niamh.corrigan@mail.example",
+    "Northfield Naturals",
+    "Morning routine",
+    "ManyChat, Link-in-bio",
+    "1,088",
+    "$1,988.70",
+    "$305.90",
+    "Active"
+   ],
+   [
+    "18",
+    "Celeste Marin",
+    "@celestemarin",
+    "celeste.marin@mail.example",
+    "Juniper Row Hair",
+    "Curl care",
+    "ManyChat, Link-in-bio",
+    "974",
+    "$1,846.35",
+    "$286.15",
+    "Active"
+   ],
+   [
+    "19",
+    "Leah Sandoval",
+    "@leahsandoval",
+    "leah.sandoval@mail.example",
+    "Pipwell Baby",
+    "First foods",
+    "Link-in-bio, Facebook bio button",
+    "1,021",
+    "$1,752.90",
+    "$268.40",
+    "Active"
+   ],
+   [
+    "20",
+    "Priya Raman",
+    "@priyaraman",
+    "priya.raman@mail.example",
+    "Haverly Skin",
+    "Winter glow",
+    "ManyChat, Link-in-bio, Facebook bio button",
+    "1,101",
+    "$1,687.85",
+    "$240.70",
+    "Active"
+   ]
+  ]
+ },
+ "Admin: creators (admin-creators.html) / All, page 1 #2": {
+  "head": [
+   "Creator",
+   "Northfield Naturals final sales",
+   "Northfield Naturals clicks"
+  ],
+  "rows": [
+   [
+    "Theo Lindqvist",
+    "$1,642.75",
+    "958"
+   ],
+   [
+    "Ana Ferreira",
+    "$1,318.40",
+    "812"
+   ],
+   [
+    "Jade Okafor",
+    "$1,105.20",
+    "694"
+   ],
+   [
+    "Lena Morales",
+    "$1,226.85",
+    "731"
+   ]
+  ]
+ },
+ "Admin: creators (admin-creators.html) / Invited chip": {
+  "head": [
+   "Creator",
+   "Handle",
+   "Email",
+   "Brands",
+   "Campaigns"
+  ],
+  "rows": [
+   [
+    "Danny Cole",
+    "@dannycole",
+    "danny.cole@mail.example",
+    "Copperleaf Kitchen",
+    "Holiday baking"
+   ],
+   [
+    "Hamid Qureshi",
+    "@hamidqureshi",
+    "hamid.qureshi@mail.example",
+    "Hollow Creek Pets",
+    "Calm paws"
+   ],
+   [
+    "Kenji Mori",
+    "@kenjimori",
+    "kenji.mori@mail.example",
+    "Tidewell Fitness",
+    "Fresh start"
+   ],
+   [
+    "Liv Sandberg",
+    "@livsandberg",
+    "liv.sandberg@mail.example",
+    "Fernway Home",
+    "Cozy corners"
+   ],
+   [
+    "Marisol Vega",
+    "@marisolvega",
+    "marisol.vega@mail.example",
+    "Northfield Naturals",
+    "Spring reset"
+   ],
+   [
+    "Ottilie Baines",
+    "@ottiliebaines",
+    "ottilie.baines@mail.example",
+    "Northfield Naturals",
+    "Spring reset"
+   ],
+   [
+    "Ruth Adair",
+    "@ruthadair",
+    "ruth.adair@mail.example",
+    "Tidewell Fitness",
+    "Fresh start"
+   ],
+   [
+    "Sofia Brandão",
+    "@sofiabrandao",
+    "sofia.brandao@mail.example",
+    "Juniper Row Hair",
+    "Curl care"
+   ],
+   [
+    "Wes Tremaine",
+    "@westremaine",
+    "wes.tremaine@mail.example",
+    "Pipwell Baby",
+    "First foods"
+   ]
+  ]
+ },
+ "Admin: creators (admin-creators.html) / Applied chip": {
+  "head": [
+   "Applicant",
+   "Email"
+  ],
+  "rows": [
+   [
+    "Celia Bramwell",
+    "celia.bramwell@mail.example"
+   ],
+   [
+    "Odette Lambert",
+    "odette.lambert@mail.example"
+   ],
+   [
+    "Malik Haynes",
+    "malik.haynes@mail.example"
+   ],
+   [
+    "Freya Holm",
+    "freya.holm@mail.example"
+   ],
+   [
+    "Lucia Romero",
+    "lucia.romero@mail.example"
+   ],
+   [
+    "Dara Whitfield",
+    "dara.whitfield@mail.example"
+   ]
+  ]
+ },
+ "Admin: creator detail, Imani Brooks (admin-creator.html)": {
+  "head": [
+   "Platform",
+   "Handle",
+   "Followers"
+  ],
+  "rows": [
+   [
+    "Instagram",
+    "@imanimakes",
+    "48.2K"
+   ],
+   [
+    "TikTok",
+    "@imanimakes",
+    "21.7K"
+   ],
+   [
+    "Facebook",
+    "@imanimakes",
+    "12.6K"
+   ]
+  ]
+ },
+ "Admin: creator detail, Imani Brooks (admin-creator.html) / Links": {
+  "head": [
+   "Campaign",
+   "Placement",
+   "Rate",
+   "Clicks",
+   "Link",
+   "Created"
+  ],
+  "rows": [
+   [
+    "Winter glow, Haverly Skin",
+    "ManyChat",
+    "12%",
+    "1,104",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_9_129",
+    "Oct 6"
+   ],
+   [
+    "Winter glow, Haverly Skin",
+    "Link-in-bio",
+    "10%",
+    "812",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_9_131",
+    "Oct 6"
+   ],
+   [
+    "Winter glow, Haverly Skin",
+    "Facebook bio button",
+    "8%",
+    "494",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_9_133",
+    "Oct 6"
+   ],
+   [
+    "Summer shine, Juniper Row Hair",
+    "ManyChat",
+    "12%",
+    "0",
+    "amazon.com/dp/B0CZ6LM4PE?maas=maas_adg_api_586230571_static_7_175",
+    "Aug 3"
+   ],
+   [
+    "Summer shine, Juniper Row Hair",
+    "Link-in-bio",
+    "10%",
+    "0",
+    "amazon.com/dp/B0CZ6LM4PE?maas=maas_adg_api_586230571_static_7_177",
+    "Aug 3"
+   ],
+   [
+    "Summer shine, Juniper Row Hair",
+    "Facebook bio button",
+    "8%",
+    "0",
+    "amazon.com/dp/B0CZ6LM4PE?maas=maas_adg_api_586230571_static_7_179",
+    "Aug 3"
+   ]
+  ]
+ },
+ "Admin: creator detail, Imani Brooks (admin-creator.html) / Statements": {
+  "head": [
+   "Month",
+   "Brand",
+   "Total",
+   "Status",
+   "Status line"
+  ],
+  "rows": [
+   [
+    "November 2026",
+    "Haverly Skin",
+    "$1,206.80",
+    "Settling",
+    "Ready to lock after Dec 14"
+   ],
+   [
+    "October 2026",
+    "Haverly Skin",
+    "$1,186.40",
+    "Locked",
+    "Locked Nov 18"
+   ],
+   [
+    "September 2026",
+    "Juniper Row Hair",
+    "$425.90",
+    "Locked",
+    "Locked Oct 20"
+   ],
+   [
+    "August 2026",
+    "Juniper Row Hair",
+    "$286.40",
+    "Locked",
+    "Locked Sep 17"
+   ]
+  ]
+ },
+ "Admin: applications (admin-applications.html) / Chips": {
+  "head": [
+   "Creator",
+   "Handle",
+   "Social accounts",
+   "Placements",
+   "Applied",
+   "Waiting",
+   "Status",
+   "Anything else?"
+  ],
+  "rows": [
+   [
+    "Celia Bramwell",
+    "@celia.bramwell",
+    "Instagram 31.4K, TikTok 12.9K",
+    "ManyChat, Link-in-bio",
+    "Dec 2",
+    "Today",
+    "New",
+    "\"Skincare for sensitive skin, mostly Reels. ManyChat sends my links when people comment.\""
+   ],
+   [
+    "Odette Lambert",
+    "@odette.lambert",
+    "Instagram 18.6K, Facebook 6.2K",
+    "Facebook bio button, Link-in-bio",
+    "Dec 1",
+    "1 day",
+    "New",
+    "\"Home and kitchen finds, a new video most days. My link-in-bio page already lists my favourites.\""
+   ],
+   [
+    "Malik Haynes",
+    "@malikhaynes",
+    "TikTok 54.3K, Instagram 22.1K",
+    "Link-in-bio",
+    "Nov 30",
+    "2 days",
+    "New",
+    "\"Gym and recovery gear. Happy to try ManyChat if a brand wants it.\""
+   ],
+   [
+    "Freya Holm",
+    "@freyaholm",
+    "Instagram 9.8K",
+    "ManyChat",
+    "Nov 29",
+    "3 days",
+    "New",
+    "\"Baby and toddler routines. Small account, but my DMs are busy.\""
+   ],
+   [
+    "Lucia Romero",
+    "@luciaromero",
+    "Instagram 27.5K, YouTube 4.1K",
+    "ManyChat, Facebook bio button, Link-in-bio",
+    "Nov 26",
+    "6 days",
+    "Under review",
+    "\"Curly hair care, in English and Spanish.\""
+   ],
+   [
+    "Dara Whitfield",
+    "@darawhitfield",
+    "Facebook 15.4K, Instagram 11.2K",
+    "Facebook bio button",
+    "Nov 24",
+    "8 days",
+    "Under review",
+    "\"Dog training tips and gear reviews, mostly on my Facebook page.\""
+   ],
+   [
+    "Ruby Ashworth",
+    "@rubyashworth",
+    "Instagram 24.9K",
+    "ManyChat, Link-in-bio",
+    "Nov 18",
+    "",
+    "Approved",
+    "\"Tea and slow mornings.\""
+   ],
+   [
+    "Joel Brandt",
+    "@joelbrandt",
+    "YouTube 12.3K, Instagram 8.4K",
+    "Link-in-bio",
+    "Nov 16",
+    "",
+    "Approved",
+    "\"Camping and trail gear.\""
+   ],
+   [
+    "Anya Petrov",
+    "@anyapetrov",
+    "TikTok 38.7K",
+    "ManyChat",
+    "Nov 13",
+    "",
+    "Approved",
+    "\"Quick dinners under 30 minutes.\""
+   ],
+   [
+    "Gus Fairley",
+    "@gusfairley",
+    "Instagram 2.1K",
+    "Link-in-bio",
+    "Nov 20",
+    "",
+    "Declined",
+    "\"Just getting started.\""
+   ]
+  ]
+ },
+ "Admin: campaigns (admin-campaigns.html) / Chips": {
+  "head": [
+   "Campaign",
+   "Brand",
+   "Creators",
+   "Starts",
+   "Ends",
+   "Final sales",
+   "Settling",
+   "Status"
+  ],
+  "rows": [
+   [
+    "Winter glow",
+    "Haverly Skin",
+    "18",
+    "Oct 6",
+    "Dec 31",
+    "$18,920.40",
+    "$10,632.85",
+    "Live"
+   ],
+   [
+    "Holiday sets",
+    "Haverly Skin",
+    "12",
+    "Oct 20",
+    "Dec 24",
+    "$8,512.30",
+    "$6,084.90",
+    "Live"
+   ],
+   [
+    "Retinol launch",
+    "Haverly Skin",
+    "8",
+    "Nov 17",
+    "Jan 15",
+    "$913.55",
+    "$3,152.40",
+    "Live"
+   ],
+   [
+    "Morning routine",
+    "Northfield Naturals",
+    "68",
+    "Oct 13",
+    "Dec 19",
+    "$42,618.40",
+    "$29,904.85",
+    "Live"
+   ],
+   [
+    "Spring reset",
+    "Northfield Naturals",
+    "12",
+    "Mar 2",
+    "Apr 30",
+    "$0.00",
+    "$0.00",
+    "Scheduled"
+   ],
+   [
+    "Cozy corners",
+    "Fernway Home",
+    "54",
+    "Oct 27",
+    "Dec 20",
+    "$36,902.15",
+    "$25,118.60",
+    "Live"
+   ],
+   [
+    "Holiday baking",
+    "Copperleaf Kitchen",
+    "49",
+    "Nov 6",
+    "Dec 23",
+    "$38,264.90",
+    "$26,481.35",
+    "Live"
+   ],
+   [
+    "Cast iron basics",
+    "Copperleaf Kitchen",
+    "31",
+    "Sep 8",
+    "Oct 31",
+    "$0.00",
+    "$0.00",
+    "Ended"
+   ],
+   [
+    "Calm paws",
+    "Hollow Creek Pets",
+    "52",
+    "Oct 20",
+    "Jan 10",
+    "$33,175.60",
+    "$23,940.10",
+    "Live"
+   ],
+   [
+    "Curl care",
+    "Juniper Row Hair",
+    "36",
+    "Nov 3",
+    "Jan 31",
+    "$27,830.45",
+    "$20,712.30",
+    "Live"
+   ],
+   [
+    "Summer shine",
+    "Juniper Row Hair",
+    "24",
+    "Aug 3",
+    "Sep 27",
+    "$0.00",
+    "$0.00",
+    "Ended"
+   ],
+   [
+    "First foods",
+    "Pipwell Baby",
+    "47",
+    "Oct 14",
+    "Jan 12",
+    "$31,477.80",
+    "$22,365.45",
+    "Live"
+   ],
+   [
+    "Fresh start",
+    "Tidewell Fitness",
+    "21",
+    "Jan 4",
+    "Feb 28",
+    "$0.00",
+    "$0.00",
+    "Scheduled"
+   ],
+   [
+    "Winter blends",
+    "Briarleaf Tea",
+    "0",
+    "Jan 5",
+    "Feb 27",
+    "$0.00",
+    "$0.00",
+    "Draft"
+   ]
+  ]
+ },
+ "Admin: campaigns (admin-campaigns.html) / Link strings by campaign": {
+  "head": [
+   "Campaign",
+   "ASIN",
+   "Number"
+  ],
+  "rows": [
+   [
+    "Winter glow",
+    "B0D7K2QW4L",
+    "588124019"
+   ],
+   [
+    "Holiday sets",
+    "B0DH7RX2NM",
+    "588124207"
+   ],
+   [
+    "Retinol launch",
+    "B0DJ4TPZ8C",
+    "588124366"
+   ],
+   [
+    "Spring reset",
+    "B0DM2HX7QA",
+    "589902655"
+   ],
+   [
+    "First foods",
+    "B0DF5NW9KR",
+    "589416082"
+   ],
+   [
+    "Fresh start",
+    "B0DK8VQ3TS",
+    "590377412"
+   ],
+   [
+    "Summer shine",
+    "B0CZ6LM4PE",
+    "586230571"
+   ]
+  ]
+ },
+ "Admin: campaigns (admin-campaigns.html) / Invite creators dialog": {
+  "head": [
+   "Creator",
+   "Handle",
+   "Meta line",
+   "Avatar",
+   "Picked"
+  ],
+  "rows": [
+   [
+    "Rafe Donnelly",
+    "@rafedonnelly",
+    "Morning routine, Spring reset",
+    "initials",
+    "yes"
+   ],
+   [
+    "Niamh Corrigan",
+    "@niamhcorrigan",
+    "Morning routine",
+    "initials",
+    "yes"
+   ],
+   [
+    "Zuri Banks",
+    "@zuricurls",
+    "Curl care",
+    "initials",
+    "yes"
+   ],
+   [
+    "Theo Lindqvist",
+    "@theo.lindq",
+    "Holiday sets, Morning routine",
+    "portrait",
+    ""
+   ],
+   [
+    "Jade Okafor",
+    "@jadeokafor",
+    "Holiday sets, Morning routine",
+    "portrait",
+    ""
+   ],
+   [
+    "Lena Morales",
+    "@lenamorales",
+    "Holiday sets, Morning routine",
+    "portrait",
+    ""
+   ],
+   [
+    "Grace Mwangi",
+    "@gracemwangi",
+    "Holiday sets",
+    "initials",
+    ""
+   ],
+   [
+    "Arjun Mehta",
+    "@arjuncooks",
+    "Holiday baking, Cast iron basics",
+    "initials",
+    ""
+   ]
+  ]
+ },
+ "Admin: tracking links (admin-links.html)": {
+  "head": [
+   "Link",
+   "Creator",
+   "Brand",
+   "Campaign",
+   "Placement",
+   "Clicks",
+   "Purchases",
+   "Final sales",
+   "Created"
+  ],
+  "rows": [
+   [
+    "amazon.com/dp/B0DK8VQ3TS?maas=maas_adg_api_590377412_static_1_101",
+    "Bree Kowalski",
+    "Tidewell Fitness",
+    "Fresh start",
+    "ManyChat",
+    "0",
+    "0",
+    "$0.00",
+    "Dec 1"
+   ],
+   [
+    "amazon.com/dp/B0DK8VQ3TS?maas=maas_adg_api_590377412_static_1_103",
+    "Bree Kowalski",
+    "Tidewell Fitness",
+    "Fresh start",
+    "Link-in-bio",
+    "0",
+    "0",
+    "$0.00",
+    "Dec 1"
+   ],
+   [
+    "amazon.com/dp/B0DK8VQ3TS?maas=maas_adg_api_590377412_static_1_105",
+    "Bree Kowalski",
+    "Tidewell Fitness",
+    "Fresh start",
+    "Facebook bio button",
+    "0",
+    "0",
+    "$0.00",
+    "Dec 1"
+   ],
+   [
+    "amazon.com/dp/B0DM2HX7QA?maas=maas_adg_api_589902655_static_6_136",
+    "Rafe Donnelly",
+    "Northfield Naturals",
+    "Spring reset",
+    "ManyChat",
+    "0",
+    "0",
+    "$0.00",
+    "Nov 30"
+   ],
+   [
+    "amazon.com/dp/B0DM2HX7QA?maas=maas_adg_api_589902655_static_6_138",
+    "Rafe Donnelly",
+    "Northfield Naturals",
+    "Spring reset",
+    "Link-in-bio",
+    "0",
+    "0",
+    "$0.00",
+    "Nov 30"
+   ],
+   [
+    "amazon.com/dp/B0DM2HX7QA?maas=maas_adg_api_589902655_static_6_140",
+    "Rafe Donnelly",
+    "Northfield Naturals",
+    "Spring reset",
+    "Facebook bio button",
+    "0",
+    "0",
+    "$0.00",
+    "Nov 30"
+   ],
+   [
+    "amazon.com/dp/B0DK8VQ3TS?maas=maas_adg_api_590377412_static_2_107",
+    "Omar Reyes",
+    "Tidewell Fitness",
+    "Fresh start",
+    "ManyChat",
+    "0",
+    "0",
+    "$0.00",
+    "Nov 28"
+   ],
+   [
+    "amazon.com/dp/B0DK8VQ3TS?maas=maas_adg_api_590377412_static_2_109",
+    "Omar Reyes",
+    "Tidewell Fitness",
+    "Fresh start",
+    "Link-in-bio",
+    "0",
+    "0",
+    "$0.00",
+    "Nov 28"
+   ],
+   [
+    "amazon.com/dp/B0DF5NW9KR?maas=maas_adg_api_589416082_static_22_284",
+    "Josie Kerr",
+    "Pipwell Baby",
+    "First foods",
+    "ManyChat",
+    "142",
+    "0",
+    "$0.00",
+    "Nov 24"
+   ],
+   [
+    "amazon.com/dp/B0DF5NW9KR?maas=maas_adg_api_589416082_static_22_286",
+    "Josie Kerr",
+    "Pipwell Baby",
+    "First foods",
+    "Link-in-bio",
+    "88",
+    "0",
+    "$0.00",
+    "Nov 24"
+   ],
+   [
+    "amazon.com/dp/B0DF5NW9KR?maas=maas_adg_api_589416082_static_22_288",
+    "Josie Kerr",
+    "Pipwell Baby",
+    "First foods",
+    "Facebook bio button",
+    "51",
+    "0",
+    "$0.00",
+    "Nov 24"
+   ],
+   [
+    "amazon.com/dp/B0DJ4TPZ8C?maas=maas_adg_api_588124366_static_1_301",
+    "Yara Haddad",
+    "Haverly Skin",
+    "Retinol launch",
+    "ManyChat",
+    "206",
+    "2",
+    "$118.40",
+    "Nov 17"
+   ],
+   [
+    "amazon.com/dp/B0DJ4TPZ8C?maas=maas_adg_api_588124366_static_1_303",
+    "Yara Haddad",
+    "Haverly Skin",
+    "Retinol launch",
+    "Link-in-bio",
+    "118",
+    "1",
+    "$61.75",
+    "Nov 17"
+   ],
+   [
+    "amazon.com/dp/B0DJ4TPZ8C?maas=maas_adg_api_588124366_static_1_305",
+    "Yara Haddad",
+    "Haverly Skin",
+    "Retinol launch",
+    "Facebook bio button",
+    "74",
+    "1",
+    "$34.45",
+    "Nov 17"
+   ],
+   [
+    "amazon.com/dp/B0DJ4TPZ8C?maas=maas_adg_api_588124366_static_2_307",
+    "Clara Voss",
+    "Haverly Skin",
+    "Retinol launch",
+    "ManyChat",
+    "104",
+    "1",
+    "$52.30",
+    "Nov 17"
+   ],
+   [
+    "amazon.com/dp/B0DJ4TPZ8C?maas=maas_adg_api_588124366_static_2_309",
+    "Clara Voss",
+    "Haverly Skin",
+    "Retinol launch",
+    "Link-in-bio",
+    "162",
+    "2",
+    "$88.60",
+    "Nov 17"
+   ],
+   [
+    "amazon.com/dp/B0DJ4TPZ8C?maas=maas_adg_api_588124366_static_2_311",
+    "Clara Voss",
+    "Haverly Skin",
+    "Retinol launch",
+    "Facebook bio button",
+    "66",
+    "1",
+    "$35.45",
+    "Nov 17"
+   ],
+   [
+    "amazon.com/dp/B0DJ4TPZ8C?maas=maas_adg_api_588124366_static_3_313",
+    "Amara Eze",
+    "Haverly Skin",
+    "Retinol launch",
+    "ManyChat",
+    "158",
+    "2",
+    "$84.10",
+    "Nov 17"
+   ],
+   [
+    "amazon.com/dp/B0DJ4TPZ8C?maas=maas_adg_api_588124366_static_3_315",
+    "Amara Eze",
+    "Haverly Skin",
+    "Retinol launch",
+    "Link-in-bio",
+    "63",
+    "1",
+    "$31.25",
+    "Nov 17"
+   ],
+   [
+    "amazon.com/dp/B0DJ4TPZ8C?maas=maas_adg_api_588124366_static_3_317",
+    "Amara Eze",
+    "Haverly Skin",
+    "Retinol launch",
+    "Facebook bio button",
+    "50",
+    "1",
+    "$26.55",
+    "Nov 17"
+   ]
+  ]
+ },
+ "Admin: commission rules (admin-commissions.html) / Creator picker": {
+  "head": [
+   "Creator",
+   "ManyChat",
+   "Link-in-bio",
+   "Facebook bio button",
+   "Monthly retainer",
+   "Summary line"
+  ],
+  "rows": [
+   [
+    "Imani Brooks",
+    "12%",
+    "10%",
+    "8%",
+    "$500.00",
+    "as written"
+   ],
+   [
+    "Sadie Quinn",
+    "12%",
+    "8%",
+    "10%",
+    "$0.00",
+    "\"Sadie Quinn earns 12% of ManyChat sales, 8% of link-in-bio sales and 10% of Facebook bio button sales.\""
+   ],
+   [
+    "Marcus Webb",
+    "10%",
+    "12%",
+    "6%",
+    "$250.00",
+    "\"Marcus Webb earns 10% of ManyChat sales, 12% of link-in-bio sales and 6% of Facebook bio button sales, plus a $250.00 monthly retainer.\""
+   ],
+   [
+    "Theo Lindqvist",
+    "10%",
+    "8%",
+    "8%",
+    "$0.00",
+    "\"Theo Lindqvist earns 10% of ManyChat sales, 8% of link-in-bio sales and 8% of Facebook bio button sales.\""
+   ],
+   [
+    "Rafe Donnelly",
+    "10%",
+    "10%",
+    "10%",
+    "$400.00",
+    "\"Rafe Donnelly earns 10% of ManyChat sales, 10% of link-in-bio sales and 10% of Facebook bio button sales, plus a $400.00 monthly retainer.\""
+   ],
+   [
+    "Sam Whitlock",
+    "8%",
+    "10%",
+    "8%",
+    "$250.00",
+    "\"Sam Whitlock earns 8% of ManyChat sales, 10% of link-in-bio sales and 8% of Facebook bio button sales, plus a $250.00 monthly retainer.\""
+   ]
+  ]
+ },
+ "Admin: statements and payouts (admin-statements.html) / October 2026": {
+  "head": [
+   "Creator",
+   "Brand",
+   "Commission",
+   "Retainer",
+   "Adjustments",
+   "Total",
+   "Status"
+  ],
+  "rows": [
+   [
+    "Rafe Donnelly",
+    "Northfield Naturals",
+    "$612.45",
+    "$400.00",
+    "$0.00",
+    "$1,012.45",
+    "Approved"
+   ],
+   [
+    "Marcus Webb",
+    "Haverly Skin",
+    "$438.90",
+    "$250.00",
+    "−$15.80",
+    "$673.10",
+    "Approved"
+   ],
+   [
+    "Sam Whitlock",
+    "Hollow Creek Pets",
+    "$318.75",
+    "$250.00",
+    "$0.00",
+    "$568.75",
+    "Approved"
+   ],
+   [
+    "Arjun Mehta",
+    "Copperleaf Kitchen",
+    "$574.20",
+    "$0.00",
+    "−$31.50",
+    "$542.70",
+    "Approved"
+   ],
+   [
+    "Sadie Quinn",
+    "Haverly Skin",
+    "$512.35",
+    "$0.00",
+    "$0.00",
+    "$512.35",
+    "Approved"
+   ],
+   [
+    "Lottie Fraser",
+    "Copperleaf Kitchen",
+    "$366.85",
+    "$0.00",
+    "$0.00",
+    "$366.85",
+    "Approved"
+   ],
+   [
+    "Beth Calloway",
+    "Pipwell Baby",
+    "$341.10",
+    "$0.00",
+    "−$12.95",
+    "$328.15",
+    "Approved"
+   ],
+   [
+    "Niamh Corrigan",
+    "Northfield Naturals",
+    "$284.30",
+    "$0.00",
+    "$0.00",
+    "$284.30",
+    "Approved"
+   ],
+   [
+    "Hugo Bellamy",
+    "Fernway Home",
+    "$129.60",
+    "$0.00",
+    "$0.00",
+    "$129.60",
+    "Approved"
+   ],
+   [
+    "Imani Brooks",
+    "Haverly Skin",
+    "$708.80",
+    "$500.00",
+    "−$22.40",
+    "$1,186.40",
+    "Locked"
+   ],
+   [
+    "Maya Lund",
+    "Hollow Creek Pets",
+    "$92.75",
+    "$250.00",
+    "$0.00",
+    "$342.75",
+    "Locked"
+   ],
+   [
+    "Ana Ferreira",
+    "Haverly Skin",
+    "$312.90",
+    "$0.00",
+    "$0.00",
+    "$312.90",
+    "Locked"
+   ],
+   [
+    "Pia Lorenz",
+    "Northfield Naturals",
+    "$268.70",
+    "$0.00",
+    "$0.00",
+    "$268.70",
+    "Locked"
+   ],
+   [
+    "Leah Sandoval",
+    "Pipwell Baby",
+    "$263.90",
+    "$0.00",
+    "$0.00",
+    "$263.90",
+    "Locked"
+   ],
+   [
+    "Jonas Ek",
+    "Hollow Creek Pets",
+    "$261.15",
+    "$0.00",
+    "−$6.80",
+    "$254.35",
+    "Locked"
+   ],
+   [
+    "Carys Llewellyn",
+    "Pipwell Baby",
+    "$247.10",
+    "$0.00",
+    "$0.00",
+    "$247.10",
+    "Locked"
+   ],
+   [
+    "Priya Raman",
+    "Haverly Skin",
+    "$251.80",
+    "$0.00",
+    "−$9.60",
+    "$242.20",
+    "Locked"
+   ],
+   [
+    "Ben Adeyemi",
+    "Copperleaf Kitchen",
+    "$239.80",
+    "$0.00",
+    "$0.00",
+    "$239.80",
+    "Locked"
+   ],
+   [
+    "Theo Lindqvist",
+    "Northfield Naturals",
+    "$236.45",
+    "$0.00",
+    "$0.00",
+    "$236.45",
+    "Locked"
+   ],
+   [
+    "Ana Ferreira",
+    "Northfield Naturals",
+    "$228.15",
+    "$0.00",
+    "$0.00",
+    "$228.15",
+    "Locked"
+   ]
+  ]
+ },
+ "Admin: statements and payouts (admin-statements.html) / November 2026": {
+  "head": [
+   "Creator",
+   "Brand",
+   "Commission",
+   "Retainer",
+   "Adjustments",
+   "Total"
+  ],
+  "rows": [
+   [
+    "Imani Brooks",
+    "Haverly Skin",
+    "$706.80",
+    "$500.00",
+    "$0.00",
+    "$1,206.80"
+   ],
+   [
+    "Rafe Donnelly",
+    "Northfield Naturals",
+    "$645.20",
+    "$400.00",
+    "$0.00",
+    "$1,045.20"
+   ],
+   [
+    "Sam Whitlock",
+    "Hollow Creek Pets",
+    "$452.15",
+    "$250.00",
+    "$0.00",
+    "$702.15"
+   ],
+   [
+    "Marcus Webb",
+    "Haverly Skin",
+    "$421.25",
+    "$250.00",
+    "$0.00",
+    "$671.25"
+   ],
+   [
+    "Arjun Mehta",
+    "Copperleaf Kitchen",
+    "$611.40",
+    "$0.00",
+    "$0.00",
+    "$611.40"
+   ],
+   [
+    "Hugo Bellamy",
+    "Fernway Home",
+    "$583.95",
+    "$0.00",
+    "$0.00",
+    "$583.95"
+   ],
+   [
+    "Zuri Banks",
+    "Juniper Row Hair",
+    "$489.30",
+    "$0.00",
+    "$0.00",
+    "$489.30"
+   ],
+   [
+    "Sadie Quinn",
+    "Haverly Skin",
+    "$456.90",
+    "$0.00",
+    "$0.00",
+    "$456.90"
+   ],
+   [
+    "Beth Calloway",
+    "Pipwell Baby",
+    "$431.80",
+    "$0.00",
+    "$0.00",
+    "$431.80"
+   ],
+   [
+    "Lottie Fraser",
+    "Copperleaf Kitchen",
+    "$398.25",
+    "$0.00",
+    "$0.00",
+    "$398.25"
+   ],
+   [
+    "Daisy Pemberton",
+    "Fernway Home",
+    "$352.60",
+    "$0.00",
+    "$0.00",
+    "$352.60"
+   ],
+   [
+    "Maya Lund",
+    "Hollow Creek Pets",
+    "$77.45",
+    "$250.00",
+    "$0.00",
+    "$327.45"
+   ],
+   [
+    "Niamh Corrigan",
+    "Northfield Naturals",
+    "$305.90",
+    "$0.00",
+    "$0.00",
+    "$305.90"
+   ],
+   [
+    "Celeste Marin",
+    "Juniper Row Hair",
+    "$286.15",
+    "$0.00",
+    "$0.00",
+    "$286.15"
+   ],
+   [
+    "Leah Sandoval",
+    "Pipwell Baby",
+    "$268.40",
+    "$0.00",
+    "$0.00",
+    "$268.40"
+   ],
+   [
+    "Theo Lindqvist",
+    "Haverly Skin",
+    "$248.60",
+    "$0.00",
+    "$0.00",
+    "$248.60"
+   ],
+   [
+    "Priya Raman",
+    "Haverly Skin",
+    "$240.70",
+    "$0.00",
+    "$0.00",
+    "$240.70"
+   ],
+   [
+    "Theo Lindqvist",
+    "Northfield Naturals",
+    "$218.75",
+    "$0.00",
+    "$0.00",
+    "$218.75"
+   ],
+   [
+    "Ana Ferreira",
+    "Haverly Skin",
+    "$214.40",
+    "$0.00",
+    "$0.00",
+    "$214.40"
+   ],
+   [
+    "Jade Okafor",
+    "Haverly Skin",
+    "$210.70",
+    "$0.00",
+    "$0.00",
+    "$210.70"
+   ]
+  ]
+ },
+ "Admin: statements and payouts (admin-statements.html) / Reconciliation tab": {
+  "head": [
+   "Month",
+   "Statements",
+   "Locked total",
+   "Paid out",
+   "Difference"
+  ],
+  "rows": [
+   [
+    "October 2026",
+    "139 of 148 locked",
+    "$20,486.15",
+    "$18,014.30",
+    "$2,471.85"
+   ],
+   [
+    "September 2026",
+    "38 of 38 locked",
+    "$9,842.15",
+    "$9,842.15",
+    "$0.00"
+   ],
+   [
+    "August 2026",
+    "19 of 19 locked",
+    "$4,106.90",
+    "$4,106.90",
+    "$0.00"
+   ]
+  ]
+ },
+ "Admin: reports (admin-reports.html)": {
+  "head": [
+   "Brand",
+   "Weekly",
+   "Monthly",
+   "Recipients"
+  ],
+  "rows": [
+   [
+    "Briarleaf Tea",
+    "Off",
+    "Off",
+    "1 recipient"
+   ],
+   [
+    "Cairnline Gear",
+    "Off",
+    "Off",
+    "0 recipients"
+   ],
+   [
+    "Copperleaf Kitchen",
+    "On",
+    "On",
+    "2 recipients"
+   ],
+   [
+    "Fernway Home",
+    "On",
+    "Off",
+    "2 recipients"
+   ],
+   [
+    "Haverly Skin",
+    "On",
+    "On",
+    "3 recipients"
+   ],
+   [
+    "Hollow Creek Pets",
+    "Off",
+    "On",
+    "1 recipient"
+   ],
+   [
+    "Juniper Row Hair",
+    "On",
+    "On",
+    "1 recipient"
+   ],
+   [
+    "Northfield Naturals",
+    "On",
+    "On",
+    "2 recipients"
+   ],
+   [
+    "Pipwell Baby",
+    "On",
+    "On",
+    "1 recipient"
+   ],
+   [
+    "Tidewell Fitness",
+    "Off",
+    "Off",
+    "1 recipient"
+   ]
+  ]
+ },
+ "Admin: analytics (admin-analytics.html) / Trends, weekly, all brands": {
+  "head": [
+   "Week",
+   "Sales",
+   "Clicks",
+   "Creator earnings",
+   "Style"
+  ],
+  "rows": [
+   [
+    "Sep 8 to Sep 14",
+    "$18,406.30",
+    "8,214",
+    "$1,691.54",
+    "Final"
+   ],
+   [
+    "Sep 15 to Sep 21",
+    "$21,912.85",
+    "9,802",
+    "$2,013.79",
+    "Final"
+   ],
+   [
+    "Sep 22 to Sep 28",
+    "$24,380.10",
+    "10,946",
+    "$2,240.53",
+    "Final"
+   ],
+   [
+    "Sep 29 to Oct 5",
+    "$19,875.45",
+    "8,870",
+    "$1,826.55",
+    "Final"
+   ],
+   [
+    "Oct 6 to Oct 12",
+    "$31,240.70",
+    "13,905",
+    "$2,871.02",
+    "Final"
+   ],
+   [
+    "Oct 13 to Oct 19",
+    "$47,615.20",
+    "21,240",
+    "$4,375.84",
+    "Final"
+   ],
+   [
+    "Oct 20 to Oct 26",
+    "$63,980.55",
+    "28,617",
+    "$5,879.81",
+    "Final"
+   ],
+   [
+    "Oct 27 to Nov 2",
+    "$78,412.90",
+    "34,982",
+    "$7,206.15",
+    "Final"
+   ],
+   [
+    "Nov 3 to Nov 9",
+    "$101,840.25",
+    "40,118",
+    "$9,359.12",
+    "Final"
+   ],
+   [
+    "Nov 10 to Nov 16",
+    "$106,912.60",
+    "42,236",
+    "$9,825.27",
+    "Final"
+   ],
+   [
+    "Nov 17 to Nov 23",
+    "$100,078.10, of it $70,215.40 settling",
+    "43,905",
+    "$9,197.26, of it $6,452.88 settling",
+    "Partly settling, from Nov 19"
+   ],
+   [
+    "Nov 24 to Nov 30",
+    "$84,371.65",
+    "43,602",
+    "$7,753.87",
+    "Settling"
+   ]
+  ]
+ },
+ "Admin: analytics (admin-analytics.html) / Trends, monthly, all brands": {
+  "head": [
+   "Month",
+   "Sales",
+   "Clicks",
+   "Creator earnings",
+   "Style"
+  ],
+  "rows": [
+   [
+    "Aug 2026",
+    "$44,688.80",
+    "19,812",
+    "$4,106.90",
+    "Final"
+   ],
+   [
+    "Sep 2026",
+    "$86,428.15",
+    "38,646",
+    "$9,842.15",
+    "Final"
+   ],
+   [
+    "Oct 2026",
+    "$212,343.60",
+    "94,854",
+    "$24,904.40",
+    "Final"
+   ],
+   [
+    "Nov 2026",
+    "$416,305.10, of it $154,587.05 settling",
+    "180,087",
+    "$45,708.64, of it $14,206.75 settling",
+    "Partly settling"
+   ],
+   [
+    "Dec 1 to Dec 2",
+    "$13,805.75",
+    "12,545",
+    "$1,268.28",
+    "Settling"
+   ]
+  ]
+ },
+ "Admin: analytics (admin-analytics.html) / Cohorts": {
+  "head": [
+   "Joined",
+   "Creators",
+   "Month 1",
+   "Month 2",
+   "Month 3",
+   "Month 4",
+   "Month 5",
+   "Month 6"
+  ],
+  "rows": [
+   [
+    "Aug 2026",
+    "31",
+    "$44,688.80",
+    "$49,806.35",
+    "$58,412.90",
+    "$81,640.25 (settling)",
+    "$2,704.10 (settling)",
+    ""
+   ],
+   [
+    "Sep 2026",
+    "38",
+    "$36,621.80",
+    "$62,975.40",
+    "$98,330.55 (settling)",
+    "$3,251.40 (settling)",
+    "",
+    ""
+   ],
+   [
+    "Oct 2026",
+    "74",
+    "$90,955.30",
+    "$171,206.85 (settling)",
+    "$5,612.85 (settling)",
+    "",
+    "",
+    ""
+   ],
+   [
+    "Nov 2026",
+    "56",
+    "$65,127.45 (settling)",
+    "$2,237.40 (settling)",
+    "",
+    "",
+    "",
+    ""
+   ]
+  ]
+ },
+ "Admin: users and roles (admin-users.html)": {
+  "head": [
+   "Name",
+   "Email",
+   "Role",
+   "Brand",
+   "Last active",
+   "Status"
+  ],
+  "rows": [
+   [
+    "Talia Brennan",
+    "talia@aic.example",
+    "Admin",
+    "All brands",
+    "Just now",
+    "Active"
+   ],
+   [
+    "Nathan Ellery",
+    "nathan@haverlyskin.example",
+    "Brand",
+    "Haverly Skin",
+    "6 min ago",
+    "Active"
+   ],
+   [
+    "Imani Brooks",
+    "imani.brooks@mail.example",
+    "Creator",
+    "Haverly Skin, Juniper Row Hair",
+    "18 min ago",
+    "Active"
+   ],
+   [
+    "Owen Marchetti",
+    "owen@aic.example",
+    "Admin",
+    "All brands",
+    "25 min ago",
+    "Active"
+   ],
+   [
+    "Rafe Donnelly",
+    "rafe.donnelly@mail.example",
+    "Creator",
+    "Northfield Naturals",
+    "41 min ago",
+    "Active"
+   ],
+   [
+    "Helen Marsh",
+    "helen@northfieldnaturals.example",
+    "Brand",
+    "Northfield Naturals",
+    "1 hour ago",
+    "Active"
+   ],
+   [
+    "Sadie Quinn",
+    "sadie.quinn@mail.example",
+    "Creator",
+    "Haverly Skin",
+    "1 hour ago",
+    "Active"
+   ],
+   [
+    "Isabel Moreau",
+    "isabel@copperleafkitchen.example",
+    "Brand",
+    "Copperleaf Kitchen",
+    "2 hours ago",
+    "Active"
+   ],
+   [
+    "Lydia Sato",
+    "lydia@aic.example",
+    "Admin",
+    "All brands",
+    "3 hours ago",
+    "Active"
+   ],
+   [
+    "Ama Boateng",
+    "ama@fernwayhome.example",
+    "Brand",
+    "Fernway Home",
+    "3 hours ago",
+    "Active"
+   ],
+   [
+    "Arjun Mehta",
+    "arjun.mehta@mail.example",
+    "Creator",
+    "Copperleaf Kitchen",
+    "4 hours ago",
+    "Active"
+   ],
+   [
+    "Kara Holt",
+    "kara@hollowcreekpets.example",
+    "Brand",
+    "Hollow Creek Pets",
+    "5 hours ago",
+    "Active"
+   ],
+   [
+    "Joanna Pike",
+    "joanna@haverlyskin.example",
+    "Brand",
+    "Haverly Skin",
+    "Yesterday",
+    "Active"
+   ],
+   [
+    "Elise Navarro",
+    "elise@pipwellbaby.example",
+    "Brand",
+    "Pipwell Baby",
+    "Yesterday",
+    "Active"
+   ],
+   [
+    "Simone Clarke",
+    "simone@juniperrowhair.example",
+    "Brand",
+    "Juniper Row Hair",
+    "Yesterday",
+    "Active"
+   ],
+   [
+    "Pete Lindgren",
+    "pete@northfieldnaturals.example",
+    "Brand",
+    "Northfield Naturals",
+    "Nov 30",
+    "Active"
+   ],
+   [
+    "Tom Ashcroft",
+    "tom@copperleafkitchen.example",
+    "Brand",
+    "Copperleaf Kitchen",
+    "Nov 29",
+    "Active"
+   ],
+   [
+    "Jonah Reid",
+    "jonah@tidewellfitness.example",
+    "Brand",
+    "Tidewell Fitness",
+    "Nov 28",
+    "Active"
+   ],
+   [
+    "Ravi Anand",
+    "ravi@haverlyskin.example",
+    "Brand",
+    "Haverly Skin",
+    "Nov 27",
+    "Active"
+   ],
+   [
+    "Chris Dunmore",
+    "chris@fernwayhome.example",
+    "Brand",
+    "Fernway Home",
+    "Nov 25",
+    "Active"
+   ]
+  ]
+ },
+ "Admin: sync monitoring (admin-sync.html)": {
+  "head": [
+   "Brand",
+   "Last good sync",
+   "Status",
+   "Message"
+  ],
+  "rows": [
+   [
+    "Copperleaf Kitchen",
+    "Today at 7:12",
+    "Failed",
+    "Amazon didn't accept the connection. Ask the brand to reconnect Amazon Ads."
+   ],
+   [
+    "Briarleaf Tea",
+    "Never",
+    "Not connected",
+    "The brand hasn't connected Amazon Ads yet."
+   ],
+   [
+    "Cairnline Gear",
+    "Never",
+    "Invite sent",
+    "The brand user hasn't accepted the invite yet."
+   ],
+   [
+    "Haverly Skin",
+    "4 min ago",
+    "Connected",
+    ""
+   ],
+   [
+    "Northfield Naturals",
+    "4 min ago",
+    "Connected",
+    ""
+   ],
+   [
+    "Fernway Home",
+    "5 min ago",
+    "Connected",
+    ""
+   ],
+   [
+    "Hollow Creek Pets",
+    "6 min ago",
+    "Connected",
+    ""
+   ],
+   [
+    "Juniper Row Hair",
+    "7 min ago",
+    "Connected",
+    ""
+   ],
+   [
+    "Pipwell Baby",
+    "8 min ago",
+    "Connected",
+    ""
+   ],
+   [
+    "Tidewell Fitness",
+    "9 min ago",
+    "Connected",
+    ""
+   ]
+  ]
+ },
+ "Admin: settings (admin-settings.html) / API keys": {
+  "head": [
+   "Key",
+   "Created and used",
+   "Masked",
+   "Revealed"
+  ],
+  "rows": [
+   [
+    "Haverly Skin, Reporting key",
+    "Created Nov 12, last used 2 days ago",
+    "aic_live_••••3f9a",
+    "aic_live_K7mQ2xVb9TrN4wLp3f9a"
+   ],
+   [
+    "Haverly Skin, Spreadsheet sync",
+    "Created Nov 20, last used today",
+    "aic_live_••••c2e4",
+    "aic_live_P3nX8cRt5HqZ1vYmc2e4"
+   ],
+   [
+    "Northfield Naturals, Warehouse sync",
+    "Created Oct 28, last used today",
+    "aic_live_••••b71c",
+    "aic_live_W9dF4kLs2NpB6xQtb71c"
+   ],
+   [
+    "Fernway Home, Reporting key",
+    "Created Nov 3, last used 5 days ago",
+    "aic_live_••••08de",
+    "aic_live_T2hJ7vMq8RcX5nKw08de"
+   ],
+   [
+    "Pipwell Baby, Reporting key",
+    "Created Nov 25, not used yet",
+    "aic_live_••••5a17",
+    "aic_live_M6bY3pWz9LsD4qHr5a17"
+   ]
+  ]
+ },
+ "Brand: campaigns (brand-campaigns.html)": {
+  "head": [
+   "Campaign",
+   "Creators",
+   "Dates",
+   "Final sales",
+   "Settling",
+   "Status"
+  ],
+  "rows": [
+   [
+    "Winter glow",
+    "18",
+    "Oct 6 to Dec 31",
+    "$18,920.40",
+    "$10,632.85",
+    "Live"
+   ],
+   [
+    "Holiday sets",
+    "12",
+    "Oct 20 to Dec 24",
+    "$8,512.30",
+    "$6,084.90",
+    "Live"
+   ],
+   [
+    "Retinol launch",
+    "8",
+    "Nov 17 to Jan 15",
+    "$913.55",
+    "$3,152.40",
+    "Live"
+   ]
+  ]
+ },
+ "Brand: campaigns (brand-campaigns.html) / Winter glow detail": {
+  "head": [
+   "View",
+   "Figure",
+   "Line under it"
+  ],
+  "rows": [
+   [
+    "Final",
+    "$18,920.40",
+    "\"$10,632.85 more is still settling from clicks in the last 14 days.\""
+   ],
+   [
+    "Settling",
+    "$29,553.25",
+    "\"$10,632.85 of it is still settling from clicks in the last 14 days.\""
+   ],
+   [
+    "Projected",
+    "about $31,710",
+    "\"An estimate. Final so far: $18,920.40.\""
+   ]
+  ]
+ },
+ "Brand: campaigns (brand-campaigns.html) / Creators tab": {
+  "head": [
+   "Creator",
+   "Handle",
+   "Placements",
+   "Clicks",
+   "Purchases",
+   "Final sales",
+   "Settling",
+   "Form"
+  ],
+  "rows": [
+   [
+    "Imani Brooks",
+    "@imanimakes",
+    "all three",
+    "2,410",
+    "112",
+    "$5,495.16",
+    "$2,007.42",
+    "[0, 0, 1, -1, 1, 1]"
+   ],
+   [
+    "Sadie Quinn",
+    "@sadiequinn",
+    "all three",
+    "1,733",
+    "58",
+    "$2,893.05",
+    "$2,049.66",
+    "[1, 0, 1, 1, 1, 0]"
+   ],
+   [
+    "Marcus Webb",
+    "@marcuswebb",
+    "all three",
+    "1,634",
+    "52",
+    "$2,561.43",
+    "$1,837.77",
+    "[1, 1, 0, -1, 0, 1]"
+   ],
+   [
+    "Ana Ferreira",
+    "@ana.ferreira",
+    "all three",
+    "1,420",
+    "42",
+    "$2,046.16",
+    "$1,561.20",
+    "[1, 0, 0, -1, 1, 0]"
+   ],
+   [
+    "Priya Raman",
+    "@priyaraman",
+    "all three",
+    "1,101",
+    "34",
+    "$1,687.85",
+    "$1,284.09",
+    "[1, 1, 1, -1, 1, -1]"
+   ],
+   [
+    "Hollis Grant",
+    "@hollisgrant",
+    "all three",
+    "468",
+    "14",
+    "$712.40",
+    "$318.20",
+    "[1, 0, -1, 1, 1, 0]"
+   ],
+   [
+    "Mei Tanaka",
+    "@meitanaka",
+    "all three",
+    "402",
+    "11",
+    "$598.15",
+    "$271.45",
+    "[0, -1, 1, 0, 1, 1]"
+   ],
+   [
+    "Callie Ross",
+    "@callieross",
+    "all three",
+    "351",
+    "10",
+    "$503.90",
+    "$226.80",
+    "[-1, 1, 0, 1, 0, 1]"
+   ],
+   [
+    "Dev Malhotra",
+    "@devmakesup",
+    "all three",
+    "312",
+    "9",
+    "$446.25",
+    "$198.35",
+    "[1, -1, 0, 0, 1, 1]"
+   ],
+   [
+    "Esme Calder",
+    "@esme.calder",
+    "all three",
+    "276",
+    "8",
+    "$389.60",
+    "$172.10",
+    "[1, 0, 0, -1, 1, -1]"
+   ],
+   [
+    "Tobi Adebayo",
+    "@tobiadebayo",
+    "all three",
+    "238",
+    "7",
+    "$331.75",
+    "$151.60",
+    "[-1, 0, 1, 0, 1, 0]"
+   ],
+   [
+    "Wren Hadley",
+    "@wrenhadley",
+    "all three",
+    "211",
+    "5",
+    "$288.40",
+    "$129.85",
+    "[1, 0, 0, 1, -1, 0]"
+   ],
+   [
+    "Louisa Park",
+    "@louisapark",
+    "all three",
+    "182",
+    "5",
+    "$247.85",
+    "$110.40",
+    "[0, 1, -1, 0, 1, 1]"
+   ],
+   [
+    "Farah Siddiqui",
+    "@farahskin",
+    "all three",
+    "158",
+    "4",
+    "$214.30",
+    "$96.75",
+    "[1, -1, 1, 0, 0, 1]"
+   ],
+   [
+    "June Okoro",
+    "@juneokoro",
+    "all three",
+    "129",
+    "3",
+    "$176.95",
+    "$80.30",
+    "[0, 0, 1, -1, 1, 0]"
+   ],
+   [
+    "Bea Lindholm",
+    "@bealindholm",
+    "all three",
+    "101",
+    "3",
+    "$139.20",
+    "$62.15",
+    "[-1, 1, 0, 1, 0, -1]"
+   ],
+   [
+    "Carmen Vidal",
+    "@carmen.vidal",
+    "all three",
+    "78",
+    "2",
+    "$102.55",
+    "$45.90",
+    "[0, -1, 0, 1, 1, 0]"
+   ],
+   [
+    "Nell Ashby",
+    "@nellashby",
+    "all three",
+    "58",
+    "1",
+    "$85.45",
+    "$28.86",
+    "[1, 0, -1, 0, 0, 1]"
+   ]
+  ]
+ },
+ "Brand: campaigns (brand-campaigns.html) / Placements tab": {
+  "head": [
+   "Placement",
+   "Clicks",
+   "Purchases",
+   "Final sales",
+   "Settling",
+   "Sales per click"
+  ],
+  "rows": [
+   [
+    "ManyChat",
+    "4,257",
+    "162",
+    "$8,103.96",
+    "$4,461.98",
+    "$1.90"
+   ],
+   [
+    "Link-in-bio",
+    "4,256",
+    "131",
+    "$6,462.98",
+    "$3,978.67",
+    "$1.52"
+   ],
+   [
+    "Facebook bio button",
+    "2,749",
+    "87",
+    "$4,353.46",
+    "$2,192.20",
+    "$1.58"
+   ]
+  ]
+ },
+ "Brand: campaigns (brand-campaigns.html) / Tracking links tab": {
+  "head": [
+   "Creator",
+   "Placement",
+   "Link",
+   "Clicks",
+   "Purchases",
+   "Final sales"
+  ],
+  "rows": [
+   [
+    "Imani Brooks",
+    "ManyChat",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_9_129",
+    "1,104",
+    "48",
+    "$2,364.16"
+   ],
+   [
+    "Imani Brooks",
+    "Link-in-bio",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_9_131",
+    "812",
+    "39",
+    "$1,901.00"
+   ],
+   [
+    "Marcus Webb",
+    "Link-in-bio",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_6_118",
+    "693",
+    "25",
+    "$1,241.41"
+   ],
+   [
+    "Imani Brooks",
+    "Facebook bio button",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_9_133",
+    "494",
+    "25",
+    "$1,230.00"
+   ],
+   [
+    "Sadie Quinn",
+    "ManyChat",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_4_104",
+    "745",
+    "23",
+    "$1,127.41"
+   ],
+   [
+    "Marcus Webb",
+    "ManyChat",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_6_116",
+    "807",
+    "22",
+    "$1,089.00"
+   ],
+   [
+    "Sadie Quinn",
+    "Facebook bio button",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_4_108",
+    "567",
+    "21",
+    "$1,058.99"
+   ],
+   [
+    "Priya Raman",
+    "Link-in-bio",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_7_124",
+    "501",
+    "17",
+    "$834.89"
+   ],
+   [
+    "Ana Ferreira",
+    "ManyChat",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_5_110",
+    "544",
+    "15",
+    "$726.49"
+   ],
+   [
+    "Sadie Quinn",
+    "Link-in-bio",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_4_106",
+    "421",
+    "14",
+    "$706.65"
+   ],
+   [
+    "Priya Raman",
+    "ManyChat",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_7_122",
+    "494",
+    "14",
+    "$692.05"
+   ],
+   [
+    "Ana Ferreira",
+    "Link-in-bio",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_5_112",
+    "430",
+    "14",
+    "$670.63"
+   ],
+   [
+    "Ana Ferreira",
+    "Facebook bio button",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_5_114",
+    "446",
+    "13",
+    "$649.04"
+   ],
+   [
+    "Hollis Grant",
+    "ManyChat",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_11_141",
+    "112",
+    "8",
+    "$401.25"
+   ],
+   [
+    "Mei Tanaka",
+    "ManyChat",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_12_147",
+    "84",
+    "6",
+    "$318.60"
+   ],
+   [
+    "Callie Ross",
+    "ManyChat",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_13_153",
+    "70",
+    "5",
+    "$262.35"
+   ],
+   [
+    "Dev Malhotra",
+    "ManyChat",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_14_159",
+    "70",
+    "5",
+    "$251.80"
+   ],
+   [
+    "Marcus Webb",
+    "Facebook bio button",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_6_120",
+    "134",
+    "5",
+    "$231.02"
+   ],
+   [
+    "Hollis Grant",
+    "Link-in-bio",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_11_143",
+    "212",
+    "4",
+    "$214.80"
+   ],
+   [
+    "Mei Tanaka",
+    "Link-in-bio",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_12_149",
+    "183",
+    "3",
+    "$172.40"
+   ]
+  ]
+ },
+ "Brand: creators (brand-creators.html)": {
+  "head": [
+   "#",
+   "Creator",
+   "Handle",
+   "Campaigns",
+   "Clicks",
+   "Purchases",
+   "Final sales",
+   "Settling",
+   "Form"
+  ],
+  "rows": [
+   [
+    "1",
+    "Imani Brooks",
+    "@imanimakes",
+    "Winter glow",
+    "2,410",
+    "112",
+    "$5,495.16",
+    "$2,007.42",
+    "[0, 0, 1, -1, 1, 1]"
+   ],
+   [
+    "2",
+    "Sadie Quinn",
+    "@sadiequinn",
+    "Winter glow",
+    "1,733",
+    "58",
+    "$2,893.05",
+    "$2,049.66",
+    "[1, 0, 1, 1, 1, 0]"
+   ],
+   [
+    "3",
+    "Marcus Webb",
+    "@marcuswebb",
+    "Winter glow",
+    "1,634",
+    "52",
+    "$2,561.43",
+    "$1,837.77",
+    "[1, 1, 0, -1, 0, 1]"
+   ],
+   [
+    "4",
+    "Ana Ferreira",
+    "@ana.ferreira",
+    "Winter glow",
+    "1,420",
+    "42",
+    "$2,046.16",
+    "$1,561.20",
+    "[1, 0, 0, -1, 1, 0]"
+   ],
+   [
+    "5",
+    "Theo Lindqvist",
+    "@theo.lindq",
+    "Holiday sets",
+    "1,098",
+    "39",
+    "$1,914.21",
+    "$1,261.57",
+    "[-1, -1, 1, 1, 0, 1]"
+   ],
+   [
+    "6",
+    "Priya Raman",
+    "@priyaraman",
+    "Winter glow",
+    "1,101",
+    "34",
+    "$1,687.85",
+    "$1,284.09",
+    "[1, 1, 1, -1, 1, -1]"
+   ],
+   [
+    "7",
+    "Jade Okafor",
+    "@jadeokafor",
+    "Holiday sets",
+    "1,017",
+    "27",
+    "$1,352.47",
+    "$988.57",
+    "[-1, 1, -1, 1, 0, 0]"
+   ],
+   [
+    "8",
+    "Lena Morales",
+    "@lenamorales",
+    "Holiday sets",
+    "900",
+    "25",
+    "$1,244.11",
+    "$891.04",
+    "[1, 0, 1, 1, 0, -1]"
+   ],
+   [
+    "9",
+    "Grace Mwangi",
+    "@gracemwangi",
+    "Holiday sets",
+    "452",
+    "18",
+    "$884.20",
+    "$598.40",
+    "[0, 1, 1, 1, 0, 1]"
+   ],
+   [
+    "10",
+    "Hollis Grant",
+    "@hollisgrant",
+    "Winter glow",
+    "468",
+    "14",
+    "$712.40",
+    "$318.20",
+    "[1, 0, -1, 1, 1, 0]"
+   ],
+   [
+    "11",
+    "Iris Fenn",
+    "@irisfenn",
+    "Holiday sets",
+    "371",
+    "15",
+    "$702.65",
+    "$481.25",
+    "[1, 1, 0, 1, -1, 1]"
+   ],
+   [
+    "12",
+    "Mei Tanaka",
+    "@meitanaka",
+    "Winter glow",
+    "402",
+    "11",
+    "$598.15",
+    "$271.45",
+    "[0, -1, 1, 0, 1, 1]"
+   ],
+   [
+    "13",
+    "Femi Lawal",
+    "@femilawal",
+    "Holiday sets",
+    "318",
+    "12",
+    "$566.30",
+    "$402.70",
+    "[1, 0, 1, -1, 1, 0]"
+   ],
+   [
+    "14",
+    "Callie Ross",
+    "@callieross",
+    "Winter glow",
+    "351",
+    "10",
+    "$503.90",
+    "$226.80",
+    "[-1, 1, 0, 1, 0, 1]"
+   ],
+   [
+    "15",
+    "Sienna Doyle",
+    "@siennadoyle",
+    "Holiday sets",
+    "274",
+    "11",
+    "$471.85",
+    "$341.15",
+    "[0, 1, -1, 1, 1, -1]"
+   ],
+   [
+    "16",
+    "Dev Malhotra",
+    "@devmakesup",
+    "Winter glow",
+    "312",
+    "9",
+    "$446.25",
+    "$198.35",
+    "[1, -1, 0, 0, 1, 1]"
+   ],
+   [
+    "17",
+    "Rosa Nguyen",
+    "@rosanguyen",
+    "Holiday sets",
+    "236",
+    "9",
+    "$402.10",
+    "$296.80",
+    "[0, 0, 1, 1, -1, 1]"
+   ],
+   [
+    "18",
+    "Esme Calder",
+    "@esme.calder",
+    "Winter glow",
+    "276",
+    "8",
+    "$389.60",
+    "$172.10",
+    "[1, 0, 0, -1, 1, -1]"
+   ],
+   [
+    "19",
+    "Tobi Adebayo",
+    "@tobiadebayo",
+    "Winter glow",
+    "238",
+    "7",
+    "$331.75",
+    "$151.60",
+    "[-1, 0, 1, 0, 1, 0]"
+   ],
+   [
+    "20",
+    "Hattie Lowe",
+    "@hattielowe",
+    "Holiday sets",
+    "201",
+    "8",
+    "$328.45",
+    "$248.35",
+    "[0, 1, 0, 1, 1, -1]"
+   ]
+  ]
+ },
+ "Brand: creators (brand-creators.html) / The rest of the 38, for search, sorting and the Holiday sets and Retinol launch totals": {
+  "head": [
+   "Creator",
+   "Handle",
+   "Campaign",
+   "Clicks",
+   "Purchases",
+   "Final sales",
+   "Settling"
+  ],
+  "rows": [
+   [
+    "Wren Hadley",
+    "@wrenhadley",
+    "Winter glow",
+    "211",
+    "5",
+    "$288.40",
+    "$129.85"
+   ],
+   [
+    "Mara Quill",
+    "@maraquill",
+    "Holiday sets",
+    "172",
+    "5",
+    "$266.90",
+    "$212.60"
+   ],
+   [
+    "Louisa Park",
+    "@louisapark",
+    "Winter glow",
+    "182",
+    "5",
+    "$247.85",
+    "$110.40"
+   ],
+   [
+    "Yara Haddad",
+    "@yarahaddad",
+    "Retinol launch",
+    "398",
+    "4",
+    "$214.60",
+    "$702.35"
+   ],
+   [
+    "Farah Siddiqui",
+    "@farahskin",
+    "Winter glow",
+    "158",
+    "4",
+    "$214.30",
+    "$96.75"
+   ],
+   [
+    "Ines Duarte",
+    "@ines.duarte",
+    "Holiday sets",
+    "158",
+    "4",
+    "$210.75",
+    "$189.05"
+   ],
+   [
+    "June Okoro",
+    "@juneokoro",
+    "Winter glow",
+    "129",
+    "3",
+    "$176.95",
+    "$80.30"
+   ],
+   [
+    "Clara Voss",
+    "@claravoss",
+    "Retinol launch",
+    "332",
+    "4",
+    "$176.35",
+    "$581.60"
+   ],
+   [
+    "Poppy Hart",
+    "@poppyhart",
+    "Holiday sets",
+    "136",
+    "3",
+    "$168.31",
+    "$173.42"
+   ],
+   [
+    "Amara Eze",
+    "@amaraeze",
+    "Retinol launch",
+    "271",
+    "4",
+    "$141.90",
+    "$472.15"
+   ],
+   [
+    "Bea Lindholm",
+    "@bealindholm",
+    "Winter glow",
+    "101",
+    "3",
+    "$139.20",
+    "$62.15"
+   ],
+   [
+    "Lucy Penhall",
+    "@lucypenhall",
+    "Retinol launch",
+    "232",
+    "2",
+    "$118.25",
+    "$401.90"
+   ],
+   [
+    "Carmen Vidal",
+    "@carmen.vidal",
+    "Winter glow",
+    "78",
+    "2",
+    "$102.55",
+    "$45.90"
+   ],
+   [
+    "Noor Saleh",
+    "@noorsaleh",
+    "Retinol launch",
+    "196",
+    "2",
+    "$94.80",
+    "$341.25"
+   ],
+   [
+    "Nell Ashby",
+    "@nellashby",
+    "Winter glow",
+    "58",
+    "1",
+    "$85.45",
+    "$28.86"
+   ],
+   [
+    "Kit Marsden",
+    "@kitmarsden",
+    "Retinol launch",
+    "162",
+    "1",
+    "$72.15",
+    "$278.40"
+   ],
+   [
+    "Tess Galloway",
+    "@tessgalloway",
+    "Retinol launch",
+    "131",
+    "1",
+    "$55.40",
+    "$214.65"
+   ],
+   [
+    "Abby Shaw",
+    "@abbyshaw",
+    "Retinol launch",
+    "103",
+    "1",
+    "$40.10",
+    "$160.10"
+   ]
+  ]
+ },
+ "Brand: placements (brand-placements.html)": {
+  "head": [
+   "Placement",
+   "Clicks",
+   "Detail page views",
+   "Add to carts",
+   "Purchases",
+   "Units sold",
+   "Final sales",
+   "Sales per click"
+  ],
+  "rows": [
+   [
+    "ManyChat",
+    "7,202",
+    "1,962, +1,733 settling",
+    "527, +441 settling",
+    "261, +228 settling",
+    "302, +265 settling",
+    "$12,869.20, +$9,021 settling",
+    "$1.79"
+   ],
+   [
+    "Link-in-bio",
+    "6,631",
+    "1,412, +1,215 settling",
+    "359, +305 settling",
+    "183, +160 settling",
+    "212, +186 settling",
+    "$9,014.11, +$6,319 settling",
+    "$1.36"
+   ],
+   [
+    "Facebook bio button",
+    "4,587",
+    "999, +904 settling",
+    "261, +226 settling",
+    "131, +114 settling",
+    "152, +133 settling",
+    "$6,462.94, +$4,530 settling",
+    "$1.41"
+   ],
+   [
+    "All placements",
+    "18,420",
+    "4,373, +3,852 settling",
+    "1,147, +972 settling",
+    "575, +502 settling",
+    "666, +584 settling",
+    "$28,346.25, +$19,870 settling",
+    "$1.54"
+   ]
+  ]
+ },
+ "Brand: tracking links (brand-links.html)": {
+  "head": [
+   "Creator",
+   "Campaign",
+   "Placement",
+   "Link",
+   "Clicks",
+   "Purchases",
+   "Final sales"
+  ],
+  "rows": [
+   [
+    "Imani Brooks",
+    "Winter glow",
+    "ManyChat",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_9_129",
+    "1,104",
+    "48",
+    "$2,364.16"
+   ],
+   [
+    "Imani Brooks",
+    "Winter glow",
+    "Link-in-bio",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_9_131",
+    "812",
+    "39",
+    "$1,901.00"
+   ],
+   [
+    "Marcus Webb",
+    "Winter glow",
+    "Link-in-bio",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_6_118",
+    "693",
+    "25",
+    "$1,241.41"
+   ],
+   [
+    "Imani Brooks",
+    "Winter glow",
+    "Facebook bio button",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_9_133",
+    "494",
+    "25",
+    "$1,230.00"
+   ],
+   [
+    "Sadie Quinn",
+    "Winter glow",
+    "ManyChat",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_4_104",
+    "745",
+    "23",
+    "$1,127.41"
+   ],
+   [
+    "Marcus Webb",
+    "Winter glow",
+    "ManyChat",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_6_116",
+    "807",
+    "22",
+    "$1,089.00"
+   ],
+   [
+    "Sadie Quinn",
+    "Winter glow",
+    "Facebook bio button",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_4_108",
+    "567",
+    "21",
+    "$1,058.99"
+   ],
+   [
+    "Priya Raman",
+    "Winter glow",
+    "Link-in-bio",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_7_124",
+    "501",
+    "17",
+    "$834.89"
+   ],
+   [
+    "Ana Ferreira",
+    "Winter glow",
+    "ManyChat",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_5_110",
+    "544",
+    "15",
+    "$726.49"
+   ],
+   [
+    "Sadie Quinn",
+    "Winter glow",
+    "Link-in-bio",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_4_106",
+    "421",
+    "14",
+    "$706.65"
+   ],
+   [
+    "Theo Lindqvist",
+    "Holiday sets",
+    "ManyChat",
+    "amazon.com/dp/B0DH7RX2NM?maas=maas_adg_api_588124207_static_2_212",
+    "473",
+    "14",
+    "$693.65"
+   ],
+   [
+    "Priya Raman",
+    "Winter glow",
+    "ManyChat",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_7_122",
+    "494",
+    "14",
+    "$692.05"
+   ],
+   [
+    "Ana Ferreira",
+    "Winter glow",
+    "Link-in-bio",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_5_112",
+    "430",
+    "14",
+    "$670.63"
+   ],
+   [
+    "Jade Okafor",
+    "Holiday sets",
+    "ManyChat",
+    "amazon.com/dp/B0DH7RX2NM?maas=maas_adg_api_588124207_static_3_218",
+    "603",
+    "13",
+    "$654.92"
+   ],
+   [
+    "Ana Ferreira",
+    "Winter glow",
+    "Facebook bio button",
+    "amazon.com/dp/B0D7K2QW4L?maas=maas_adg_api_588124019_static_5_114",
+    "446",
+    "13",
+    "$649.04"
+   ],
+   [
+    "Theo Lindqvist",
+    "Holiday sets",
+    "Link-in-bio",
+    "amazon.com/dp/B0DH7RX2NM?maas=maas_adg_api_588124207_static_2_214",
+    "313",
+    "13",
+    "$645.80"
+   ],
+   [
+    "Theo Lindqvist",
+    "Holiday sets",
+    "Facebook bio button",
+    "amazon.com/dp/B0DH7RX2NM?maas=maas_adg_api_588124207_static_2_216",
+    "312",
+    "12",
+    "$574.76"
+   ],
+   [
+    "Lena Morales",
+    "Holiday sets",
+    "ManyChat",
+    "amazon.com/dp/B0DH7RX2NM?maas=maas_adg_api_588124207_static_5_230",
+    "434",
+    "12",
+    "$569.14"
+   ],
+   [
+    "Lena Morales",
+    "Holiday sets",
+    "Link-in-bio",
+    "amazon.com/dp/B0DH7RX2NM?maas=maas_adg_api_588124207_static_5_232",
+    "341",
+    "10",
+    "$504.12"
+   ],
+   [
+    "Jade Okafor",
+    "Holiday sets",
+    "Link-in-bio",
+    "amazon.com/dp/B0DH7RX2NM?maas=maas_adg_api_588124207_static_3_220",
+    "276",
+    "9",
+    "$459.39"
+   ]
+  ]
+ },
+ "Brand: reports (brand-reports.html)": {
+  "head": [
+   "Name",
+   "Email"
+  ],
+  "rows": [
+   [
+    "Nathan Ellery",
+    "nathan@haverlyskin.example"
+   ],
+   [
+    "Joanna Pike",
+    "joanna@haverlyskin.example"
+   ],
+   [
+    "Ravi Anand",
+    "ravi@haverlyskin.example"
+   ]
+  ]
+ },
+ "Creator: statements (creator-statements.html)": {
+  "head": [
+   "Row",
+   "Small line",
+   "Total",
+   "Pill"
+  ],
+  "rows": [
+   [
+    "November statement",
+    "Ready to lock after Dec 14",
+    "$1,206.80",
+    "Settling"
+   ],
+   [
+    "October statement",
+    "Includes a −$22.40 refund adjustment",
+    "$1,186.40",
+    "Locked"
+   ],
+   [
+    "September statement",
+    "Juniper Row Hair, Summer shine",
+    "$425.90",
+    "Locked"
+   ],
+   [
+    "August statement",
+    "Juniper Row Hair, Summer shine",
+    "$286.40",
+    "Locked"
+   ]
+  ]
+ },
+ "Creator: statements (creator-statements.html) / September lines": {
+  "head": [
+   "Line",
+   "Amount"
+  ],
+  "rows": [
+   [
+    "Commission, ManyChat, 12% of $1,842.50",
+    "$221.10"
+   ],
+   [
+    "Commission, Link-in-bio, 10% of $1,406.00",
+    "$140.60"
+   ],
+   [
+    "Commission, Facebook bio button, 8% of $802.50",
+    "$64.20"
+   ],
+   [
+    "Total",
+    "$425.90"
+   ]
+  ]
+ },
+ "Creator: statements (creator-statements.html) / August lines": {
+  "head": [
+   "Line",
+   "Amount"
+  ],
+  "rows": [
+   [
+    "Commission, ManyChat, 12% of $1,215.00",
+    "$145.80"
+   ],
+   [
+    "Commission, Link-in-bio, 10% of $968.00",
+    "$96.80"
+   ],
+   [
+    "Commission, Facebook bio button, 8% of $547.50",
+    "$43.80"
+   ],
+   [
+    "Total",
+    "$286.40"
+   ]
+  ]
+ },
+ "Creator: profile (creator-profile.html)": {
+  "head": [
+   "Platform",
+   "Handle",
+   "Followers"
+  ],
+  "rows": [
+   [
+    "Instagram",
+    "@imanimakes",
+    "48.2K"
+   ],
+   [
+    "TikTok",
+    "@imanimakes",
+    "21.7K"
+   ],
+   [
+    "Facebook",
+    "@imanimakes",
+    "12.6K"
+   ]
+  ]
+ },
+ "Emails: report previews / Weekly report, \"By placement\"": {
+  "head": [
+   "Placement",
+   "Clicks",
+   "Final sales",
+   "Settling"
+  ],
+  "rows": [
+   [
+    "ManyChat",
+    "1,838",
+    "$2,911.35",
+    "+$1,864 settling"
+   ],
+   [
+    "Link-in-bio",
+    "1,694",
+    "$2,040.15",
+    "+$1,307 settling"
+   ],
+   [
+    "Facebook bio button",
+    "1,173",
+    "$1,461.30",
+    "+$935 settling"
+   ]
+  ]
+ },
+ "Emails: report previews / Monthly report": {
+  "head": [
+   "Placement",
+   "Clicks",
+   "Final sales",
+   "Settling"
+  ],
+  "rows": [
+   [
+    "ManyChat",
+    "7,060",
+    "$14,304.00",
+    "+$8,275 settling"
+   ],
+   [
+    "Link-in-bio",
+    "6,500",
+    "$10,019.26",
+    "+$5,796 settling"
+   ],
+   [
+    "Facebook bio button",
+    "4,497",
+    "$7,183.34",
+    "+$4,156 settling"
+   ]
+  ]
+ },
+ "Emails: report previews / Monthly report, \"Top creators\"": {
+  "head": [
+   "Creator",
+   "Final sales, November"
+  ],
+  "rows": [
+   [
+    "Imani Brooks",
+    "$6,107.56"
+   ],
+   [
+    "Sadie Quinn",
+    "$3,215.80"
+   ],
+   [
+    "Marcus Webb",
+    "$2,847.13"
+   ]
+  ]
+ },
+ "(a1) Brand overview: ranges with nothing final yet / Figure, per view": {
+  "head": [
+   "View",
+   "Figure, Last 7 days",
+   "Figure, Last 14 days",
+   "Line under the figure"
+  ],
+  "rows": [
+   [
+    "Settling (the page opens here)",
+    "$8,517.26",
+    "$19,870.15",
+    "\"Nothing from Nov 26 to Dec 2 is final yet. Every click in this range is still inside its 14 day window.\""
+   ],
+   [
+    "Final",
+    "$0.00",
+    "$0.00",
+    "\"Nothing from Nov 26 to Dec 2 is final yet. $8,517.26 is still settling from clicks in the last 7 days.\""
+   ],
+   [
+    "Projected",
+    "\"about\" plus the built estimate",
+    "as built",
+    "\"An estimate. Nothing from Nov 26 to Dec 2 is final yet.\""
+   ]
+  ]
+ },
+ "(a2) Brand campaigns: Holiday sets and Retinol launch / Product on each row": {
+  "head": [
+   "Campaign",
+   "Product line",
+   "Photo"
+  ],
+  "rows": [
+   [
+    "Winter glow",
+    "Vitamin C serum",
+    "products/product-amber-dropper"
+   ],
+   [
+    "Holiday sets",
+    "Vitamin C serum holiday set",
+    "products/product-amber-dropper"
+   ],
+   [
+    "Retinol launch",
+    "Retinol night cream",
+    "products/product-frosted-jar"
+   ]
+  ]
+ },
+ "(a2) Brand campaigns: Holiday sets and Retinol launch / Rows at 390, stacked cards": {
+  "head": [
+   "View",
+   "Figure",
+   "Line under it"
+  ],
+  "rows": [
+   [
+    "Final",
+    "$8,512.30",
+    "\"$6,084.90 more is still settling from clicks in the last 14 days.\""
+   ],
+   [
+    "Settling",
+    "$14,597.20",
+    "\"$6,084.90 of it is still settling from clicks in the last 14 days.\""
+   ],
+   [
+    "Projected",
+    "about $15,830",
+    "\"An estimate. Final so far: $8,512.30.\""
+   ]
+  ]
+ },
+ "(a2) Brand campaigns: Holiday sets and Retinol launch / Creators tab": {
+  "head": [
+   "Creator",
+   "Handle",
+   "Clicks",
+   "Purchases",
+   "Final sales",
+   "Settling",
+   "Form"
+  ],
+  "rows": [
+   [
+    "Theo Lindqvist",
+    "@theo.lindq",
+    "1,098",
+    "39",
+    "$1,914.21",
+    "$1,261.57",
+    "[-1, -1, 1, 1, 0, 1]"
+   ],
+   [
+    "Jade Okafor",
+    "@jadeokafor",
+    "1,017",
+    "27",
+    "$1,352.47",
+    "$988.57",
+    "[-1, 1, -1, 1, 0, 0]"
+   ],
+   [
+    "Lena Morales",
+    "@lenamorales",
+    "900",
+    "25",
+    "$1,244.11",
+    "$891.04",
+    "[1, 0, 1, 1, 0, -1]"
+   ],
+   [
+    "Grace Mwangi",
+    "@gracemwangi",
+    "452",
+    "18",
+    "$884.20",
+    "$598.40",
+    "[0, 1, 1, 1, 0, 1]"
+   ],
+   [
+    "Iris Fenn",
+    "@irisfenn",
+    "371",
+    "15",
+    "$702.65",
+    "$481.25",
+    "[1, 1, 0, 1, -1, 1]"
+   ],
+   [
+    "Femi Lawal",
+    "@femilawal",
+    "318",
+    "12",
+    "$566.30",
+    "$402.70",
+    "[1, 0, 1, -1, 1, 0]"
+   ],
+   [
+    "Sienna Doyle",
+    "@siennadoyle",
+    "274",
+    "11",
+    "$471.85",
+    "$341.15",
+    "[0, 1, -1, 1, 1, -1]"
+   ],
+   [
+    "Rosa Nguyen",
+    "@rosanguyen",
+    "236",
+    "9",
+    "$402.10",
+    "$296.80",
+    "[0, 0, 1, 1, -1, 1]"
+   ],
+   [
+    "Hattie Lowe",
+    "@hattielowe",
+    "201",
+    "8",
+    "$328.45",
+    "$248.35",
+    "[0, 1, 0, 1, 1, -1]"
+   ],
+   [
+    "Mara Quill",
+    "@maraquill",
+    "172",
+    "5",
+    "$266.90",
+    "$212.60",
+    "[0, 1, 0, -1, 1, 0]"
+   ],
+   [
+    "Ines Duarte",
+    "@ines.duarte",
+    "158",
+    "4",
+    "$210.75",
+    "$189.05",
+    "[1, 0, -1, 0, 1, 1]"
+   ],
+   [
+    "Poppy Hart",
+    "@poppyhart",
+    "136",
+    "3",
+    "$168.31",
+    "$173.42",
+    "[-1, 0, 1, 1, 0, -1]"
+   ]
+  ]
+ },
+ "(a2) Brand campaigns: Holiday sets and Retinol launch / Placements tab": {
+  "head": [
+   "Placement",
+   "Clicks",
+   "Purchases",
+   "Final sales",
+   "Settling",
+   "Sales per click"
+  ],
+  "rows": [
+   [
+    "ManyChat",
+    "2,241",
+    "91",
+    "$4,328.49",
+    "$2,952.77",
+    "$1.93"
+   ],
+   [
+    "Link-in-bio",
+    "1,698",
+    "46",
+    "$2,258.28",
+    "$1,489.84",
+    "$1.33"
+   ],
+   [
+    "Facebook bio button",
+    "1,394",
+    "39",
+    "$1,925.53",
+    "$1,642.29",
+    "$1.38"
+   ]
+  ]
+ },
+ "(a2) Brand campaigns: Holiday sets and Retinol launch / Tracking links tab": {
+  "head": [
+   "Creator",
+   "Placement",
+   "Suffix",
+   "Clicks",
+   "Purchases",
+   "Final sales"
+  ],
+  "rows": [
+   [
+    "Theo Lindqvist",
+    "ManyChat",
+    "_2_212",
+    "473",
+    "14",
+    "$693.65"
+   ],
+   [
+    "Jade Okafor",
+    "ManyChat",
+    "_3_218",
+    "603",
+    "13",
+    "$654.92"
+   ],
+   [
+    "Theo Lindqvist",
+    "Link-in-bio",
+    "_2_214",
+    "313",
+    "13",
+    "$645.80"
+   ],
+   [
+    "Theo Lindqvist",
+    "Facebook bio button",
+    "_2_216",
+    "312",
+    "12",
+    "$574.76"
+   ],
+   [
+    "Lena Morales",
+    "ManyChat",
+    "_5_230",
+    "434",
+    "12",
+    "$569.14"
+   ],
+   [
+    "Lena Morales",
+    "Link-in-bio",
+    "_5_232",
+    "341",
+    "10",
+    "$504.12"
+   ],
+   [
+    "Jade Okafor",
+    "Link-in-bio",
+    "_3_220",
+    "276",
+    "9",
+    "$459.39"
+   ],
+   [
+    "Grace Mwangi",
+    "ManyChat",
+    "_1_206",
+    "142",
+    "10",
+    "$438.60"
+   ],
+   [
+    "Iris Fenn",
+    "ManyChat",
+    "_4_224",
+    "124",
+    "9",
+    "$402.30"
+   ],
+   [
+    "Femi Lawal",
+    "ManyChat",
+    "_6_236",
+    "110",
+    "8",
+    "$362.50"
+   ],
+   [
+    "Sienna Doyle",
+    "ManyChat",
+    "_7_242",
+    "88",
+    "6",
+    "$308.10"
+   ],
+   [
+    "Rosa Nguyen",
+    "ManyChat",
+    "_8_248",
+    "72",
+    "5",
+    "$242.85"
+   ],
+   [
+    "Grace Mwangi",
+    "Facebook bio button",
+    "_1_210",
+    "164",
+    "4",
+    "$239.80"
+   ],
+   [
+    "Jade Okafor",
+    "Facebook bio button",
+    "_3_222",
+    "138",
+    "5",
+    "$238.16"
+   ],
+   [
+    "Hattie Lowe",
+    "ManyChat",
+    "_9_254",
+    "68",
+    "5",
+    "$214.70"
+   ],
+   [
+    "Grace Mwangi",
+    "Link-in-bio",
+    "_1_208",
+    "146",
+    "4",
+    "$205.80"
+   ],
+   [
+    "Mara Quill",
+    "ManyChat",
+    "_10_260",
+    "57",
+    "4",
+    "$176.40"
+   ],
+   [
+    "Lena Morales",
+    "Facebook bio button",
+    "_5_234",
+    "125",
+    "3",
+    "$170.85"
+   ],
+   [
+    "Iris Fenn",
+    "Facebook bio button",
+    "_4_228",
+    "131",
+    "3",
+    "$160.20"
+   ],
+   [
+    "Ines Duarte",
+    "ManyChat",
+    "_11_266",
+    "42",
+    "3",
+    "$155.33"
+   ]
+  ]
+ },
+ "(a2) Brand campaigns: Holiday sets and Retinol launch / Tracking links tab #2": {
+  "head": [
+   "Creator",
+   "Placement",
+   "Suffix",
+   "Clicks",
+   "Purchases",
+   "Final sales"
+  ],
+  "rows": [
+   [
+    "Iris Fenn",
+    "Link-in-bio",
+    "_4_226",
+    "116",
+    "3",
+    "$140.15"
+   ],
+   [
+    "Femi Lawal",
+    "Facebook bio button",
+    "_6_240",
+    "108",
+    "2",
+    "$139.75"
+   ],
+   [
+    "Poppy Hart",
+    "ManyChat",
+    "_12_272",
+    "28",
+    "2",
+    "$110.00"
+   ],
+   [
+    "Rosa Nguyen",
+    "Facebook bio button",
+    "_8_252",
+    "86",
+    "3",
+    "$104.15"
+   ],
+   [
+    "Mara Quill",
+    "Facebook bio button",
+    "_10_264",
+    "58",
+    "1",
+    "$90.50"
+   ],
+   [
+    "Sienna Doyle",
+    "Link-in-bio",
+    "_7_244",
+    "88",
+    "2",
+    "$88.20"
+   ],
+   [
+    "Sienna Doyle",
+    "Facebook bio button",
+    "_7_246",
+    "98",
+    "3",
+    "$75.55"
+   ],
+   [
+    "Hattie Lowe",
+    "Facebook bio button",
+    "_9_258",
+    "67",
+    "2",
+    "$73.50"
+   ],
+   [
+    "Femi Lawal",
+    "Link-in-bio",
+    "_6_238",
+    "100",
+    "2",
+    "$64.05"
+   ],
+   [
+    "Poppy Hart",
+    "Facebook bio button",
+    "_12_276",
+    "47",
+    "1",
+    "$58.31"
+   ],
+   [
+    "Ines Duarte",
+    "Link-in-bio",
+    "_11_268",
+    "56",
+    "1",
+    "$55.42"
+   ],
+   [
+    "Rosa Nguyen",
+    "Link-in-bio",
+    "_8_250",
+    "78",
+    "1",
+    "$55.10"
+   ],
+   [
+    "Hattie Lowe",
+    "Link-in-bio",
+    "_9_256",
+    "66",
+    "1",
+    "$40.25"
+   ],
+   [
+    "Poppy Hart",
+    "Link-in-bio",
+    "_12_274",
+    "61",
+    "0",
+    "$0.00"
+   ],
+   [
+    "Ines Duarte",
+    "Facebook bio button",
+    "_11_270",
+    "60",
+    "0",
+    "$0.00"
+   ],
+   [
+    "Mara Quill",
+    "Link-in-bio",
+    "_10_262",
+    "57",
+    "0",
+    "$0.00"
+   ]
+  ]
+ },
+ "(a2) Brand campaigns: Holiday sets and Retinol launch / Tracking links tab #3": {
+  "head": [
+   "View",
+   "Figure",
+   "Line under it"
+  ],
+  "rows": [
+   [
+    "Final",
+    "$913.55",
+    "\"$3,152.40 more is still settling from clicks in the last 14 days.\""
+   ],
+   [
+    "Settling",
+    "$4,065.95",
+    "\"$3,152.40 of it is still settling from clicks in the last 14 days.\""
+   ],
+   [
+    "Projected",
+    "about $4,710",
+    "\"An estimate. Final so far: $913.55.\""
+   ]
+  ]
+ },
+ "(a2) Brand campaigns: Holiday sets and Retinol launch / Creators tab #2": {
+  "head": [
+   "Creator",
+   "Handle",
+   "Clicks",
+   "Purchases",
+   "Final sales",
+   "Settling",
+   "Form"
+  ],
+  "rows": [
+   [
+    "Yara Haddad",
+    "@yarahaddad",
+    "398",
+    "4",
+    "$214.60",
+    "$702.35",
+    "Started Nov 17"
+   ],
+   [
+    "Clara Voss",
+    "@claravoss",
+    "332",
+    "4",
+    "$176.35",
+    "$581.60",
+    "Started Nov 17"
+   ],
+   [
+    "Amara Eze",
+    "@amaraeze",
+    "271",
+    "4",
+    "$141.90",
+    "$472.15",
+    "Started Nov 17"
+   ],
+   [
+    "Lucy Penhall",
+    "@lucypenhall",
+    "232",
+    "2",
+    "$118.25",
+    "$401.90",
+    "Started Nov 17"
+   ],
+   [
+    "Noor Saleh",
+    "@noorsaleh",
+    "196",
+    "2",
+    "$94.80",
+    "$341.25",
+    "Started Nov 17"
+   ],
+   [
+    "Kit Marsden",
+    "@kitmarsden",
+    "162",
+    "1",
+    "$72.15",
+    "$278.40",
+    "Started Nov 17"
+   ],
+   [
+    "Tess Galloway",
+    "@tessgalloway",
+    "131",
+    "1",
+    "$55.40",
+    "$214.65",
+    "Started Nov 17"
+   ],
+   [
+    "Abby Shaw",
+    "@abbyshaw",
+    "103",
+    "1",
+    "$40.10",
+    "$160.10",
+    "Started Nov 17"
+   ]
+  ]
+ },
+ "(a2) Brand campaigns: Holiday sets and Retinol launch / Placements tab #2": {
+  "head": [
+   "Placement",
+   "Clicks",
+   "Purchases",
+   "Final sales",
+   "Settling",
+   "Sales per click"
+  ],
+  "rows": [
+   [
+    "ManyChat",
+    "704",
+    "8",
+    "$436.75",
+    "$1,606.30",
+    "$0.62"
+   ],
+   [
+    "Link-in-bio",
+    "677",
+    "6",
+    "$292.85",
+    "$850.20",
+    "$0.43"
+   ],
+   [
+    "Facebook bio button",
+    "444",
+    "5",
+    "$183.95",
+    "$695.90",
+    "$0.41"
+   ]
+  ]
+ },
+ "(a2) Brand campaigns: Holiday sets and Retinol launch / Tracking links tab #4": {
+  "head": [
+   "Creator",
+   "Placement",
+   "Suffix",
+   "Clicks",
+   "Purchases",
+   "Final sales"
+  ],
+  "rows": [
+   [
+    "Yara Haddad",
+    "ManyChat",
+    "_1_301",
+    "206",
+    "2",
+    "$118.40"
+   ],
+   [
+    "Clara Voss",
+    "Link-in-bio",
+    "_2_309",
+    "162",
+    "2",
+    "$88.60"
+   ],
+   [
+    "Amara Eze",
+    "ManyChat",
+    "_3_313",
+    "158",
+    "2",
+    "$84.10"
+   ],
+   [
+    "Kit Marsden",
+    "ManyChat",
+    "_6_331",
+    "70",
+    "1",
+    "$72.15"
+   ],
+   [
+    "Lucy Penhall",
+    "ManyChat",
+    "_4_319",
+    "64",
+    "1",
+    "$62.40"
+   ],
+   [
+    "Yara Haddad",
+    "Link-in-bio",
+    "_1_303",
+    "118",
+    "1",
+    "$61.75"
+   ],
+   [
+    "Lucy Penhall",
+    "Link-in-bio",
+    "_4_321",
+    "98",
+    "1",
+    "$55.85"
+   ],
+   [
+    "Tess Galloway",
+    "Link-in-bio",
+    "_7_339",
+    "63",
+    "1",
+    "$55.40"
+   ],
+   [
+    "Clara Voss",
+    "ManyChat",
+    "_2_307",
+    "104",
+    "1",
+    "$52.30"
+   ],
+   [
+    "Noor Saleh",
+    "Facebook bio button",
+    "_5_329",
+    "60",
+    "1",
+    "$47.40"
+   ],
+   [
+    "Noor Saleh",
+    "ManyChat",
+    "_5_325",
+    "58",
+    "1",
+    "$47.40"
+   ],
+   [
+    "Abby Shaw",
+    "Facebook bio button",
+    "_8_347",
+    "43",
+    "1",
+    "$40.10"
+   ],
+   [
+    "Clara Voss",
+    "Facebook bio button",
+    "_2_311",
+    "66",
+    "1",
+    "$35.45"
+   ],
+   [
+    "Yara Haddad",
+    "Facebook bio button",
+    "_1_305",
+    "74",
+    "1",
+    "$34.45"
+   ],
+   [
+    "Amara Eze",
+    "Link-in-bio",
+    "_3_315",
+    "63",
+    "1",
+    "$31.25"
+   ],
+   [
+    "Amara Eze",
+    "Facebook bio button",
+    "_3_317",
+    "50",
+    "1",
+    "$26.55"
+   ],
+   [
+    "Noor Saleh",
+    "Link-in-bio",
+    "_5_327",
+    "78",
+    "0",
+    "$0.00"
+   ],
+   [
+    "Lucy Penhall",
+    "Facebook bio button",
+    "_4_323",
+    "70",
+    "0",
+    "$0.00"
+   ],
+   [
+    "Kit Marsden",
+    "Link-in-bio",
+    "_6_333",
+    "55",
+    "0",
+    "$0.00"
+   ],
+   [
+    "Tess Galloway",
+    "Facebook bio button",
+    "_7_341",
+    "44",
+    "0",
+    "$0.00"
+   ]
+  ]
+ },
+ "(a4) Weekly report email (admin and brand \"Send a test\" preview)": {
+  "head": [
+   "Placement",
+   "Clicks",
+   "Final sales"
+  ],
+  "rows": [
+   [
+    "ManyChat",
+    "1,593",
+    "$5,833.41"
+   ],
+   [
+    "Link-in-bio",
+    "1,467",
+    "$4,085.95"
+   ],
+   [
+    "Facebook bio button",
+    "1,015",
+    "$2,929.55"
+   ]
+  ]
+ },
+ "Meta descriptions the developer wrote": {
+  "head": [
+   "Page",
+   "As built",
+   "Verdict",
+   "Use"
+  ],
+  "rows": [
+   [
+    "admin-brand.html",
+    "\"Haverly Skin on AIC: overview, campaigns, creators, team, Amazon connection and API keys.\"",
+    "Confirmed",
+    "as built"
+   ],
+   [
+    "admin-creator.html",
+    "\"Imani Brooks on AIC: social accounts, links, commission rules and statements.\"",
+    "Confirmed",
+    "as built"
+   ],
+   [
+    "admin-statement.html",
+    "\"Imani Brooks's monthly statement: commission by placement, retainer and adjustments.\"",
+    "Replaced",
+    "\"Imani Brooks's October 2026 statement for Haverly Skin: commission by placement, retainer and adjustments.\" The page is one named month and brand, so the description says which."
+   ],
+   [
+    "onboarding-brand.html",
+    "\"Join Haverly Skin on AIC, connect Amazon Ads and choose your profile and marketplace.\"",
+    "Replaced",
+    "\"Set a password, connect Haverly Skin's Amazon Ads account, and choose its advertiser profile and marketplace.\" The old line ran three steps together with commas, and \"join\" isn't the step's action."
+   ],
+   [
+    "onboarding-creator.html",
+    "\"Create your account, add your profile, choose your placements and get a tracking link for each one.\"",
+    "Confirmed",
+    "as built"
+   ],
+   [
+    "reset-password.html",
+    "\"Set a new password for your AIC account.\"",
+    "Confirmed",
+    "as built"
+   ]
+  ]
+ },
+ "1. Where \"AI Creator Accelerator\" goes / Spelled out, and only here": {
+  "head": [
+   "Place",
+   "Copy",
+   "Why here"
+  ],
+  "rows": [
+   [
+    "The full lockup's alt text: the Home request access band (the one lockup moment, rebrand note 2) and the header row of every email",
+    "\"AI Creator Accelerator\"",
+    "These are the words in the image. Alt text says what the logo says."
+   ],
+   [
+    "Footer line, every public page",
+    "\"AIC Creator Platform, from AI Creator Accelerator. Creator attribution for Amazon brands, tracked from the link to the monthly statement.\"",
+    "The footer is where a site says whose it is. The footer shows only the small mark tile (rebrand note 2), so this line is the only place it gets the full name."
+   ],
+   [
+    "Home meta description",
+    "\"AIC Creator Platform, from AI Creator Accelerator. A tracking link for every creator, campaign and placement, with Amazon sales synced through to each monthly statement.\"",
+    "It is what search results and shared links show, so it is the first place people meet the brand."
+   ],
+   [
+    "The last line of every email (weekly report, monthly report, campaign invite, team invite, password reset)",
+    "\"AIC Creator Platform, from AI Creator Accelerator\"",
+    "Same line as the footer. Brand users and creators get these before they ever see the site."
+   ]
+  ]
+ },
+ "2. Alt text for site/assets/brand/": {
+  "head": [
+   "File",
+   "What it shows",
+   "Where it is used",
+   "Alt"
+  ],
+  "rows": [
+   [
+    "aic-lockup-1200.webp, aic-lockup-600.webp, aic-lockup-320.webp, aic-lockup-600.png",
+    "The mark over \"AI CREATOR ACCELERATOR\", on its own navy ground with soft edges",
+    "Home request access band (600, at 240px); email header row (320, PNG fallback)",
+    "\"AI Creator Accelerator\""
+   ],
+   [
+    "aic-mark-64.webp, aic-mark-128.webp, aic-mark-256.webp, aic-mark-512.webp, aic-mark-512.png",
+    "The mark alone, on a square navy tile",
+    "Next to the typeset \"AIC\": public headers, sidebars, app top bars, footer, the White-label preview",
+    "\"\" (the text beside it names it, so screen readers don't hear the name twice)"
+   ],
+   [
+    "The same mark files, if one is ever used with no name beside it (for example as the only content of a home link)",
+    "",
+    "",
+    "\"AIC Creator Platform\""
+   ],
+   [
+    "aic-mark-feather-512.webp",
+    "The mark alone, with feathered edges and no hard tile",
+    "Not placed in any page yet",
+    "\"\" when it sits beside the name or decorates a band; \"AIC Creator Platform\" if it stands alone"
+   ],
+   [
+    "favicon.ico, favicon-32.png, apple-touch-icon.png, icon-192.png, icon-512.png",
+    "The mark as browser and phone icons",
+    "`<link rel=\"icon\">` and `apple-touch-icon`",
+    "No alt. These are not `<img>` elements; the page title names the site. If a web manifest is added: name \"AIC Creator Platform\", short_name \"AIC\"."
+   ]
+  ]
+ },
+ "4. ManyChat rebalance across Winter glow, Holiday sets and Retinol launch / Placements tabs, new clicks and sales per click": {
+  "head": [
+   "Campaign",
+   "ManyChat",
+   "Link-in-bio",
+   "Facebook bio button"
+  ],
+  "rows": [
+   [
+    "Winter glow",
+    "4,962 → 4,257, $1.63 → $1.90",
+    "3,904 → 4,256, $1.66 → $1.52",
+    "2,396 → 2,749, $1.82 → $1.58"
+   ],
+   [
+    "Holiday sets",
+    "1,706 → 2,241, $2.54 → $1.93",
+    "1,959 → 1,698, $1.15 → $1.33",
+    "1,668 → 1,394, $1.15 → $1.38"
+   ],
+   [
+    "Retinol launch",
+    "534 → 704, $0.82 → $0.62",
+    "768 → 677, $0.38 → $0.43",
+    "523 → 444, $0.35 → $0.41"
+   ]
+  ]
+ },
+ "4. ManyChat rebalance across Winter glow, Holiday sets and Retinol launch / Per creator, clicks as ManyChat / link-in-bio / Facebook bio button": {
+  "head": [
+   "Creator",
+   "Campaign",
+   "Old",
+   "New"
+  ],
+  "rows": [
+   [
+    "Hollis Grant",
+    "Winter glow",
+    "251 / 142 / 75",
+    "112 / 212 / 144"
+   ],
+   [
+    "Mei Tanaka",
+    "Winter glow",
+    "208 / 121 / 73",
+    "84 / 183 / 135"
+   ],
+   [
+    "Callie Ross",
+    "Winter glow",
+    "176 / 175 between the other two",
+    "70 / 281 between the other two"
+   ],
+   [
+    "Dev Malhotra",
+    "Winter glow",
+    "171 / 141 between the other two",
+    "70 / 242 between the other two"
+   ],
+   [
+    "Grace Mwangi",
+    "Holiday sets",
+    "40 / 196 / 216",
+    "142 / 146 / 164"
+   ],
+   [
+    "Iris Fenn",
+    "Holiday sets",
+    "34 / 160 / 177",
+    "124 / 116 / 131"
+   ],
+   [
+    "Femi Lawal",
+    "Holiday sets",
+    "28 / 140 / 150",
+    "110 / 100 / 108"
+   ],
+   [
+    "Sienna Doyle",
+    "Holiday sets",
+    "24 / 118 / 132",
+    "88 / 88 / 98"
+   ],
+   [
+    "Rosa Nguyen",
+    "Holiday sets",
+    "20 / 104 / 112",
+    "72 / 78 / 86"
+   ],
+   [
+    "Hattie Lowe",
+    "Holiday sets",
+    "18 / 90 / 93",
+    "68 / 66 / 67"
+   ],
+   [
+    "Mara Quill",
+    "Holiday sets",
+    "14 / 78 / 80",
+    "57 / 57 / 58"
+   ],
+   [
+    "Ines Duarte",
+    "Holiday sets",
+    "10 / 72 / 76",
+    "42 / 56 / 60"
+   ],
+   [
+    "Poppy Hart",
+    "Holiday sets",
+    "8 / 71 / 57",
+    "28 / 61 / 47"
+   ],
+   [
+    "Lucy Penhall",
+    "Retinol launch",
+    "20 / 120 / 92",
+    "64 / 98 / 70"
+   ],
+   [
+    "Noor Saleh",
+    "Retinol launch",
+    "16 / 100 / 80",
+    "58 / 78 / 60"
+   ],
+   [
+    "Kit Marsden",
+    "Retinol launch",
+    "12 / 85 / 65",
+    "70 / 55 / 37"
+   ],
+   [
+    "Tess Galloway",
+    "Retinol launch",
+    "10 / 70 / 51",
+    "24 / 63 / 44"
+   ],
+   [
+    "Abby Shaw",
+    "Retinol launch",
+    "8 / 50 / 45",
+    "20 / 40 / 43"
+   ]
+  ]
+ },
+ "(a9) Admin creators: social accounts on each Applied side sheet (admin-creators.html)": {
+  "head": [
+   "Applicant",
+   "Social accounts"
+  ],
+  "rows": [
+   [
+    "Celia Bramwell",
+    "Instagram 31.4K, TikTok 12.9K"
+   ],
+   [
+    "Odette Lambert",
+    "Instagram 18.6K, Facebook 6.2K"
+   ],
+   [
+    "Malik Haynes",
+    "TikTok 54.3K, Instagram 22.1K"
+   ],
+   [
+    "Freya Holm",
+    "Instagram 9.8K"
+   ],
+   [
+    "Lucia Romero",
+    "Instagram 27.5K, YouTube 4.1K"
+   ],
+   [
+    "Dara Whitfield",
+    "Facebook 15.4K, Instagram 11.2K"
+   ]
+  ]
+ }
+}

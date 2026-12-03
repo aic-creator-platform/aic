@@ -1,0 +1,57 @@
+I've built the homepage round: the public Home, the brand overview and the creator home. QA is clean on all three at 1440 and 390. But no page is close to your 9.6, and the last fixes were checked only by my own screenshots, not by a critic. No round found any design or copy tells.
+
+| Page | Critic score (pass is 9.6) |
+|---|---|
+| Home | 6.5, then 6.8 |
+| Brand overview | 6.65 |
+| Creator home | 6.4, phone width only |
+
+Read these as about 4 to 5.5 on your scale. The preview server hit its 2-hour background limit during the creator critic run. It already had the longest timeout, so I didn't restart it, and nobody re-judged:
+- the brand overview's new layout (Sales by placement now sits beside the big figure, and the chart runs full width)
+- the creator fixes, which only my screenshots checked at 1440
+- the Home fixes made after its second round
+
+**Done from the brief and your prompt**
+- **The five checkpoint 2b notes:**
+  - The PRD's 14-day sentence is on all three pages; design-spec.md conflict 12 now matches.
+  - A 14-day bar runs across the hero panel, from the creator card to Locked at the phone.
+  - Both charts show the estimate as a light dashed line over a band, so recent days don't read as falling sales.
+  - Every Home section is built, down to the footer.
+  - Tracking links read as one string, with no gap after the "…".
+- **The copy.md prototype changes:** all five applied, using copy.md word for word.
+- **Duplicate face:** Lena Morales has a new stock portrait, and the brand user has a third face. Sources are in site/docs/image-sources.md (Unsplash Licence).
+- **Real-brand check:** four stand-in names were renamed in copy.md and the site.
+  - Northbound Gear is a real outdoor brand; now Cairnline Gear.
+  - Stillwater Tea matches Stillwater Brands' tea; now Briarleaf Tea.
+  - Marlowe Baby is one word from Marlowe & Co, which sells baby products on Amazon; now Pipwell Baby.
+  - Lumen Skin is one letter from Lumin, a real skincare brand; now Haverly Skin.
+  - The other six names and the four new ones turned up no brand.
+
+**Changes to the approved design**
+All are logged in build/progress.md:
+- At phone width the counter strip sits in the page flow, so it no longer covers the hero (your floating-widget rule).
+- The creator strip sits on a near-black band, as on Kit; on white, the notches in the portraits looked like damage.
+- The Home 14-day band now has a bar you can scrub. A Vitamin C serum purchase goes from Settling to Final as you move along it, built only from copy.md strings.
+- Jade Okafor's swimsuit portrait was swapped for a creator at a ring light.
+- The footer photo was swapped (the old one had "LIVE NOW" burned in) and greyed so it doesn't clash with the greens.
+
+**Decisions for you**
+- **Below-the-hero redesign:** the critics' biggest remaining moves are redesigns of approved sections. One is merging How it works and the 14-day band into one scene. Another is rebuilding the creator earnings tile around its chart, Mercury-style.
+- **The 14-day bar appears six times on Home.** One of those is the hero thread the Chief Officer asked for in note 2. Keep it or drop it?
+- **Jade's new portrait:** the second Home critic read it as a glamour shot, while the first critic read the original as not looking like a creator. Your pick.
+- **Copywriter gaps:** a hint that the 14-day bar can be scrubbed, panel copy for the search, notifications and account buttons (they do nothing yet), and a few strings I kept from the prototype that aren't in copy.md.
+- **No domain yet:** I didn't invent one, so canonical, og:url and structured data are switched off until you set `SITE_URL` in tools/build.py.
+
+**Other**
+- I deleted 14 stray files this session's critics left in `.playwright-mcp/` in the repo root. I didn't touch the older files there.
+- I didn't open the Lens links or the Looms.
+- This is a good commit point. Suggested message: "Build homepage round: Home, brand overview, creator home (site/, 2b notes applied)".
+
+To preview, run `python -m http.server 8793` from projects/essarnooristani/site and open http://127.0.0.1:8793/. For QA, run `python tools/qa.py 8793 --serve` (it starts its own server). Checkpoint 2c is open, and build/progress.md has the full open list.
+
+Sources for the brand check:
+- [Northbound Gear, Axeman](https://axeman.ca/blogs/news/northbound-gear-rugged-reliable-outdoor-apparel-for-canadian-adventures)
+- [Stillwater tea, The Dieline](https://thedieline.com/stillwater-marijuana-infused-tea/)
+- [Marlowe & Co on Amazon, CherryPicks](https://www.cherrypicksreviews.com/brand/marlowe-co)
+- [Lumin Skin, Moquer](https://moquer.com/our-brands/lumin-skin)
+- [Lumin, The Manual](https://www.themanual.com/grooming/lumin-skin-care-for-men-review/)

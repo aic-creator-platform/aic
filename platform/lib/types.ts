@@ -1,0 +1,521 @@
+/* AIC Creator Platform: the data the screens show.
+   Two layers:
+   1. Entities, one type per thing the backend will store (stage 13 maps database rows and Amazon Ads reports to
+      these). Field names follow the README Forms table and copy.md.
+   2. Display shapes the screens render today (TableData and the series below). The stand-in query functions in
+      lib/data return these; stage 13 builds them from entities, so the pages do not change. */
+
+/* ==== Entities ==== */
+
+export type Marketplace = 'amazon.com' | 'amazon.co.uk' | 'amazon.ca' | 'amazon.de' | string;
+export type PlacementKind = 'manychat' | 'link-in-bio' | 'facebook-bio-button';
+export type AmazonAdsState = 'connected' | 'failed' | 'not-connected' | 'invite-sent';
+
+export interface Brand {
+  id: string;
+  name: string;
+  /** two-letter tile in the sidebar workspace row, "HS" */
+  initials: string;
+  marketplace: Marketplace;
+  amazonAds: AmazonAdsState;
+  advertiserProfile?: string;
+  lastSyncAt?: string;
+}
+
+export interface Campaign {
+  id: string;
+  brandId: string;
+  name: string;
+  amazonProduct: string;
+  productLine?: string;
+  startsOn: string;
+  endsOn: string;
+  status: 'live' | 'scheduled' | 'draft' | 'ended';
+}
+
+export interface SocialAccount {
+  platform: 'Instagram' | 'Facebook' | 'TikTok' | 'YouTube' | 'Other';
+  handle: string;
+  followers: number;
+}
+
+export interface Creator {
+  id: string;
+  name: string;
+  email: string;
+  handle: string;
+  status: 'active' | 'invited' | 'applied';
+  accounts: SocialAccount[];
+  placements: PlacementKind[];
+  payoutEmail?: string;
+  /** a stock portrait under public/images/creators, until creators upload their own */
+  photo?: string;
+}
+
+export interface Placement {
+  id: PlacementKind;
+  name: 'ManyChat' | 'Link-in-bio' | 'Facebook bio button';
+}
+
+export interface CommissionRule {
+  creatorId: string;
+  brandId: string;
+  /** percent of final sales per placement */
+  rates: Record<PlacementKind, number>;
+  monthlyRetainer: number;
+}
+
+export interface TrackingLink {
+  id: string;
+  creatorId: string;
+  brandId: string;
+  campaignId: string;
+  placement: PlacementKind;
+  /** the full Amazon Attribution URL */
+  url: string;
+  createdAt: string;
+}
+
+/** One day of one link (or a roll-up). Amazon reports a sale for 14 days after the click, so a day is final only
+    once its window has closed; until then it is settling, on day settlingDay of 14. */
+export interface DailyMetric {
+  date: string;
+  clicks: number;
+  detailPageViews: number;
+  addToCarts: number;
+  purchases: number;
+  unitsSold: number;
+  sales: number;
+  status: 'final' | 'settling';
+  settlingDay?: number;
+}
+
+export interface Statement {
+  id: string;
+  creatorId: string;
+  brandId: string;
+  /** "2026-10" */
+  month: string;
+  commission: number;
+  retainer: number;
+  adjustments: number;
+  total: number;
+  status: 'settling' | 'pending-review' | 'approved' | 'locked' | 'paid';
+}
+
+export interface StatementLine {
+  statementId: string;
+  label: string;
+  amount: number;
+}
+
+export interface Adjustment {
+  statementId: string;
+  type: 'adjustment' | 'refund';
+  amount: number;
+  note?: string;
+}
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  role: 'admin' | 'brand' | 'creator';
+  brandId?: string;
+  lastActiveAt?: string;
+  status: 'active' | 'invited';
+}
+
+export interface Application {
+  id: string;
+  fullName: string;
+  email: string;
+  accounts: SocialAccount[];
+  placements: PlacementKind[];
+  anythingElse?: string;
+  appliedAt: string;
+  status: 'new' | 'under-review' | 'approved' | 'declined';
+}
+
+export interface Notification {
+  id: string;
+  text: string;
+  href: string;
+  at: string;
+  unread: boolean;
+}
+
+/* ==== Display shapes (what the screens render today) ==== */
+
+/** A table as copy.md gives it: column heads and rows of display strings ("$12,869.20, +$9,021 settling"). */
+export interface TableData {
+  head: string[];
+  rows: string[][];
+}
+
+/** Daily series for the charts, Nov 3 to Dec 2 (30 days); days from finalDays on are still settling. */
+export interface DailySeries {
+  days: string[];
+  clicks: number[];
+  sales: number[];
+  /** the estimate for each settling day (length 30 - finalDays) */
+  salesProjected: number[];
+  finalDays: number;
+}
+
+export interface EarningsSeries {
+  commission: number[];
+  commissionProjected: number[];
+  finalDays: number;
+}
+
+export interface OverviewPlacement {
+  id: 'mc' | 'lib' | 'fb';
+  name: string;
+  clicks: number;
+  fin: number;
+  rep: number;
+  proj: number;
+}
+
+type PerPlace = { mc: number; lib: number; fb: number };
+
+export interface OverviewCreator {
+  n: string;
+  h: string;
+  img: string;
+  fin: PerPlace;
+  rep: PerPlace;
+  proj: PerPlace;
+  clk: PerPlace;
+  form: { all: number[]; mc: number[]; lib: number[]; fb: number[] };
+}
+
+/** Everything the brand overview redraws from: series per metric, placements, top creators. */
+export interface BrandOverviewData {
+  brandId: string;
+  finalDays: number;
+  days: string[];
+  series: Record<'clicks' | 'dpv' | 'atc' | 'purchases' | 'units' | 'sales', number[]>;
+  projected: Record<'dpv' | 'atc' | 'purchases' | 'units' | 'sales', number[]>;
+  placements: OverviewPlacement[];
+  creators: OverviewCreator[];
+  /** last week's position for each of this week's positions, per placement chip */
+  lastWeek: Record<'all' | 'mc' | 'lib' | 'fb', number[]>;
+  /** stand-in average order value, turns creator sales into purchases */
+  aov: number;
+  imageBase: string;
+  creatorHref: string;
+  csvName: string;
+  /** percent change on the previous 30 days, final figures (clicks at the click) */
+  change30: Record<'clicks' | 'dpv' | 'atc' | 'purchases' | 'units' | 'sales', number>;
+  /** creators on the brand's campaigns */
+  creatorCount: number;
+  /** the six weeks of the Form column, oldest first */
+  formWeeks: string[];
+}
+
+export interface SearchItem {
+  group: string;
+  title: string;
+  sub: string;
+  href: string;
+  /** extra words the search matches (emails, placement names) */
+  extra?: string;
+}
+
+export interface SearchIndex {
+  groups: string[];
+  items: SearchItem[];
+  none: string;
+}
+
+export interface FeaturedCreator {
+  name: string;
+  role: string;
+  img: string;
+}
+
+export interface ImageVariant {
+  file: string;
+  w: number;
+}
+export interface ImageEntry {
+  width: number;
+  height: number;
+  webp: ImageVariant[];
+}
+
+/* ==== Screen shapes: the figures the page bodies show (step 8 moved them out of the page files) ==== */
+
+/** A creator as the creator's own screens greet them. */
+export interface CreatorSummary {
+  id: string;
+  name: string;
+  firstName: string;
+  handle: string;
+  initials: string;
+  email: string;
+  payoutEmail: string;
+  photo: string;
+  status: Creator['status'];
+  accounts: { platform: SocialAccount['platform']; handle: string; followers: string }[];
+}
+
+/** The creator earnings tile: last 30 days, commission plus this month's retainer. */
+export interface CreatorEarningsSummary {
+  total: number;
+  commission: number;
+  retainer: number;
+  retainerMonth: string;
+  settling: number;
+}
+
+/** One placement's commission for the creator, last 30 days; settling is the part still inside the 14-day window. */
+export interface CreatorPlacementEarning {
+  placement: PlacementKind;
+  clicks: number;
+  rate: number;
+  commission: number;
+  settling: number;
+}
+
+/** One campaign's tracking links as the creator copies them. */
+export interface CreatorLinkGroup {
+  campaignId: string;
+  campaign: string;
+  brand: string;
+  endsOn: string;
+  ended: boolean;
+  links: { placement: PlacementKind; clicks: number; rate: number; url: string }[];
+}
+
+/** A brand's invite to one campaign, as the creator sees it, with the links they get on accepting. */
+export interface CampaignInvite {
+  brand: string;
+  campaign: string;
+  campaignId: string;
+  product: string;
+  productAlt: string;
+  forName: string;
+  forHandle: string;
+  rates: Record<PlacementKind, number>;
+  links: Record<PlacementKind, string>;
+}
+
+/** A statement as a document: commission lines by placement, retainer, adjustments, total. */
+export interface StatementDoc {
+  id: string;
+  creatorId: string;
+  /** "2026-10" */
+  month: string;
+  creatorName: string;
+  handle: string;
+  brand: string;
+  campaign: string;
+  status: 'settling' | 'locked';
+  lockAfter?: string;
+  approvedOn?: string;
+  lockedOn?: string;
+  lines: { placement: PlacementKind; rate: number; base: number; amount: number }[];
+  retainer?: number;
+  adjustments: { label: string; amount: number }[];
+  total: number;
+}
+
+/** A campaign's detail head: dates, product, and its sales in the three views. */
+export interface CampaignDetail {
+  id: string;
+  name: string;
+  creators: number;
+  endsOn: string;
+  /** set while the campaign is younger than the 14-day window: the days that are final so far */
+  startedOn?: string;
+  finalSoFar?: string[];
+  product: { src: string; alt: string; line: string };
+  sales: { final: number; settling: number; projected: number };
+  /** tracking links in the campaign, 20 a page */
+  links: number;
+  /** the shared start of every link in the campaign, when the table shows only each link's suffix */
+  linkBase?: string;
+}
+
+/** A brand with what its screens count and say about it. */
+export interface BrandSummary extends Brand {
+  /** "seller" or "vendor" on Amazon */
+  accountType: string;
+  marketplaceLabel: string;
+  lastSyncAgo: string;
+  creatorCount: number;
+  linkCount: number;
+}
+
+/** An API key as its row shows it; the full key is only revealed on request. */
+export interface ApiKey {
+  brandId: string;
+  name: string;
+  key: string;
+  createdOn: string;
+  /** "2 days ago", "today"; missing when the key has not been used */
+  lastUsed?: string;
+}
+
+/** The weekly email: the latest full week whose 14-day windows have all closed, then what came in since. */
+export interface WeeklyReportData {
+  brand: string;
+  week: { from: string; to: string };
+  final: number;
+  /** final since the week ended, and the days it covers */
+  sinceFinal: number;
+  sinceDays: string[];
+  settling: number;
+  settlingDays: { from: string; to: string };
+  places: { placement: PlacementKind; clicks: number; sales: number }[];
+  top: { name: string; sales: number };
+}
+
+/** The monthly email: the month's final sales, what is still settling, placements and the top three creators. */
+export interface MonthlyReportData {
+  brand: string;
+  month: string;
+  final: number;
+  settling: number;
+  settlingFrom: string;
+  places: { placement: PlacementKind; clicks: number; sales: number; settling: number }[];
+  top: { name: string; sales: number }[];
+}
+
+/** An invite for a brand user to set up the brand on AIC. */
+export interface BrandInvite {
+  brandId: string;
+  brand: string;
+  name: string;
+  email: string;
+  /** what Amazon Ads offers once connected */
+  profiles: string[];
+  marketplaces: string[];
+}
+
+/** The Invite creators dialog: the campaign, creators to pick from (some pre-picked) and the default rates. */
+export interface InviteDraft {
+  campaign: string;
+  endsOn: string;
+  rates: Record<PlacementKind, number>;
+  candidates: { name: string; handle: string; photo?: string; campaigns: string[]; picked: boolean }[];
+}
+
+/** The admin overview: November's creator earnings across brands, the strip, sync health and what needs action. */
+export interface AdminOverviewData {
+  month: string;
+  earnings: number;
+  settling: number;
+  lockAfter: string;
+  /** creator earnings reported so far on each of the 14 settling days, oldest first */
+  windowValues: number[];
+  sales: number;
+  salesSettling: number;
+  clicks: number;
+  creatorsActive: number;
+  creatorsAll: number;
+  failed: { brand: string; failedAt: string; lastGood: string };
+  synced: { brand: string; ago: string }[];
+  syncedMore: number;
+  action: { applications: number; toLock: number; toLockMonth: string; notConnected: number; failedSyncs: number };
+}
+
+export type StatementStatus = 'Settling' | 'Final' | 'Approved' | 'Locked';
+
+/** The months statements exist for, newest first, with counts by status where the screen filters them. */
+export interface StatementMonths {
+  months: { month: string; counts?: Record<StatementStatus, number>; settling: boolean }[];
+  /** the month the screen opens on */
+  current: string;
+  lockAfter: string;
+}
+
+/** One creator's commission rule as the rules screen edits it (rates are percents of final sales). */
+export interface CommissionRuleView {
+  creator: string;
+  rates: { mc: number; lib: number; fb: number };
+  retainer: number;
+}
+
+/** Platform settings the admin edits: Discord alerts, white-label, subscription hooks. */
+export interface PlatformSettings {
+  discord: { webhookUrl: string; onApplication: boolean; onStep: boolean };
+  whiteLabel: { productName: string; shortName: string; logoFile: string; main: string; accent: string };
+  subscriptions: { endpointUrl: string };
+}
+
+/** What the two Discord messages look like, from a recent application and onboarding step. */
+export interface DiscordPreview {
+  application: { name: string; handle: string; accounts: string[]; placements: string[] };
+  step: { creator: string; campaign: string; brand: string; placements: string[] };
+}
+
+/** Home: one example sale followed from link to statement, and the platform totals in the counter strip. */
+export interface HomeShowcase {
+  sale: {
+    product: string;
+    photo: string;
+    units: number;
+    placement: PlacementKind;
+    amount: number;
+    clickedOn: string;
+    day: number;
+  };
+  platform: { creators: number; clicks: number; sales: number; statementsLocked: number; syncedAgo: string };
+}
+
+/* ==== Chrome: what the sidebars, top bars and panels show (lib/data/chrome.ts) ==== */
+
+/** A notification as its panel row shows it: a bold line and a sentence. */
+export interface ChromeNote {
+  title: string;
+  body: string;
+  href: string;
+  unread: boolean;
+}
+/** The signed-in person in the account panel. */
+export interface ChromeUser {
+  name: string;
+  sub: string;
+  initials?: string;
+  photo?: string;
+}
+/** A group of suggested results shown before anything is typed in search. */
+export interface SuggestGroup {
+  label: string;
+  items: SearchItem[];
+}
+
+export interface AdminChromeData {
+  me: ChromeUser;
+  brands: { name: string; href: string }[];
+  counts: { brands: number; creators: number; applications: number; campaigns: number; links: number };
+  failedSyncs: number;
+  syncedAgo: string;
+  suggest: SuggestGroup[];
+  notes: ChromeNote[];
+}
+
+export interface BrandChromeData {
+  brand: { name: string; initials: string };
+  counts: { campaigns: number; creators: number; links: number };
+  campaigns: { id: string; name: string; creators: number; endsOn: string }[];
+  syncedAgo: string;
+  suggest: SuggestGroup[];
+  notes: ChromeNote[];
+  me: ChromeUser;
+  /** the 30 days the date range offers, and where settling starts */
+  days: string[];
+  finalDays: number;
+}
+
+export interface CreatorChromeData {
+  me: ChromeUser & { initials: string; photo: string };
+  linkCount: number;
+  campaigns: { name: string; sub: string; href: string }[];
+  syncedAgo: string;
+  notes: ChromeNote[];
+}

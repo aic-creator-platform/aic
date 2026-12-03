@@ -1,0 +1,38 @@
+The shortlist and moodboard are written, and I stopped before any picks as you asked. I found 7 finalists, one short of the skill's minimum of 8, and none of them came through Behance or Pinterest, so that rule (at least 2) isn't met either. I didn't add a weaker site to make up the number.
+
+**Ranked primaries**
+1. **Ramp** (ramp.com): the only whole site that passed with real product screens as its hero, plus live counters, so the numbers themselves are the media. That's exactly what this client has: no photos, no logo, only screens and figures. Its weak spot is that there's no public app to inspect.
+2. **Mercury demo** (demo.mercury.com): the only fully open product. It has a sidebar app shell, a "Viewing as Admin" switch that fits admin, brand and creator views, dense tables with totals above them, and a phone layout that maps onto the creator overview. If you want the app to lead, this is the better primary. The mercury.com marketing site failed screening because its hero is a rendered landscape.
+3. **Metronome** (metronome.com): the calmest whole site, with every feature row a card of real billing screens.
+
+**Section donors**
+- **Plausible's live dashboard:** KPI tiles that switch the chart. Take the layout only; its type is generic.
+- **Opta Analyst:** an Actual / Expected / Predicted toggle that fits Final / Settling for the 14-day window.
+- **FotMob:** a leaderboard that collapses cleanly to three columns at 390.
+- **Kit:** a creator profile card and a strip of creator portraits for the creators section on Home.
+
+There are also 2 image references from Behance concepts (Keel and a Worth AI redesign).
+
+**Numbers:** 54 sites on the long list, 45 screened in 9 batches of 5, 7 passed. The first 20 screened gave only 2 passes, so I added better-targeted candidates and left 9 weaker ones unscreened. That's why the list went past 40.
+
+**What I couldn't check**
+- **Pinterest:** sign-in wall on the first search, so it was skipped. No public Pinterest pages loaded.
+- **Behance:** signed out, it shows about 24 results, then a login wall, and mostly ignores the query. About 145 results gave 1 live site (usecopay.com), which failed screening. You may want scout-sources.md to say this.
+- **Galleries:** SiteInspire and One Page Love were skipped because of their robots.txt files. Godly now redirects to another site. All six gallery candidates failed screening (two have changed business, mimo.com no longer loads, fey.com is a holding page).
+- **On the finalists:**
+  - Ramp's app sits behind a demo form, so only its marketing screens were seen.
+  - Font licences for Mercury's and Kit's own typefaces are unknown. Ramp's, Metronome's and FotMob's fonts are commercial. Opta Analyst's three fonts are free.
+  - I didn't check reduced motion anywhere.
+  - The 390 views come from a resized desktop browser, not a real phone.
+  - Cookie banners were left showing in some Metronome shots.
+- **Not opened, as instructed:** the Lens and lens-staging links, the client's Looms and the competitor domains.
+
+**Housekeeping:** the screener left scratch files in references/screens/ (`_tmp-*.png` and `orb-view.png`). I can't delete files without a shell, so you may want to remove them. The skill says to check the moodboard by opening it from a file, but the browser tool blocks that. I loaded it through a local route instead.
+
+This is a good checkpoint. Suggested commit message: `essarnooristani: scout long list, cards, shortlist and moodboard for checkpoint 1b`. I can also publish the moodboard as a private claude.ai page if you'd like to share it.
+
+Files are in projects/essarnooristani/references:
+- moodboard.html
+- shortlist.md
+- cards.md
+- longlist.md

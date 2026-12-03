@@ -1,0 +1,382 @@
+- generic [active] [ref=f11e1]:
+  - link "Skip to content" [ref=f11e2] [cursor=pointer]:
+    - /url: "#main"
+  - complementary "Brand" [ref=f11e3]:
+    - generic [ref=f11e4]:
+      - generic [aria-hidden] [ref=f11e5]: AIC
+      - generic [ref=f11e6]: Haverly Skin
+      - generic [ref=f11e7]: Brand
+    - navigation "Main" [ref=f11e8]:
+      - link "Overview" [ref=f11e9] [cursor=pointer]:
+        - /url: brand-overview.html
+      - link "Campaigns 3" [ref=f11e12] [cursor=pointer]:
+        - /url: brand-campaigns.html
+        - text: Campaigns
+        - generic [ref=f11e15]: "3"
+      - link "Creators 38" [ref=f11e16] [cursor=pointer]:
+        - /url: brand-creators.html
+        - text: Creators
+        - generic [ref=f11e19]: "38"
+      - link "Placements" [ref=f11e20] [cursor=pointer]:
+        - /url: brand-placements.html
+      - link "Tracking links 114" [ref=f11e23] [cursor=pointer]:
+        - /url: brand-links.html
+        - text: Tracking links
+        - generic [ref=f11e26]: "114"
+      - separator [ref=f11e27]
+      - link "Reports" [ref=f11e28] [cursor=pointer]:
+        - /url: brand-reports.html
+      - link "Settings" [ref=f11e31] [cursor=pointer]:
+        - /url: brand-settings.html
+      - separator [ref=f11e34]
+      - paragraph [ref=f11e35]: Live campaigns
+      - link "Winter glow 18 creators, ends Dec 31" [ref=f11e36] [cursor=pointer]:
+        - /url: brand-campaigns.html#winter-glow
+        - generic [ref=f11e37]: Winter glow
+        - generic [ref=f11e38]: 18 creators, ends Dec 31
+      - link "Holiday sets 12 creators, ends Dec 24" [ref=f11e39] [cursor=pointer]:
+        - /url: brand-campaigns.html#holiday-sets
+        - generic [ref=f11e40]: Holiday sets
+        - generic [ref=f11e41]: 12 creators, ends Dec 24
+      - link "Retinol launch 8 creators, ends Jan 15" [ref=f11e42] [cursor=pointer]:
+        - /url: brand-campaigns.html#retinol-launch
+        - generic [ref=f11e43]: Retinol launch
+        - generic [ref=f11e44]: 8 creators, ends Jan 15
+    - generic [ref=f11e47]:
+      - text: Amazon Ads connected
+      - generic [ref=f11e48]: Synced 4 min ago
+  - banner [ref=f11e49]:
+    - button "Search creators, campaigns and links" [ref=f11e50] [cursor=pointer]
+    - generic [ref=f11e53]:
+      - generic [ref=f11e54]: Synced 4 min ago
+      - button "Last 30 days" [ref=f11e56] [cursor=pointer]
+      - button "Notifications" [ref=f11e59] [cursor=pointer]
+      - button "Your account" [ref=f11e62] [cursor=pointer]
+  - main [ref=f11e64]:
+    - generic [ref=f11e66]:
+      - generic [ref=f11e67]:
+        - heading "Overview" [level=1] [ref=f11e68]
+        - generic [ref=f11e69]: Nov 3 to Dec 2
+        - generic [ref=f11e70]:
+          - button "Export CSV" [ref=f11e71] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f11e74]: Export CSV
+          - button "Share report" [ref=f11e75] [cursor=pointer]
+      - region "Final sales from creators" [ref=f11e78]:
+        - generic [ref=f11e79]:
+          - heading "Final sales from creators" [level=2] [ref=f11e80]
+          - paragraph [ref=f11e81]: $28,346.25
+          - paragraph [ref=f11e82]:
+            - generic [ref=f11e83]: $19,870.15
+            - text: more is still settling from clicks in the last 14 days.
+          - generic [ref=f11e84]:
+            - group "The last 14 days of clicks, oldest first" [ref=f11e85]:
+              - button "Nov 19, day 14 of 14, $1,479.17 reported so far" [ref=f11e86] [cursor=pointer]
+              - button "Nov 20, day 13 of 14, $1,728.89 reported so far" [ref=f11e87] [cursor=pointer]
+              - button "Nov 21, day 12 of 14, $1,803.54 reported so far" [ref=f11e88] [cursor=pointer]
+              - button "Nov 22, day 11 of 14, $1,671.59 reported so far" [ref=f11e89] [cursor=pointer]
+              - button "Nov 23, day 10 of 14, $1,612.91 reported so far" [ref=f11e90] [cursor=pointer]
+              - button "Nov 24, day 9 of 14, $1,464.42 reported so far" [ref=f11e91] [cursor=pointer]
+              - button "Nov 25, day 8 of 14, $1,592.37 reported so far" [ref=f11e92] [cursor=pointer]
+              - button "Nov 26, day 7 of 14, $1,372.71 reported so far" [ref=f11e93] [cursor=pointer]
+              - button "Nov 27, day 6 of 14, $1,451.26 reported so far" [ref=f11e94] [cursor=pointer]
+              - button "Nov 28, day 5 of 14, $1,507.00 reported so far" [ref=f11e95] [cursor=pointer]
+              - button "Nov 29, day 4 of 14, $1,369.07 reported so far" [ref=f11e96] [cursor=pointer]
+              - button "Nov 30, day 3 of 14, $1,174.15 reported so far" [ref=f11e97] [cursor=pointer]
+              - button "Dec 1, day 2 of 14, $934.63 reported so far" [ref=f11e98] [cursor=pointer]
+              - button "Dec 2, day 1 of 14, $708.44 reported so far" [ref=f11e99] [cursor=pointer]
+            - paragraph [ref=f11e100]:
+              - generic [ref=f11e101]: Nov 19
+              - generic [ref=f11e102]: Today
+          - paragraph [ref=f11e103]: Attribution data uses a 14 day window, so sales figures keep updating for two weeks after each click.
+        - group "Show sales as" [ref=f11e105]:
+          - button "Final" [pressed] [ref=f11e106] [cursor=pointer]
+          - button "Settling" [ref=f11e107] [cursor=pointer]
+          - button "Projected" [ref=f11e108] [cursor=pointer]
+      - group "Choose what the chart shows" [ref=f11e109]:
+        - button "Clicks 12% up on the previous 30 days 18,420 Counted at the click" [ref=f11e110] [cursor=pointer]:
+          - generic [ref=f11e111]:
+            - generic [ref=f11e112]: Clicks
+            - generic [ref=f11e113]:
+              - text: 12%
+              - generic [ref=f11e116]: up on the previous 30 days
+          - generic [ref=f11e117]: 18,420
+          - generic [ref=f11e118]: Counted at the click
+        - button "Detail page views 9% up on the previous 30 days 4,373 +3,852 settling" [ref=f11e119] [cursor=pointer]:
+          - generic [ref=f11e120]:
+            - generic [ref=f11e121]: Detail page views
+            - generic [ref=f11e122]:
+              - text: 9%
+              - generic [ref=f11e125]: up on the previous 30 days
+          - generic [ref=f11e126]: 4,373
+          - generic [ref=f11e127]: +3,852 settling
+        - button "Add to carts 4% up on the previous 30 days 1,147 +972 settling" [ref=f11e128] [cursor=pointer]:
+          - generic [ref=f11e129]:
+            - generic [ref=f11e130]: Add to carts
+            - generic [ref=f11e131]:
+              - text: 4%
+              - generic [ref=f11e134]: up on the previous 30 days
+          - generic [ref=f11e135]: 1,147
+          - generic [ref=f11e136]: +972 settling
+        - button "Purchases 2% down on the previous 30 days 575 +502 settling" [ref=f11e137] [cursor=pointer]:
+          - generic [ref=f11e138]:
+            - generic [ref=f11e139]: Purchases
+            - generic [ref=f11e140]:
+              - text: 2%
+              - generic [ref=f11e143]: down on the previous 30 days
+          - generic [ref=f11e144]: "575"
+          - generic [ref=f11e145]: +502 settling
+        - button "Units sold 3% up on the previous 30 days 666 +584 settling" [ref=f11e146] [cursor=pointer]:
+          - generic [ref=f11e147]:
+            - generic [ref=f11e148]: Units sold
+            - generic [ref=f11e149]:
+              - text: 3%
+              - generic [ref=f11e152]: up on the previous 30 days
+          - generic [ref=f11e153]: "666"
+          - generic [ref=f11e154]: +584 settling
+        - button "Sales 7% up on the previous 30 days $28,346 +$19,870 settling" [pressed] [ref=f11e155] [cursor=pointer]:
+          - generic [ref=f11e156]:
+            - generic [ref=f11e157]: Sales
+            - generic [ref=f11e158]:
+              - text: 7%
+              - generic [ref=f11e161]: up on the previous 30 days
+          - generic [ref=f11e162]: $28,346
+          - generic [ref=f11e163]: +$19,870 settling
+      - generic [ref=f11e164]:
+        - region "Chart by day" [ref=f11e165]:
+          - generic [ref=f11e166]:
+            - generic [ref=f11e167]: Sales by day
+            - generic [aria-hidden] [ref=f11e168]:
+              - generic [ref=f11e169]: Final
+              - generic [ref=f11e171]: Still settling
+              - generic [ref=f11e173]: Projected
+            - generic [ref=f11e175]: Nov 3 to Dec 2. Point at a day to read it.
+          - paragraph [ref=f11e177]
+          - img "Sales by day, last 30 days. The last 14 days are still settling. Use the arrow keys to read each day." [ref=f11e178]:
+            - img [aria-hidden] [ref=f11e179]:
+              - generic [ref=f11e181]: STILL SETTLING
+          - generic [aria-hidden] [ref=f11e188]:
+            - generic [ref=f11e189]: Nov 3
+            - generic [ref=f11e190]: Nov 10
+            - generic [ref=f11e191]: Nov 17
+            - generic [ref=f11e192]: Nov 24
+            - generic [ref=f11e193]: Dec 2
+        - region "Sales by placement" [ref=f11e194]:
+          - generic [ref=f11e195]:
+            - heading "Sales by placement" [level=2] [ref=f11e196]
+            - generic [ref=f11e197]: Share
+          - generic [ref=f11e198]:
+            - generic [ref=f11e203]:
+              - text: ManyChat
+              - generic [ref=f11e204]: 7,202 clicks
+            - generic [ref=f11e206]:
+              - generic [ref=f11e207]: $12,869.20
+              - generic [ref=f11e208]: +$9,021 settling
+            - generic [ref=f11e209]: 45%
+          - generic [ref=f11e210]:
+            - generic [ref=f11e215]:
+              - text: Link-in-bio
+              - generic [ref=f11e216]: 6,631 clicks
+            - generic [ref=f11e218]:
+              - generic [ref=f11e219]: $9,014.11
+              - generic [ref=f11e220]: +$6,319 settling
+            - generic [ref=f11e221]: 32%
+          - generic [ref=f11e222]:
+            - generic [ref=f11e227]:
+              - text: Facebook bio button
+              - generic [ref=f11e228]: 4,587 clicks
+            - generic [ref=f11e230]:
+              - generic [ref=f11e231]: $6,462.94
+              - generic [ref=f11e232]: +$4,530 settling
+            - generic [ref=f11e233]: 23%
+          - paragraph [ref=f11e234]: ManyChat earns $1.79 in sales per click, against $1.36 for link-in-bio.
+      - region "Top creators" [ref=f11e235]:
+        - generic [ref=f11e236]:
+          - heading "Top creators" [level=2] [ref=f11e237]
+          - group "Placement" [ref=f11e238]:
+            - button "All placements" [pressed] [ref=f11e239] [cursor=pointer]
+            - button "ManyChat" [ref=f11e240] [cursor=pointer]
+            - button "Facebook bio button" [ref=f11e241] [cursor=pointer]
+            - button "Link-in-bio" [ref=f11e242] [cursor=pointer]
+          - link "All 38 creators" [ref=f11e243] [cursor=pointer]:
+            - /url: brand-creators.html
+        - table "Top creators, last 30 days" [ref=f11e244]:
+          - rowgroup [ref=f11e245]:
+            - row [ref=f11e246]:
+              - columnheader "#" [ref=f11e247]
+              - columnheader "Creator" [ref=f11e248]
+              - columnheader "Form, last 6 weeks" [ref=f11e249]
+              - columnheader "Move" [ref=f11e250]
+              - columnheader "Clicks" [ref=f11e251]
+              - columnheader "Purchases" [ref=f11e252]
+              - columnheader "Final sales" [ref=f11e253]
+          - rowgroup [ref=f11e254]:
+            - row [ref=f11e255]:
+              - cell "1" [ref=f11e256]
+              - cell "Imani Brooks @imanimakes" [ref=f11e257]:
+                - generic [ref=f11e258]:
+                  - link "Imani Brooks" [ref=f11e259] [cursor=pointer]:
+                    - /url: brand-creators.html#imanimakes
+                  - generic [ref=f11e260]: "@imanimakes"
+              - cell [ref=f11e261]:
+                - generic [ref=f11e262]:
+                  - 'img "Week of Oct 26: sales level" [ref=f11e263]'
+                  - 'img "Week of Nov 2: sales level" [ref=f11e265]'
+                  - 'img "Week of Nov 9: sales up" [ref=f11e267]'
+                  - 'img "Week of Nov 16: sales down" [ref=f11e270]'
+                  - 'img "Week of Nov 23: sales up" [ref=f11e273]'
+                  - 'img "Week of Nov 30: sales up" [ref=f11e276]'
+              - cell "1 place up" [ref=f11e279]:
+                - text: ▲ 1
+                - generic [ref=f11e280]: place up
+              - cell "1,944" [ref=f11e281]
+              - cell "68" [ref=f11e282]
+              - cell "$3,321.88" [ref=f11e283]
+            - row [ref=f11e285]:
+              - cell "2" [ref=f11e286]
+              - cell "Sadie Quinn @sadiequinn" [ref=f11e287]:
+                - generic [ref=f11e288]:
+                  - link "Sadie Quinn" [ref=f11e289] [cursor=pointer]:
+                    - /url: brand-creators.html#sadiequinn
+                  - generic [ref=f11e290]: "@sadiequinn"
+              - cell [ref=f11e291]:
+                - generic [ref=f11e292]:
+                  - 'img "Week of Oct 26: sales up" [ref=f11e293]'
+                  - 'img "Week of Nov 2: sales level" [ref=f11e296]'
+                  - 'img "Week of Nov 9: sales up" [ref=f11e298]'
+                  - 'img "Week of Nov 16: sales up" [ref=f11e301]'
+                  - 'img "Week of Nov 23: sales up" [ref=f11e304]'
+                  - 'img "Week of Nov 30: sales level" [ref=f11e307]'
+              - cell "1 place down" [ref=f11e309]:
+                - text: ▼ 1
+                - generic [ref=f11e310]: place down
+              - cell "1,733" [ref=f11e311]
+              - cell "58" [ref=f11e312]
+              - cell "$2,893.05" [ref=f11e313]
+            - row [ref=f11e315]:
+              - cell "3" [ref=f11e316]
+              - cell "Marcus Webb @marcuswebb" [ref=f11e317]:
+                - generic [ref=f11e318]:
+                  - link "Marcus Webb" [ref=f11e319] [cursor=pointer]:
+                    - /url: brand-creators.html#marcuswebb
+                  - generic [ref=f11e320]: "@marcuswebb"
+              - cell [ref=f11e321]:
+                - generic [ref=f11e322]:
+                  - 'img "Week of Oct 26: sales up" [ref=f11e323]'
+                  - 'img "Week of Nov 2: sales up" [ref=f11e326]'
+                  - 'img "Week of Nov 9: sales level" [ref=f11e329]'
+                  - 'img "Week of Nov 16: sales down" [ref=f11e331]'
+                  - 'img "Week of Nov 23: sales level" [ref=f11e334]'
+                  - 'img "Week of Nov 30: sales up" [ref=f11e336]'
+              - cell "No change" [ref=f11e339]
+              - cell "1,634" [ref=f11e342]
+              - cell "52" [ref=f11e343]
+              - cell "$2,561.43" [ref=f11e344]
+            - row [ref=f11e346]:
+              - cell "4" [ref=f11e347]
+              - cell "Ana Ferreira @ana.ferreira" [ref=f11e348]:
+                - generic [ref=f11e349]:
+                  - link "Ana Ferreira" [ref=f11e350] [cursor=pointer]:
+                    - /url: brand-creators.html#ana.ferreira
+                  - generic [ref=f11e351]: "@ana.ferreira"
+              - cell [ref=f11e352]:
+                - generic [ref=f11e353]:
+                  - 'img "Week of Oct 26: sales up" [ref=f11e354]'
+                  - 'img "Week of Nov 2: sales level" [ref=f11e357]'
+                  - 'img "Week of Nov 9: sales level" [ref=f11e359]'
+                  - 'img "Week of Nov 16: sales down" [ref=f11e361]'
+                  - 'img "Week of Nov 23: sales up" [ref=f11e364]'
+                  - 'img "Week of Nov 30: sales level" [ref=f11e367]'
+              - cell "1 place up" [ref=f11e369]:
+                - text: ▲ 1
+                - generic [ref=f11e370]: place up
+              - cell "1,420" [ref=f11e371]
+              - cell "42" [ref=f11e372]
+              - cell "$2,046.16" [ref=f11e373]
+            - row [ref=f11e375]:
+              - cell "5" [ref=f11e376]
+              - cell "Theo Lindqvist @theo.lindq" [ref=f11e377]:
+                - generic [ref=f11e378]:
+                  - link "Theo Lindqvist" [ref=f11e379] [cursor=pointer]:
+                    - /url: brand-creators.html#theo.lindq
+                  - generic [ref=f11e380]: "@theo.lindq"
+              - cell [ref=f11e381]:
+                - generic [ref=f11e382]:
+                  - 'img "Week of Oct 26: sales down" [ref=f11e383]'
+                  - 'img "Week of Nov 2: sales down" [ref=f11e386]'
+                  - 'img "Week of Nov 9: sales up" [ref=f11e389]'
+                  - 'img "Week of Nov 16: sales up" [ref=f11e392]'
+                  - 'img "Week of Nov 23: sales level" [ref=f11e395]'
+                  - 'img "Week of Nov 30: sales up" [ref=f11e397]'
+              - cell "1 place down" [ref=f11e400]:
+                - text: ▼ 1
+                - generic [ref=f11e401]: place down
+              - cell "1,098" [ref=f11e402]
+              - cell "39" [ref=f11e403]
+              - cell "$1,914.21" [ref=f11e404]
+            - row [ref=f11e406]:
+              - cell "6" [ref=f11e407]
+              - cell "Priya Raman @priyaraman" [ref=f11e408]:
+                - generic [ref=f11e409]:
+                  - link "Priya Raman" [ref=f11e410] [cursor=pointer]:
+                    - /url: brand-creators.html#priyaraman
+                  - generic [ref=f11e411]: "@priyaraman"
+              - cell [ref=f11e412]:
+                - generic [ref=f11e413]:
+                  - 'img "Week of Oct 26: sales up" [ref=f11e414]'
+                  - 'img "Week of Nov 2: sales up" [ref=f11e417]'
+                  - 'img "Week of Nov 9: sales up" [ref=f11e420]'
+                  - 'img "Week of Nov 16: sales down" [ref=f11e423]'
+                  - 'img "Week of Nov 23: sales up" [ref=f11e426]'
+                  - 'img "Week of Nov 30: sales down" [ref=f11e429]'
+              - cell "No change" [ref=f11e432]
+              - cell "1,101" [ref=f11e435]
+              - cell "34" [ref=f11e436]
+              - cell "$1,687.85" [ref=f11e437]
+            - row [ref=f11e439]:
+              - cell "7" [ref=f11e440]
+              - cell "Jade Okafor @jadeokafor" [ref=f11e441]:
+                - generic [ref=f11e442]:
+                  - link "Jade Okafor" [ref=f11e443] [cursor=pointer]:
+                    - /url: brand-creators.html#jadeokafor
+                  - generic [ref=f11e444]: "@jadeokafor"
+              - cell [ref=f11e445]:
+                - generic [ref=f11e446]:
+                  - 'img "Week of Oct 26: sales down" [ref=f11e447]'
+                  - 'img "Week of Nov 2: sales up" [ref=f11e450]'
+                  - 'img "Week of Nov 9: sales down" [ref=f11e453]'
+                  - 'img "Week of Nov 16: sales up" [ref=f11e456]'
+                  - 'img "Week of Nov 23: sales level" [ref=f11e459]'
+                  - 'img "Week of Nov 30: sales level" [ref=f11e461]'
+              - cell "1 place up" [ref=f11e463]:
+                - text: ▲ 1
+                - generic [ref=f11e464]: place up
+              - cell "1,017" [ref=f11e465]
+              - cell "27" [ref=f11e466]
+              - cell "$1,352.47" [ref=f11e467]
+            - row [ref=f11e469]:
+              - cell "8" [ref=f11e470]
+              - cell "Lena Morales @lenamorales" [ref=f11e471]:
+                - generic [ref=f11e472]:
+                  - link "Lena Morales" [ref=f11e473] [cursor=pointer]:
+                    - /url: brand-creators.html#lenamorales
+                  - generic [ref=f11e474]: "@lenamorales"
+              - cell [ref=f11e475]:
+                - generic [ref=f11e476]:
+                  - 'img "Week of Oct 26: sales up" [ref=f11e477]'
+                  - 'img "Week of Nov 2: sales level" [ref=f11e480]'
+                  - 'img "Week of Nov 9: sales up" [ref=f11e482]'
+                  - 'img "Week of Nov 16: sales up" [ref=f11e485]'
+                  - 'img "Week of Nov 23: sales level" [ref=f11e488]'
+                  - 'img "Week of Nov 30: sales down" [ref=f11e490]'
+              - cell "1 place down" [ref=f11e493]:
+                - text: ▼ 1
+                - generic [ref=f11e494]: place down
+              - cell "900" [ref=f11e495]
+              - cell "25" [ref=f11e496]
+              - cell "$1,244.11" [ref=f11e497]
+        - generic [ref=f11e499]:
+          - generic [ref=f11e500]: Top 10% of creators
+          - generic [ref=f11e502]: Sales up on the week before
+          - generic [ref=f11e506]: Level
+          - generic [ref=f11e509]: Down
+          - generic [ref=f11e513]: Latest week is underlined

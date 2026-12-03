@@ -1,0 +1,77 @@
+import type { Metadata } from 'next';
+import { DialogInviteUser } from '@/components/partials/DialogInviteUser';
+import { QuietTable } from '@/components/table/QuietTable';
+import { StaticPager } from '@/components/table/StaticPager';
+import { TableBox, TableChip } from '@/components/table/TableBox';
+import { DialogOpen, Dialogs } from '@/components/ui/Dialogs';
+import { Icon } from '@/components/ui/Icon';
+import { countUsers, getCreator, listUsers } from '@/lib/data';
+import { pageLabel } from '@/lib/format';
+import { ROUTES, STANDIN } from '@/lib/routes';
+
+export const metadata: Metadata = {
+  title: 'Users and roles: AIC Creator Platform',
+  description: 'Who can sign in to AIC, and what each role can see.',
+  robots: { index: false },
+};
+
+const ROLES = ['Admin', 'Brand', 'Creator'];
+
+export default async function Page() {
+  const [users, total, linked] = await Promise.all([listUsers(), countUsers(), getCreator(STANDIN.creatorId)]);
+  return (
+    <main className="o-appMain" id="main" tabIndex={-1}>
+      <Dialogs ids={['invite-user']}>
+        <div className="t-app t-adminUsers">
+          <TableBox chips={ROLES}>
+            <div className="o-appCol">
+              <div className="o-pageHead">
+                <h1 className="u-title">Users and roles</h1>
+                <div className="o-pageHead__actions">
+                  <DialogOpen dialog="invite-user" className="a-button -primary">
+                    <Icon name="i-plus" />
+                    Invite user
+                  </DialogOpen>
+                </div>
+              </div>
+              {/* Roles: one card per role, laid out so a fourth fits (ruling 4) */}
+              <ul className="m-roles">
+                <li className="m-roles__card">
+                  <span className="a-status -neutral">Admin</span>
+                  <p>Manages brands, creators, campaigns, commission rules and user access.</p>
+                </li>
+                <li className="m-roles__card">
+                  <span className="a-status -neutral">Brand</span>
+                  <p>Sees one brand&apos;s campaigns, creators and reports, and never another brand&apos;s.</p>
+                </li>
+                <li className="m-roles__card">
+                  <span className="a-status -neutral">Creator</span>
+                  <p>Sees their own links, clicks, sales and earnings.</p>
+                </li>
+              </ul>
+              <div className="m-toolbar">
+                <div className="m-chips" role="group" aria-label="Role">
+                  {ROLES.map((r) => (
+                    <TableChip key={r} value={r}>
+                      {r}
+                    </TableChip>
+                  ))}
+                </div>
+              </div>
+              <QuietTable
+                data={users}
+                label="Users"
+                avatar="initials"
+                filter="Role"
+                links={linked.name + '>' + ROUTES.adminCreator}
+                cols="Name:person|Email:meta|Role:text|Brand:text|Last active:meta|Status:pill"
+              />
+              <StaticPager label={pageLabel(total)} />
+            </div>
+          </TableBox>
+          <DialogInviteUser />
+        </div>
+      </Dialogs>
+    </main>
+  );
+}

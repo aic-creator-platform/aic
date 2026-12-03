@@ -1,0 +1,328 @@
+{
+ "creators/creator-curls-outdoor.jpg": {
+  "height": 640,
+  "webp": [
+   {
+    "file": "creator-curls-outdoor-96.webp",
+    "h": 96,
+    "w": 96
+   },
+   {
+    "file": "creator-curls-outdoor-200.webp",
+    "h": 200,
+    "w": 200
+   },
+   {
+    "file": "creator-curls-outdoor-400.webp",
+    "h": 400,
+    "w": 400
+   }
+  ],
+  "width": 640
+ },
+ "creators/creator-gimbal-grey-square.jpg": {
+  "height": 640,
+  "webp": [
+   {
+    "file": "creator-gimbal-grey-square-96.webp",
+    "h": 96,
+    "w": 96
+   },
+   {
+    "file": "creator-gimbal-grey-square-200.webp",
+    "h": 200,
+    "w": 200
+   },
+   {
+    "file": "creator-gimbal-grey-square-400.webp",
+    "h": 400,
+    "w": 400
+   }
+  ],
+  "width": 640
+ },
+ "creators/creator-gimbal-grey.jpg": {
+  "height": 1200,
+  "webp": [
+   {
+    "file": "creator-gimbal-grey-96.webp",
+    "h": 120,
+    "w": 96
+   },
+   {
+    "file": "creator-gimbal-grey-200.webp",
+    "h": 250,
+    "w": 200
+   },
+   {
+    "file": "creator-gimbal-grey-400.webp",
+    "h": 500,
+    "w": 400
+   }
+  ],
+  "width": 960
+ },
+ "creators/creator-glasses-green-tee.jpg": {
+  "height": 640,
+  "webp": [
+   {
+    "file": "creator-glasses-green-tee-96.webp",
+    "h": 96,
+    "w": 96
+   },
+   {
+    "file": "creator-glasses-green-tee-200.webp",
+    "h": 200,
+    "w": 200
+   },
+   {
+    "file": "creator-glasses-green-tee-400.webp",
+    "h": 400,
+    "w": 400
+   }
+  ],
+  "width": 640
+ },
+ "creators/creator-hand-chin-teal.jpg": {
+  "height": 640,
+  "webp": [
+   {
+    "file": "creator-hand-chin-teal-96.webp",
+    "h": 96,
+    "w": 96
+   },
+   {
+    "file": "creator-hand-chin-teal-200.webp",
+    "h": 200,
+    "w": 200
+   },
+   {
+    "file": "creator-hand-chin-teal-400.webp",
+    "h": 400,
+    "w": 400
+   }
+  ],
+  "width": 640
+ },
+ "creators/creator-long-hair-park.jpg": {
+  "height": 640,
+  "webp": [
+   {
+    "file": "creator-long-hair-park-96.webp",
+    "h": 96,
+    "w": 96
+   },
+   {
+    "file": "creator-long-hair-park-200.webp",
+    "h": 200,
+    "w": 200
+   },
+   {
+    "file": "creator-long-hair-park-400.webp",
+    "h": 400,
+    "w": 400
+   }
+  ],
+  "width": 640
+ },
+ "creators/creator-phone-call-cream.jpg": {
+  "height": 640,
+  "webp": [
+   {
+    "file": "creator-phone-call-cream-96.webp",
+    "h": 96,
+    "w": 96
+   },
+   {
+    "file": "creator-phone-call-cream-200.webp",
+    "h": 200,
+    "w": 200
+   },
+   {
+    "file": "creator-phone-call-cream-400.webp",
+    "h": 400,
+    "w": 400
+   }
+  ],
+  "width": 640
+ },
+ "creators/creator-red-hair-beanie.jpg": {
+  "height": 640,
+  "webp": [
+   {
+    "file": "creator-red-hair-beanie-96.webp",
+    "h": 96,
+    "w": 96
+   },
+   {
+    "file": "creator-red-hair-beanie-200.webp",
+    "h": 200,
+    "w": 200
+   },
+   {
+    "file": "creator-red-hair-beanie-400.webp",
+    "h": 400,
+    "w": 400
+   }
+  ],
+  "width": 640
+ },
+ "creators/creator-ring-light-phone.jpg": {
+  "height": 640,
+  "webp": [
+   {
+    "file": "creator-ring-light-phone-96.webp",
+    "h": 96,
+    "w": 96
+   },
+   {
+    "file": "creator-ring-light-phone-200.webp",
+    "h": 200,
+    "w": 200
+   },
+   {
+    "file": "creator-ring-light-phone-400.webp",
+    "h": 400,
+    "w": 400
+   }
+  ],
+  "width": 640
+ },
+ "footer/phone-tripod-living-room.jpg": {
+  "height": 1350,
+  "webp": [
+   {
+    "file": "phone-tripod-living-room-960.webp",
+    "h": 540,
+    "w": 960
+   },
+   {
+    "file": "phone-tripod-living-room-1600.webp",
+    "h": 900,
+    "w": 1600
+   },
+   {
+    "file": "phone-tripod-living-room-2400.webp",
+    "h": 1350,
+    "w": 2400
+   }
+  ],
+  "width": 2400
+ },
+ "people/person-black-jacket.jpg": {
+  "height": 640,
+  "webp": [
+   {
+    "file": "person-black-jacket-96.webp",
+    "h": 96,
+    "w": 96
+   }
+  ],
+  "width": 640
+ },
+ "products/product-amber-dropper.jpg": {
+  "height": 600,
+  "webp": [
+   {
+    "file": "product-amber-dropper-96.webp",
+    "h": 96,
+    "w": 96
+   },
+   {
+    "file": "product-amber-dropper-200.webp",
+    "h": 200,
+    "w": 200
+   },
+   {
+    "file": "product-amber-dropper-600.webp",
+    "h": 600,
+    "w": 600
+   }
+  ],
+  "width": 600
+ },
+ "products/product-black-jar.jpg": {
+  "height": 600,
+  "webp": [
+   {
+    "file": "product-black-jar-96.webp",
+    "h": 96,
+    "w": 96
+   },
+   {
+    "file": "product-black-jar-200.webp",
+    "h": 200,
+    "w": 200
+   },
+   {
+    "file": "product-black-jar-600.webp",
+    "h": 600,
+    "w": 600
+   }
+  ],
+  "width": 600
+ },
+ "products/product-capsule-bottle.jpg": {
+  "height": 600,
+  "webp": [
+   {
+    "file": "product-capsule-bottle-96.webp",
+    "h": 96,
+    "w": 96
+   },
+   {
+    "file": "product-capsule-bottle-200.webp",
+    "h": 200,
+    "w": 200
+   },
+   {
+    "file": "product-capsule-bottle-600.webp",
+    "h": 600,
+    "w": 600
+   }
+  ],
+  "width": 600
+ },
+ "products/product-frosted-jar.jpg": {
+  "height": 600,
+  "webp": [
+   {
+    "file": "product-frosted-jar-96.webp",
+    "h": 96,
+    "w": 96
+   },
+   {
+    "file": "product-frosted-jar-200.webp",
+    "h": 200,
+    "w": 200
+   },
+   {
+    "file": "product-frosted-jar-600.webp",
+    "h": 600,
+    "w": 600
+   }
+  ],
+  "width": 600
+ },
+ "products/product-serum-gift-set.jpg": {
+  "height": 1033,
+  "webp": [
+   {
+    "file": "product-serum-gift-set-96.webp",
+    "h": 96,
+    "w": 96
+   },
+   {
+    "file": "product-serum-gift-set-200.webp",
+    "h": 200,
+    "w": 200
+   },
+   {
+    "file": "product-serum-gift-set-600.webp",
+    "h": 600,
+    "w": 600
+   }
+  ],
+  "width": 1033
+ }
+}

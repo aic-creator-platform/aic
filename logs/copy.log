@@ -1,0 +1,23 @@
+I've written the copy deck at `projects/essarnooristani/content/copy.md`. It covers every page and section in the spec: Home, request access, creator application, campaign invite, Terms and Privacy, login, brand and creator onboarding, every admin, brand and creator screen, plus the emails, Discord previews, alt text and meta tags. I also added a line to review-log.md. I didn't open the Loom videos or either Lens link.
+
+**Main lines**
+- **Hero headline:** "Creator sales on Amazon, / **tracked to the payout**"
+- **Hero subline:** "A tracking link for every creator, campaign and placement. Amazon sales sync on their own, and every monthly statement shows what is final and what is still settling."
+- **14-day sentence:** checkpoint 2b note 1's wording matches PRD page 3 exactly, so the deck uses it word for word: "Attribution data uses a 14 day window, so sales figures keep updating for two weeks after each click." It goes on every money screen.
+- **Refunds and eligibility:** the offer's own sentences, changed only in who they address (brand, creator or admin).
+
+**Changes the build has to make to the prototype**
+- Both app screens still say "Attribution uses". It needs to become "Attribution data uses".
+- On the Home hero bar, the first marker now reads "Day 1, link tapped" instead of "day 0". The app counts the click's own day as day 1, and the purchase is already "day 3 of 14". The art director should confirm this.
+- On the Home 14-day band, "Today" became "Settling". That bar shows a general window with no dates, so "Today" has nothing to point to.
+- In the footer, I dropped the "Company" column because there's no company page or fact to link to. The contact slot uses Request access until the client gives an email.
+- On the admin overview, "Earnings owed this month" became "Creator earnings for November". On Dec 2, "this month" would only cover two days.
+- Two of the stock portraits are the same woman, used as two different creators and as the brand user's avatar. One of them needs swapping.
+
+**What I left out:** contact details, company facts, pricing, testimonials, and how or when creators get paid. I also left out when statements lock, what happens to a refund after a lock, and review times. The deck lists all of these.
+
+**Questions for the client:** there are 14. "Creator targets?" is first, as you asked. Until targets arrive, the form pills keep showing sales up, level or down on the week before. Others ask about locking rules, how creators are paid, commission scope, the counter strip totals, real creator faces and legal text.
+
+I added some new stand-ins to keep the numbers consistent: eight more brand names, three product names, two invite rates, statement lines that add up to the prototype's totals, and email figures. The deck lists them for the swap list. Please check the brand names aren't real Amazon brands before the client sees them.
+
+This is a good checkpoint. Suggested commit message: `essarnooristani: copy deck for every page and screen (content/copy.md)`

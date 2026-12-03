@@ -1,0 +1,159 @@
+/* AIC Creator Platform: design tokens (rebrand from the client's logo, 2026-12-03)
+   Replaces the Pine palette (phase B, 2026-12-02). Source: projects/essarnooristani/assets/logo.jpeg, sampled with Pillow:
+   ground #03081B to #0F1E59, electric blue core #1093FF, cyan #20B6F3 to #62E7F6, periwinkle #5079E3, violet #6758EF, white.
+   Type: Host Grotesk (OFL) for UI and figures; Montserrat (OFL) for the typeset wordmark only.
+   Every token name the site used is kept, so the developer swaps values; new names are marked NEW.
+   Two colour scopes share the same names: light (the root, and .u-onLight) and navy (.u-onNavy). A component never picks
+   a scope's colours by hand: it reads the tokens, and the scope class on an ancestor decides.
+   Pasted into the first :root block of prototype/assets/global.css. If one changes, change both.
+   1rem = 10px (root at 62.5%). Ratios are WCAG contrast, measured with a script (scratch contrast.py), not guessed.
+   The logo's glow and gradients belong to the logo image only: no token here is a glow, a gradient or a neon edge. */
+
+/* ===== Light scope: dashboards' content, documents, and every white window or card ===== */
+:root, .u-onLight {
+  /* ---- ink: one cool navy-slate hue at alphas for every hairline, wash and fill (Mercury's method, logo hue) ---- */
+  --ink: 70 84 130;                  /* rgb triplet; use as rgb(var(--ink) / .06 | .10 | .14 | .22) */
+  --shade: 11 18 51;                 /* NEW: shadow colour triplet (was rgb(16 26 21) written by hand) */
+  --window: 11 99 206;               /* NEW: 14-day window bar segments, rgb triplet used at the day's alpha (was rgb(20 67 47) by hand) */
+
+  /* ---- text ---- */
+  --c-text: #0B1233;                 /* navy ink: 18.3:1 on white, 16.8:1 on cream */
+  --c-text-2: #383F5E;               /* 10.3:1 on white, 9.4:1 on cream, 8.9:1 on a 10% ink fill */
+  --c-text-3: #596080;               /* meta and the settling ink: 6.2:1 on white, 5.7:1 on cream, 5.3:1 on a 10% fill and on the Final tint */
+
+  /* ---- calls to action and selected controls ---- */
+  --c-deep: #0E1752;                 /* the logo's navy: primary pills, selected chip, toggle pill. White on it 16.6:1. No longer the Locked fill */
+  --c-deep-hover: #0A1040;           /* white on it 18.1:1 */
+  --c-on-deep: #FFFFFF;              /* NEW: text and icons on --c-deep */
+  --c-accent-ink: #0B63CE;           /* the core blue, darkened for light grounds: links, chart line, window bar: 5.7:1 on white, 5.2:1 on cream */
+  --c-focus: #0B63CE;                /* focus ring on light grounds, 5.7:1 against white */
+  --c-money: #12704A;                /* positive amounts and good deltas (a status, never the brand): 6.1:1 on white */
+  --c-settle-line: #A26E12;          /* dotted underline under settling amounts (graphic, 4.4:1) */
+  --c-field: rgb(var(--ink) / .62);  /* input borders: 3.1:1 on white (was .22, 1.4:1, below the 3:1 for form controls) */
+}
+
+/* ===== Navy scope: public pages, app sidebar and top bar, footer, the logo's own ground ===== */
+.u-onNavy {
+  --ink: 150 168 230;                /* periwinkle from the mark's tips, at alphas */
+  --shade: 0 0 0;
+  --window: 92 200 240;              /* cyan from the mark's lines */
+  --c-text: #FFFFFF;                 /* 19.6:1 on night, 17.4:1 on night-2, 18.5:1 on chrome */
+  --c-text-2: #C3CAE6;               /* 12.1:1 on night, 10.7:1 on night-2, 11.4:1 on chrome */
+  --c-text-3: #9AA4D0;               /* 8.0:1 on night, 7.1:1 on night-2, 7.6:1 on chrome, 6.0:1 on a 14% fill over chrome */
+  --c-deep: #1093FF;                 /* primary pills on navy are the logo's core blue (V: accent with navy text on dark) */
+  --c-deep-hover: #3AA5FF;           /* night text on it 7.5:1 */
+  --c-on-deep: #060A1F;              /* night text on the blue pill: 6.2:1 */
+  --c-accent-ink: #5CC8F0;           /* links and lines on navy, the logo's light cyan: 10.3:1 on night, 9.7:1 on chrome */
+  --c-focus: #5CC8F0;
+  --c-money: #5BD39A;                /* positive amounts on navy: 10.4:1 on night */
+  --c-settle-line: #E0A94A;          /* dotted underline on navy: 9.1:1 on night */
+  --c-field: rgb(255 255 255 / .4);  /* input and ghost borders on navy: 3.8:1 */
+}
+
+/* ===== Ink-derived tokens: declared in every scope so they follow that scope's --ink ===== */
+:root, .u-onLight, .u-onNavy {
+  --c-line: rgb(var(--ink) / .14);   /* hairline on tiles, sidebar edge, rows */
+  --c-line-soft: rgb(var(--ink) / .10);
+  --c-wash: rgb(var(--ink) / .06);   /* row and nav hover */
+  --c-fill: rgb(var(--ink) / .10);   /* secondary pill, tracks */
+  --c-fill-hover: rgb(var(--ink) / .16);
+  --sh-float: 0 0 0 1px rgb(var(--ink) / .14), 0 1px 3px rgb(var(--shade) / .08), 0 18px 36px -24px rgb(var(--shade) / .5);
+  --sh-pop: 0 0 0 1px rgb(var(--ink) / .16), 0 8px 12px rgb(var(--shade) / .1), 0 14px 28px rgb(var(--shade) / .08);
+}
+
+/* ===== Scope-free tokens ===== */
+:root {
+  /* ---- grounds (fixed: a ground does not change with the scope it sits in) ---- */
+  --c-white: #FFFFFF;                /* white grounds and white text on fixed navy fills */
+  --c-cream: #F6F5F1;                /* light bands on public pages, statement document ground (V's warm cream, cooled one step) */
+  --c-night: #060A1F;                /* NEW: public page ground, matched to the logo file's own ground (#05081B to #08091D) so the lockup sits without a seam */
+  --c-night-2: #0D1544;              /* NEW: raised navy surface: the Home hero panel and cards on navy */
+  --c-chrome: #0A1033;               /* NEW: app sidebar and top bar, and the chrome of product mock windows: navy chrome */
+  --c-panel: #ECEEF5;                /* light dot-field panel (auth panel, brand cards on light bands), cool: text-3 on it 5.4:1 (was #EDEAE1) */
+  --c-side: #F5F6FA;                 /* light tint surface: table heads, read-only inputs, quotes, email frames: text-3 on it 5.9:1 (was #F9F8F4).
+                                        It no longer paints the sidebar; the sidebar is --c-chrome */
+  --c-dark: #03081B;                 /* footer, toast, deepest navy: the logo's deepest pixel. White on it 19.9:1 */
+  --c-on-dark-2: rgb(255 255 255 / .74);  /* secondary text on fixed navy fills: 10.6:1 on night, 9.5:1 on deep */
+  --c-focus-dark: #5CC8F0;           /* focus ring on fixed navy fills (kept for existing rules; .u-onNavy sets --c-focus to the same) */
+
+  /* ---- brand colours from the logo (fills only; used with restraint) ---- */
+  --c-accent: #1093FF;               /* electric blue core: live dot, the cap dot on windows, primary pill on navy. White on it 3.2:1, so never white text on it */
+  --c-cyan: #20B6F3;                 /* NEW: the mark's lines. Reserved; not used on UI yet */
+  --c-violet: #6758E5;               /* NEW: the mark's tips. Reserved for the logo; UI uses it only through --c-locked */
+
+  /* ---- money states: five distinct hues, all tint plus ink pills, none solid, so none reads as a button ---- */
+  --c-final: #17663F;   --c-final-tint: #E2F2E8;     /* Final, green 150deg: 6.0:1 on tint, 7.0:1 on white */
+  --c-settle: #7A520A;  --c-settle-tint: #FBEFD6;    /* Settling, amber 39deg: 6.1:1 */
+  --c-locked: #4B3BC6;  --c-locked-tint: #ECEAFD;    /* NEW: Locked, violet 247deg with the lock glyph: 6.5:1 on tint (was a solid deep pine fill) */
+  --c-adjust: #A33A22;  --c-adjust-tint: #FBE7E0;    /* refunds and adjustments, brick 11deg: 6.6:1 on white, 5.5:1 on tint */
+  --c-fail: #B0213D;    --c-fail-tint: #FCE6EB;      /* failures only, crimson 348deg: 6.7:1, 5.6:1 on tint */
+  --c-form-up: #1E7A50;              /* form pill, week up: white glyph 5.3:1 */
+  --c-form-flat: #646B85;            /* form pill, week flat, navy slate: white glyph 5.3:1 */
+  --c-form-down: #A33A22;            /* form pill, week down: white glyph 6.6:1 */
+
+  /* ---- type ---- */
+  --f-sans: "Host Grotesk", ui-sans-serif, sans-serif;
+  --f-wordmark: "Montserrat", "Host Grotesk", sans-serif;  /* NEW: typeset wordmark only (the logo's wide geometric caps; visual match, font name to confirm) */
+  --w-display: 360;                  /* display figures and headline light rows */
+  --w-text: 400;
+  --w-mid: 500;
+  --w-strong: 600;                   /* headline stress, buttons */
+  --w-wordmark: 700;                 /* NEW */
+  --track-wordmark: .08em;           /* NEW */
+  --t-micro: 1.1rem;                 /* in-card caps labels, 600, tracking .07em */
+  --t-meta: 1.2rem;                  /* table heads, axis, counts: line 2rem, tracking .015em */
+  --t-label: 1.3rem;                 /* field and stat labels: line 2rem */
+  --t-small: 1.4rem;                 /* secondary rows: line 2rem */
+  --t-body: 1.5rem;                  /* app body, list rows: line 2.4rem */
+  --t-lead: 1.8rem;                  /* Home subline: line 2.8rem */
+  --t-section: 1.9rem;               /* in-app section heading: line 2.8rem */
+  --t-title: 2.8rem;                 /* page title, display 360: line 3.6rem */
+  --t-kpi: 2.6rem;                   /* KPI tile values, display 360 */
+  --t-figure: clamp(4.4rem, 2.6rem + 2.6vw, 6.4rem);    /* brand overview headline figure: 44px at 390, 64px at 1440 */
+  --t-figure-phone: 4.4rem;          /* creator earnings figure */
+  --t-hero: clamp(4rem, 1.9rem + 3.8vw, 7.4rem);        /* Home headline: 40px at 390, 74px at 1440 */
+  --t-h2: clamp(3.2rem, 2.4rem + 1.4vw, 4.4rem);        /* Home section headings: 32px at 390, 44px at 1440 (site token, now listed here) */
+  --t-line14: clamp(2.2rem, 1.9rem + .62vw, 2.8rem);    /* the 14-day display line (site token, now listed here) */
+  --track-display: -.035em;
+  --track-figure: -.03em;
+  --track-caps: .07em;
+  --cents-size: .73em;               /* raised cents (Mercury) */
+  --cents-lift: -.193em;
+
+  /* ---- spacing ---- */
+  --s-1: .2rem; --s-2: .4rem; --s-3: .6rem; --s-4: .8rem; --s-5: 1.2rem; --s-6: 1.6rem;
+  --s-7: 2.4rem; --s-8: 3.2rem; --s-9: 4rem; --s-10: 4.8rem; --s-11: 6.4rem; --s-12: 9.6rem;
+  --gutter: 1.6rem;                  /* phone side gutter; 6.4rem on the public Home at 1025 and up */
+  --container: 131.2rem;             /* public Home column (1440 minus 2 x 64) */
+  --app-col: 112rem;                 /* app content column cap */
+  --side-w: 22rem;                   /* app sidebar */
+  --top-h: 5.6rem;                   /* app top bar */
+  --nav-h: 6.4rem;                   /* public header: 7% of a 900px screen */
+  --tabs-h: 6.4rem;                  /* creator bottom tab bar, plus the safe area */
+  --mark-sm: 2.8rem;                 /* NEW: logo mark tile in app chrome */
+  --mark-md: 3.4rem;                 /* NEW: logo mark tile in the public header */
+
+  /* ---- radii: one system ---- */
+  --r-xs: .4rem;                     /* status tiles, count chips */
+  --r-sm: .8rem;                     /* controls, rows, nav items, link fields, the logo mark tile */
+  --r-md: 1.2rem;                    /* tiles, windows, sheets */
+  --r-lg: 1.6rem;                    /* the Home hero panel */
+  --r-pill: 99.9rem;                 /* buttons, status pills, chips, toggles */
+
+  /* ---- motion ---- */
+  --ease-settle: cubic-bezier(.32, .72, 0, 1);   /* reveals and sheets: Mercury's sheet curve */
+  --ease-snap: cubic-bezier(.38, .41, .27, 1);   /* toggle pill and FLIP rows: Opta */
+  --ease-fill: cubic-bezier(.05, 0, 0, 1);       /* chip fill: FotMob */
+  --ease-nav: ease-out;                          /* sidebar rows: Mercury */
+  --d-instant: 0s;                   /* app hovers (Mercury) */
+  --d-nav: .16s;
+  --d-toggle: .2s;
+  --d-chart: .18s;                   /* crossfade on metric change */
+  --d-sort: .3s;
+  --d-chip: .5s;
+  --d-sheet: .5s;
+  --d-hover: .6s;                    /* public button hover (label breathes, arrow nudges) */
+  --d-reveal: 1.1s;                  /* Home headline rows out of their masks */
+  --d-panel: 1.4s;                   /* Home panel settles */
+  --stagger: 90ms;
+}

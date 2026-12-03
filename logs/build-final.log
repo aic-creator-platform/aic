@@ -1,0 +1,41 @@
+QA rerun is still going; its output is buffered until it finishes. I'll pick up when it completes.
+
+Still running. I'll check the results when it finishes.
+
+All nine (a) fixes are done in the ranked order, and QA is clean on all 39 pages at 1440 and 390. One anchored critic round scored the changed pages 6.2 against your 9.6 pass mark, so every page still fails; you'd likely see 3 to 5.
+
+**The nine fixes**
+1. **Invite, Accept below the fold:** the photo is now a short strip, so Accept ends at y=870 inside 1440x900.
+2. **Invite, blank label:** that strip shows only the lid and capsules.
+3. **Apply chip:** it now reads "Once you're approved" (copy.md update 5). The sign-in card keeps "Invite accepted".
+4. **Brand onboarding card:** the heading reads "Your overview, once Amazon Ads is connected", in sentence case.
+5. **Phone tables:** at 390, admin statements, brand creators and the three campaign Creators tabs now stack as cards showing name, money and status. The other figures open in the row's side sheet.
+6. **Portraits:** admin creators, admin statements, their side sheets and admin-brand's creator list now use the same portraits as the brand pages.
+7. **Campaigns list:** three cards across at 1440, each led by its product photo. Holiday sets has a new photo: unlabelled amber bottles in a wooden box, by Alesia Kozik under the Pexels licence, logged in `site/docs/image-sources.md`.
+8. **White-label preview:** the product name wraps to two lines instead of clipping.
+9. **Applied side sheet:** "Social accounts" is the first row, and the double rule is gone from every sheet type.
+
+copytables.py and build.py were rerun, and check.py reports 0 failures.
+
+**Critic round**
+- **First run stopped:** the browser tool the critic uses was locked by another process, and I didn't kill it in case it was one of your sessions.
+- **Second run:** it judged 51 screenshots I captured in a real browser, plus live page and console checks. All eight changes it checked hold, and it found no copy problems.
+- **Fixed after it (not re-scored):**
+  - Portrait rows sat 10px right of initials rows. The cause was site-wide and is fixed for every page.
+  - The Winter glow card now shows only the top of the bottle, so its blank label is out of frame. This only works in Chrome and Edge; Firefox and Safari still show the label.
+  - The 390 cards now have a chevron showing they open.
+  - The hidden sort buttons are out of the keyboard tab order.
+  - Tab strips that run past the screen fade at the right edge on phones.
+  - The side sheet close button moved in from the screen edge.
+
+**Still open** (details in `build/handover.md`)
+- **Admin-brand creator list at 390:** it still scrolls sideways. It has no side sheet, so stacking it would hide figures, and it wasn't on the list.
+- **Retinol photo:** its blank jar label and box still show; there's no other Retinol photo.
+- **White-label tile:** still the typed "AIC" tile, kept by rebrand decision 5.
+- **Campaigns list depth:** the cards end about two thirds down the 1440 screen. That needs your ruling.
+- **Invite crop:** the lid sits flush against the card's top edge.
+- **Copywriter:** an alt line for the Holiday sets photo on its detail view (empty for now and flagged in the source), and a step line for brand onboarding at 390.
+
+I changed the build and table scripts to support these fixes, and logged it in `build/progress.md`. The handover, progress file, QA report and review log are updated; the critic's report is in `build/critic-final-a/report.md`. The preview server is still running at http://127.0.0.1:8841/. I didn't open any Lens links or Looms, and nothing was exported or deployed.
+
+This is a good commit point. Suggested message: `essarnooristani: checkpoint 3 final (a) fixes, phone cards, campaign cards, critic round`

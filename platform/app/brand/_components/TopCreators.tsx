@@ -1,0 +1,229 @@
+'use client';
+/* AIC Creator Platform: top creators (FotMob board). The placement chips (a select at 390) re-rank the board, and
+   rows that change place slide to it (Opta): each row's old position is measured before the change and its move
+   is played with the Web Animations API, over the CSS's own --d-sort and --ease-snap. */
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { FormPills } from '@/components/table/cells';
+import { Icon } from '@/components/ui/Icon';
+import { Estimate, Money } from '@/components/ui/Money';
+import { count, moneyText } from '@/lib/format';
+import { prefersReducedMotion } from '@/lib/hooks/useMedia';
+import type { Overview, Place, View } from '@/lib/overview';
+import type { BrandOverviewData, OverviewCreator } from '@/lib/types';
+
+const PLACES: { value: Place; label: string }[] = [
+  { value: 'all', label: 'All placements' },
+  { value: 'mc', label: 'ManyChat' },
+  { value: 'fb', label: 'Facebook bio button' },
+  { value: 'lib', label: 'Link-in-bio' },
+];
+const SALES_HEAD: Record<View, string> = {
+  final: 'Final sales',
+  settling: 'Sales, with settling',
+  projected: 'Projected sales',
+};
+
+function Move({ by }: { by: number }) {
+  if (by > 0)
+    return (
+      <span role="cell" className="m-board__move -up">
+        <Icon name="i-up" />
+        {by}
+        <span className="sr-only">{' ' + (by === 1 ? 'place' : 'places') + ' up'}</span>
+      </span>
+    );
+  if (by < 0)
+    return (
+      <span role="cell" className="m-board__move -down">
+        <Icon name="i-down" />
+        {Math.abs(by)}
+        <span className="sr-only">{' ' + (by === -1 ? 'place' : 'places') + ' down'}</span>
+      </span>
+    );
+  return (
+    <span role="cell" className="m-board__move">
+      <Icon name="i-flat" />
+      <span className="sr-only">No change</span>
+    </span>
+  );
+}
+
+/** slide each row from where it was to where it is now, after a re-rank */
+function useFlip(order: string) {
+  const rows = useRef(new Map<string, HTMLElement>());
+  const tops = useRef(new Map<string, number>());
+  const first = useRef(true);
+  useLayoutEffect(() => {
+    const before = tops.current;
+    const now = new Map<string, number>();
+    rows.current.forEach((el, id) => now.set(id, el.getBoundingClientRect().top));
+    if (!first.current && !prefersReducedMotion()) {
+      const cs = window.getComputedStyle(document.documentElement);
+      const duration =
+        parseFloat(cs.getPropertyValue('--d-sort')) *
+          (cs.getPropertyValue('--d-sort').trim().endsWith('ms') ? 1 : 1000) || 400;
+      const easing = cs.getPropertyValue('--ease-snap').trim() || 'ease';
+      rows.current.forEach((el, id) => {
+        const dy = (before.get(id) ?? 0) - (now.get(id) ?? 0);
+        if (before.has(id) && dy)
+          el.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration, easing });
+      });
+    }
+    first.current = false;
+    tops.current = now;
+  }, [order]);
+  return (id: string) => (el: HTMLElement | null) => {
+    if (el) rows.current.set(id, el);
+    else rows.current.delete(id);
+  };
+}
+
+export function TopCreators({
+  data,
+  o,
+  view,
+  place,
+  onPlace,
+  legend,
+}: {
+  data: BrandOverviewData;
+  o: Overview;
+  view: View;
+  place: Place;
+  onPlace: (p: Place) => void;
+  legend: ReactNode;
+}) {
+  const C = data.creators;
+  const key = o.share.fin
+    ? (c: OverviewCreator) => o.creator.sales(c, place, view)
+    : (c: OverviewCreator) => o.creator.settling(c, place);
+  const order = C.map((_c, i) => i).sort((a, b) => key(C[b]) - key(C[a]));
+  const rowRef = useFlip(order.join(',') + '|' + view + '|' + place + '|' + o.range);
+
+  return (
+    <section className="m-tile o-topCreators" aria-labelledby="tc-title">
+      <div className="o-topCreators__head">
+        <h2 className="o-topCreators__title" id="tc-title">
+          Top creators
+        </h2>
+        <div className="o-topCreators__chips" role="group" aria-label="Placement">
+          {PLACES.map((p) => (
+            <button
+              key={p.value}
+              className="a-chip"
+              type="button"
+              aria-pressed={p.value === place ? 'true' : 'false'}
+              onClick={() => p.value !== place && onPlace(p.value)}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+        <label className="o-topCreators__select">
+          <span className="sr-only">Placement</span>
+          <span aria-hidden="true">{PLACES.find((p) => p.value === place)!.label}</span>
+          <Icon name="i-chev" />
+          <select value={place} onChange={(e) => onPlace(e.target.value as Place)}>
+            {PLACES.map((p) => (
+              <option key={p.value} value={p.value}>
+                {p.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <a className="a-link o-topCreators__all" href="/brand/creators">
+          {'All ' + data.creatorCount + ' creators'}
+        </a>
+      </div>
+      <div className="m-board" role="table" aria-label="Top creators, last 30 days">
+        <div role="rowgroup">
+          <div className="m-board__row -head" role="row">
+            <span role="columnheader">#</span>
+            <span role="columnheader">Creator</span>
+            <span className="m-board__form" role="columnheader">
+              Form, last 6 weeks
+            </span>
+            <span className="m-board__move" role="columnheader">
+              Move
+            </span>
+            <span className="m-board__num -clicks" role="columnheader">
+              Clicks
+            </span>
+            <span className="m-board__num -purchases" role="columnheader">
+              Purchases
+            </span>
+            <span className="m-board__num" role="columnheader">
+              {SALES_HEAD[view]}
+            </span>
+          </div>
+        </div>
+        <div className="m-board__rows" role="rowgroup">
+          {order.map((ci, pos) => {
+            const c = C[ci];
+            const rank = pos + 1;
+            const s = o.creator.sales(c, place, view);
+            return (
+              <div key={'c' + ci} ref={rowRef('c' + ci)} className="m-board__row" role="row">
+                <span className="m-board__rank" role="cell">
+                  {rank}
+                </span>
+                <span className="m-board__who" role="cell">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- a fixed-size mark or avatar with its own srcset; images are unoptimized (next.config.ts) */}
+                  <img
+                    className="a-avatar"
+                    src={data.imageBase + c.img}
+                    width="96"
+                    height="96"
+                    alt=""
+                    decoding="async"
+                  />
+                  <span>
+                    <a className="m-board__name" href={data.creatorHref + c.h}>
+                      {c.n}
+                    </a>
+                    <small>{'@' + c.h}</small>
+                  </span>
+                </span>
+                <span className="m-board__form" role="cell">
+                  <FormPills values={c.form[place]} weeks={data.formWeeks} />
+                </span>
+                <Move by={data.lastWeek[place][rank - 1] - (rank - 1)} />
+                <span className="m-board__num -clicks" role="cell">
+                  {count(o.creator.clicks(c, place))}
+                </span>
+                <span className="m-board__num -purchases" role="cell">
+                  {count(o.creator.purchases(c, place, view))}
+                </span>
+                <span className="m-board__num" role="cell">
+                  {view === 'projected' ? (
+                    <span className="a-amount -projected">
+                      <Estimate v={s} />
+                    </span>
+                  ) : view === 'settling' && o.noneFinal ? (
+                    <span className="a-amount -settling">
+                      <Money v={s} />
+                    </span>
+                  ) : view === 'settling' ? (
+                    <>
+                      <span className="a-amount">
+                        <Money v={s} />
+                      </span>
+                      <small>
+                        <span className="a-amount -settling">{moneyText(o.creator.settling(c, place))}</span> settling
+                      </small>
+                    </>
+                  ) : (
+                    <span className="a-amount">
+                      <Money v={s} />
+                    </span>
+                  )}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      {legend}
+    </section>
+  );
+}

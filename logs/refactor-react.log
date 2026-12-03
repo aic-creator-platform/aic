@@ -1,0 +1,47 @@
+The refactor is finished and passes the full gate: every route looks exactly as it did before. Two small interaction differences remain, listed below.
+
+**What changed**
+- **Old behaviour layer gone:** `lib/behaviours` (about 2,200 lines), the `<Hook>` wrapper, the DOM helpers and the `<template>` tricks are deleted. Nothing writes `innerHTML`, there's no event bus, and no `data-*` attribute drives behaviour. The `data-*` attributes still in the markup are only ones the stylesheet uses.
+- **Where state lives:**
+  - Each widget keeps its own state.
+  - Shared state sits in a few providers: toast, the chrome (panels, drawer, notifications, sync retry), and the date range.
+  - A table box shares filters, selection and export with its toolbar; a page-level context tracks which dialog is open.
+  - View, page and step choices stay in the URL, read so the prerendered pages hydrate without warnings.
+- **New shared components:** a native-`<dialog>` modal and side sheet that trap focus and return it, tabs, one table (sort, filter, pages, bulk select, CSV built from data), the chart drawn from data with pointer and keyboard reading, the onboarding steppers, social account rows, and the rest of the list in the brief.
+- **Page structure:** pages are server components that compose these pieces. Home is now a short page over its section components, and the brand overview is split the same way.
+- **Tooling:** Prettier config and scripts, ESLint at zero, a 110-test Playwright suite, and an updated `README.md` plus a new `docs/architecture.md`.
+
+**Gate results**
+
+| Check | Result |
+|---|---|
+| `npm run check` (types, lint, format, build) | passes, 0 errors and 0 warnings |
+| `npm run test:e2e` | 110 of 110 pass |
+| Every route and view, 1440 and 390 | 124 of 124 pixel-identical to the pre-refactor captures |
+| Interaction states (shots, focus, clipboard, downloads) | 147 of 149 exact |
+| Home with motion on | 4 of 4 exact |
+| Console errors or hydration warnings | none anywhere |
+
+**Open differences**
+- **CSV export no longer includes avatar initials.** This is deliberate: the old export picked them up by accident ("RD Rafe Donnelly" is now "Rafe Donnelly").
+- **6 pixels of the search field's focus ring** render differently after typing in the top-bar search. It isn't visible to the eye, and I didn't fix it.
+
+**Behaviour fixes (nothing changes visually)**
+- Dialogs now keep keyboard focus inside them, as the brief asked.
+- Cancelling "Decline application" returns focus to that row.
+- A filter bug I introduced mid-refactor and caught before the gate is fixed and now has a test.
+
+**For stage 13**
+- Replace the bodies of the `lib/data` functions but keep their signatures. Each form already calls its action in `lib/actions/forms.ts` and moves on only when it answers OK.
+- A few things are held only in the browser today and should come from the server once actions are real: disconnect and revoked keys, bulk Approve/Lock, review decisions, added recipients, notifications marked read.
+- Internal links are still plain anchors on purpose (Home's load sequence needs a full page load). Moving to `next/link` is a stage 13 decision.
+
+**Housekeeping**
+- Nothing installed, no git commands, no deploy, every server I started is stopped, and the review log is updated.
+- Scratch capture folders are still in `build/refactor` because the recursive delete was refused; `report.md` says which ones are safe to remove.
+
+This is a good commit point. Suggested message: `Refactor the AIC app to idiomatic React: state in components and providers, shared UI pieces, Prettier, ESLint 0/0, Playwright suite`
+
+Files are in `build/refactor`:
+- report.md
+- progress.md

@@ -1,0 +1,46 @@
+I've built every remaining page and applied all the checkpoint 2c notes. But nothing passes: the critics score the whole site 6.3 against Varun's 9.6, which is about 3 to 5.5 on his scale. The site has 39 pages, static checks find 0 failures, and browser QA is clean on every page at 1440 and 390.
+
+**Checkpoint 2c notes**
+- **Note 1:** the 14-day bar on Home now appears only in the hero thread, the For brands card and the 14-day band.
+- **Note 2:** the creator earnings tile is rebuilt around its chart, with a crosshair, a readout and the 14-day bar under the chart's settling region. Statements and Links reuse it.
+- **Notes 3 to 5:** done. The repeated card title is gone, "Day 14" sits under segment 14 at 390, and the By placement card is sized to its content.
+- **Note 6:** search, notifications, account and date range panels work on the admin, brand and creator top bars, using the new copy. Picking a date range redraws the brand overview. It only appears there, because copy.md says to leave it out where nothing can redraw.
+- **Note 7:** run as part of the final pass: Home 6.7, brand overview 6.9, creator home 6.9. That critic confirmed notes 1 to 6 are done.
+
+**Remaining pages, in the client's order**
+- **Dashboards:** 16 admin screens, 6 brand screens, 3 creator screens.
+- **Onboarding and tracking links:** both onboarding flows and the Links screens.
+- **Commissions, payouts and reporting:** commission rules, statements (including the statement document and reconciliation), reports with CSV export and previews of the weekly and monthly emails, and analytics.
+- **Discord and SaaS settings:** Discord with message previews, API keys, white-label with a live preview, and subscription hooks.
+- **Public pages:** sign in, request access, creator application, campaign invite, Terms, Privacy and 404.
+
+copy.md had no data for most of the new tables, so I ran the copywriter once to add stand-in rows rather than invent them. A script now pulls every table from copy.md into the pages word for word.
+
+**Critics:** five runs, all in the foreground and anchored to 9.6. Four groups covered the inner pages (4.5 to 6.7), then the final xhigh pass. They found no copy tells. The design tells were browser monospace on API keys and text boxes, and a three-icon-card row on Placements; both are fixed. I fixed about 25 issues after the rounds, including sideways scrolling at 390, a dead admin search, gaps in the settling style and misaligned form fields. The fixes made after the final pass were checked by me, not re-judged.
+
+**What still keeps it from 9.6:**
+- Home follows Ramp's layout and the app follows Mercury's; only the settling idea is this client's own.
+- Many inner pages are thin, and most table rows lead nowhere.
+- Choosing "Last 7 days" or "Last 14 days" shows Final $0.00 everywhere. That is accurate, since nothing in those days is final yet, but it looks broken. It needs a copy line and a ruling.
+
+**For the Chief Officer or Varun**
+- **Clickable flows:** forms move to their next state without a backend, so the clickable flows work. Varun's conventions say a form never shows success without a server reply, so every form must post to the backend before launch.
+- **Admin November figure:** the copywriter flagged two conflicts for a ruling. The first is that two December days sit inside the admin's November earnings bar.
+- **Weekly email:** the second conflict is that this email calls a week "final" while its sales are still settling.
+- **Counter strip:** I applied the copywriter's recommended change to "Sales attributed $773,571" so it matches the app. Reverting it is a one-line change.
+- **Missing copy:** a few lines are still needed, such as the empty-field errors and the confirmation for "Send a test event". The full list is in `build/handover.md`.
+
+The first preview server (8796) stopped at its 2-hour limit. A second one (8797) is still running, serving from `projects/essarnooristani/site`. One critic's CSV test also left a stray file at `.playwright-mcp/aic-sales-by-creator.csv` in the repo root, which you may want to delete. I didn't open the Lens or lens-staging links or any Loom.
+
+This is a good commit point. Suggested message: "Build remaining pages: admin, brand, creator, onboarding, access and public screens; apply checkpoint 2c notes".
+
+Files are in `projects/essarnooristani/build`:
+- handover.md
+- progress.md
+- qa-report.md
+
+The preview server on port 8797 has now hit its 2-hour limit and stopped. It already had the longest timeout allowed, so I haven't restarted it. To preview, run `python -m http.server 8797` from `projects/essarnooristani/site` and open http://127.0.0.1:8797/.
+
+Something else has been changing the site since I finished, and those edits are not mine. They appear to be a rebrand to "AI Creator Accelerator", with a new mark and lockup in `assets/brand/` and new `u-onNavy`/`u-onLight` classes. They touched about 20 source files, including Terms, Privacy, the sign-in pages, several page bodies, the admin and creator chrome, and both report emails. `brief.md` changed too.
+
+Because of that, the "0 failures, QA clean on 39 pages" results I reported earlier no longer cover the current files. The built HTML in `site/` may also be out of date against the changed sources. Once the rebrand work settles, rerun `python tools/build.py`, `python tools/check.py` and `python tools/qa.py <port> <pages>` before relying on those results.

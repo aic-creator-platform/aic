@@ -1,0 +1,57 @@
+import type { Metadata } from 'next';
+import { CsvExport } from '@/components/partials/CsvExport';
+import { DialogEmailPreview } from '@/components/partials/DialogEmailPreview';
+import { DialogOpen, Dialogs } from '@/components/ui/Dialogs';
+import { Icon } from '@/components/ui/Icon';
+import { SavedSwitch } from '@/components/ui/SavedSwitch';
+import { getBrand, listReportRecipients } from '@/lib/data';
+import { STANDIN } from '@/lib/routes';
+import { Recipients } from './_components/Recipients';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const brand = await getBrand(STANDIN.brandId);
+  return {
+    title: 'Reports, ' + brand.name + ': AIC Creator Platform',
+    description: 'Email reports and CSV exports for ' + brand.name + '.',
+    robots: { index: false },
+  };
+}
+
+export default async function Page() {
+  const recipients = await listReportRecipients(STANDIN.brandId);
+  return (
+    <main className="o-appMain" id="main" tabIndex={-1}>
+      <Dialogs ids={['email-preview']}>
+        <div className="t-app t-brandReports">
+          <div className="o-appCol">
+            <div className="o-pageHead">
+              <h1 className="u-title">Reports</h1>
+            </div>
+            <section className="m-card m-reportCard" aria-labelledby="er-title">
+              <div className="m-card__title -row">
+                <h2 className="o-settings__title" id="er-title">
+                  Email reports
+                </h2>
+                <DialogOpen dialog="email-preview" className="a-button -secondary">
+                  <Icon name="i-mail" />
+                  Send a test
+                </DialogOpen>
+              </div>
+              <div className="m-switches">
+                <SavedSwitch defaultChecked>
+                  <span className="a-switch__label">Weekly report</span>
+                </SavedSwitch>
+                <SavedSwitch defaultChecked>
+                  <span className="a-switch__label">Monthly report</span>
+                </SavedSwitch>
+              </div>
+              <Recipients data={recipients} />
+            </section>
+            <CsvExport />
+          </div>
+          <DialogEmailPreview brandId={STANDIN.brandId} />
+        </div>
+      </Dialogs>
+    </main>
+  );
+}

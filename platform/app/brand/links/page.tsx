@@ -1,0 +1,69 @@
+import type { Metadata } from 'next';
+import { QuietTable } from '@/components/table/QuietTable';
+import { StaticPager } from '@/components/table/StaticPager';
+import { TableBox, TableSelect } from '@/components/table/TableBox';
+import { Icon } from '@/components/ui/Icon';
+import { getBrand, listBrandTrackingLinks, listCampaignDetails } from '@/lib/data';
+import { pageLabel } from '@/lib/format';
+import { STANDIN } from '@/lib/routes';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const brand = await getBrand(STANDIN.brandId);
+  return {
+    title: 'Tracking links, ' + brand.name + ': AIC Creator Platform',
+    description: 'Every tracking link for ' + brand.name + "'s creators.",
+    robots: { index: false },
+  };
+}
+
+export default async function Page() {
+  const [links, brand, campaigns] = await Promise.all([
+    listBrandTrackingLinks(STANDIN.brandId),
+    getBrand(STANDIN.brandId),
+    listCampaignDetails(STANDIN.brandId),
+  ]);
+  return (
+    <main className="o-appMain" id="main" tabIndex={-1}>
+      <div className="t-app t-brandLinks">
+        <TableBox creatorParam="filter">
+          <div className="o-appCol">
+            <div className="o-pageHead">
+              <h1 className="u-title">Tracking links</h1>
+            </div>
+            <p className="o-pageHead__intro">
+              Each link is a unique Amazon Attribution tag for one creator, campaign and placement.
+            </p>
+            <div className="m-toolbar">
+              <label className="a-select">
+                <span className="sr-only">Campaign</span>
+                <TableSelect name="campaign">
+                  <option value="">Campaign</option>
+                  {campaigns.map((c) => (
+                    <option key={c.id}>{c.name}</option>
+                  ))}
+                </TableSelect>
+                <Icon name="i-chev" />
+              </label>
+              <label className="a-select">
+                <span className="sr-only">Placement</span>
+                <TableSelect name="placement">
+                  <option value="">Placement</option>
+                  <option>ManyChat</option>
+                  <option>Facebook bio button</option>
+                  <option>Link-in-bio</option>
+                </TableSelect>
+                <Icon name="i-chev" />
+              </label>
+            </div>
+            <QuietTable
+              data={links}
+              label="Tracking links"
+              cols="Creator:lead|Campaign:text|Placement:text|Link:link|Clicks:num|Purchases:num|Final sales:money"
+            />
+            <StaticPager label={pageLabel(brand.linkCount)} />
+          </div>
+        </TableBox>
+      </div>
+    </main>
+  );
+}

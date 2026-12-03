@@ -1,0 +1,127 @@
+import type { Metadata } from 'next';
+import { QuietTable } from '@/components/table/QuietTable';
+import { TableBox, TableSearch } from '@/components/table/TableBox';
+import { DialogX } from '@/components/ui/Dialog';
+import { DialogOpen, Dialogs, ModalDialog } from '@/components/ui/Dialogs';
+import { CheckedForm, CheckedInput, FieldError, FormConfirm } from '@/components/ui/Form';
+import { Icon } from '@/components/ui/Icon';
+import { addBrand } from '@/lib/actions/forms';
+import { getBrand, listBrands } from '@/lib/data';
+import { ROUTES, STANDIN } from '@/lib/routes';
+
+export const metadata: Metadata = {
+  title: 'Brands: AIC Creator Platform',
+  description: 'Every brand on AIC, its Amazon Ads connection, campaigns, creators and sales.',
+  robots: { index: false },
+};
+
+const RULES = { brand_user_email: { error: 'Enter an email we can reply to.' } };
+
+export default async function Page() {
+  const [brands, linked] = await Promise.all([listBrands(), getBrand(STANDIN.brandId)]);
+  return (
+    <main className="o-appMain" id="main" tabIndex={-1}>
+      <Dialogs ids={['add-brand']}>
+        <div className="t-app t-adminBrands">
+          <TableBox>
+            <div className="o-appCol">
+              <div className="o-pageHead">
+                <h1 className="u-title">Brands</h1>
+                <div className="o-pageHead__actions">
+                  <DialogOpen dialog="add-brand" className="a-button -primary">
+                    <Icon name="i-plus" />
+                    Add brand
+                  </DialogOpen>
+                </div>
+              </div>
+              <div className="m-toolbar">
+                <label className="a-field -search">
+                  <span className="sr-only">Search brands</span>
+                  <Icon name="i-search" />
+                  <TableSearch className="a-input" placeholder="Search brands" />
+                </label>
+              </div>
+              <QuietTable
+                data={brands}
+                label="Brands"
+                rowid="1"
+                links={linked.name + '>' + ROUTES.adminBrand}
+                cols="Brand:lead|Marketplace:meta|Amazon Ads:pill|Campaigns:num|Creators:num|Final sales, 30 days:money|Last sync:meta"
+              />
+            </div>
+          </TableBox>
+          <ModalDialog className="m-dialog" id="add-brand" aria-labelledby="add-brand-title">
+            <CheckedForm rules={RULES} method="dialog">
+              <div className="m-dialog__head">
+                <h2 className="m-dialog__title" id="add-brand-title">
+                  Add a brand
+                </h2>
+                <DialogX />
+              </div>
+              <div className="m-dialog__body">
+                <p>
+                  Create the brand, then invite the person who manages its Amazon Ads. They set a password and connect
+                  Amazon Ads themselves.
+                </p>
+                <div className="a-field">
+                  <label className="a-field__label" htmlFor="ab-name">
+                    Brand name
+                  </label>
+                  <input className="a-input" id="ab-name" name="brand_name" type="text" autoComplete="organization" />
+                </div>
+                <div className="a-field">
+                  <label className="a-field__label" htmlFor="ab-market">
+                    Marketplace
+                  </label>
+                  <span className="a-select -field">
+                    <select id="ab-market" name="marketplace">
+                      <option>Amazon.com</option>
+                    </select>
+                    <Icon name="i-chev" />
+                  </span>
+                </div>
+                <div className="a-field">
+                  <label className="a-field__label" htmlFor="ab-user">
+                    Brand user&apos;s name
+                  </label>
+                  <input className="a-input" id="ab-user" name="brand_user_name" type="text" autoComplete="name" />
+                </div>
+                <div className="a-field">
+                  <label className="a-field__label" htmlFor="ab-email">
+                    Brand user&apos;s email
+                  </label>
+                  <CheckedInput
+                    className="a-input"
+                    id="ab-email"
+                    name="brand_user_email"
+                    type="email"
+                    autoComplete="email"
+                    aria-describedby="ab-email-err"
+                  />
+                  <FieldError name="brand_user_email" id="ab-email-err" />
+                </div>
+                <div className="m-banner">
+                  <Icon name="i-info" />
+                  <p className="m-banner__text">
+                    Amazon Attribution is only available to sellers enrolled in Brand Registry and to vendors, in
+                    supported marketplaces, so each brand must qualify.
+                  </p>
+                </div>
+              </div>
+              <div className="m-dialog__foot">
+                <FormConfirm
+                  className="a-button -primary"
+                  dialog="add-brand"
+                  action={addBrand}
+                  toast="Brand added. Invite sent."
+                >
+                  Add brand and send invite
+                </FormConfirm>
+              </div>
+            </CheckedForm>
+          </ModalDialog>
+        </div>
+      </Dialogs>
+    </main>
+  );
+}

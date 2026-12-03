@@ -1,0 +1,28 @@
+import type { Metadata } from 'next';
+import { PlaceTiles } from '@/components/partials/PlaceTiles';
+import { getCreator } from '@/lib/data';
+import { STANDIN } from '@/lib/routes';
+import { ProfileForm } from './_components/ProfileForm';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const me = await getCreator(STANDIN.creatorId);
+  return {
+    title: 'Profile, ' + me.name + ': AIC Creator Platform',
+    description: 'Your details, social accounts, placements and payout email.',
+    robots: { index: false },
+  };
+}
+
+export default async function Page() {
+  const me = await getCreator(STANDIN.creatorId);
+  return (
+    <main className="o-appMain" id="main" tabIndex={-1}>
+      <div className="t-app t-creator t-creatorProfile">
+        <div className="o-appCol">
+          <h1 className="u-title">Profile</h1>
+          <ProfileForm me={me} placeTiles={<PlaceTiles />} />
+        </div>
+      </div>
+    </main>
+  );
+}

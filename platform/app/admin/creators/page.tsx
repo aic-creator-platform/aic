@@ -1,0 +1,169 @@
+import type { Metadata } from 'next';
+import { DialogInviteCreators } from '@/components/partials/DialogInviteCreators';
+import { QuietTable } from '@/components/table/QuietTable';
+import { adminCreatorSheet } from '@/components/table/sheets';
+import { ExportCsvButton, TableBox, TableSearch, TableSelect } from '@/components/table/TableBox';
+import { ViewChip, ViewPagerText, ViewPanel, Views } from '@/components/table/Views';
+import { DialogOpen, Dialogs } from '@/components/ui/Dialogs';
+import { Icon } from '@/components/ui/Icon';
+import { CreatorsBulk } from './_components/CreatorsBulk';
+import {
+  getCreator,
+  getCreatorCounts,
+  listApplications,
+  listBrands,
+  listCampaignNamesWithCreators,
+  listCreators,
+} from '@/lib/data';
+import { pageLabel } from '@/lib/format';
+import { ROUTES, STANDIN } from '@/lib/routes';
+import { column, options } from '@/lib/tables';
+
+export const metadata: Metadata = {
+  title: 'Creators: AIC Creator Platform',
+  description: 'Every creator across all brands, with links, sales, earnings and status.',
+  robots: { index: false },
+};
+
+export default async function Page() {
+  const [
+    creators,
+    invited,
+    counts,
+    brands,
+    campaignNames,
+    linked,
+    applications,
+    activeSheet,
+    invitedSheet,
+    appliedSheet,
+  ] = await Promise.all([
+    listCreators('all'),
+    listCreators('invited'),
+    getCreatorCounts(),
+    listBrands(),
+    listCampaignNamesWithCreators(),
+    getCreator(STANDIN.creatorId),
+    listApplications(),
+    adminCreatorSheet('active'),
+    adminCreatorSheet('invited', 'Invited'),
+    adminCreatorSheet('applied'),
+  ]);
+  const views: [string, string, number][] = [
+    ['All', 'cr-all', counts.all],
+    ['Active', 'cr-all', counts.active],
+    ['Invited', 'cr-invited', counts.invited],
+    ['Applied', 'cr-applied', counts.applied],
+  ];
+  const selects: [string, string[]][] = [
+    ['Brand', options(brands, 'Brand')],
+    ['Campaign', campaignNames],
+    ['Placement', ['ManyChat', 'Facebook bio button', 'Link-in-bio']],
+  ];
+  return (
+    <main className="o-appMain" id="main" tabIndex={-1}>
+      <Dialogs ids={['invite-creators']}>
+        <div className="t-app t-adminCreators">
+          <TableBox creatorParam="search">
+            <Views chip="All" table="cr-all" pager={pageLabel(counts.all)}>
+              <div className="o-appCol">
+                <div className="o-pageHead">
+                  <h1 className="u-title">Creators</h1>
+                  <div className="o-pageHead__actions">
+                    <ExportCsvButton name="aic-creators" className="a-button -secondary">
+                      <Icon name="i-download" />
+                      Export CSV
+                    </ExportCsvButton>
+                    <DialogOpen dialog="invite-creators" className="a-button -primary">
+                      Invite to campaign
+                    </DialogOpen>
+                  </div>
+                </div>
+                <div className="m-toolbar">
+                  <div className="m-chips" role="group" aria-label="Status">
+                    {views.map(([label, table, n]) => (
+                      <ViewChip key={label} label={label} table={table} pager={pageLabel(n)}>
+                        {label}
+                        <span className="a-chip__count">{n}</span>
+                      </ViewChip>
+                    ))}
+                  </div>
+                </div>
+                <div className="m-toolbar -tight">
+                  <label className="a-field -search">
+                    <span className="sr-only">Search by name, handle or email</span>
+                    <Icon name="i-search" />
+                    <TableSearch className="a-input" placeholder="Search by name, handle or email" />
+                  </label>
+                  {selects.map(([name, values]) => (
+                    <label className="a-select" key={name}>
+                      <span className="sr-only">{name}</span>
+                      <TableSelect name={name}>
+                        <option value="">{name}</option>
+                        {values.map((v) => (
+                          <option key={v}>{v}</option>
+                        ))}
+                      </TableSelect>
+                      <Icon name="i-chev" />
+                    </label>
+                  ))}
+                </div>
+                <ViewPanel id="cr-all">
+                  <QuietTable
+                    data={creators}
+                    label="Creators"
+                    rowid="Handle"
+                    select
+                    sheet={activeSheet}
+                    sub="Handle"
+                    avatar="portrait"
+                    empty="No creators match that search."
+                    links={linked.name + '>' + ROUTES.adminCreator}
+                    cols="Creator:person|Brands:text|Campaigns:text|Placements:places|Clicks:num|Final sales:money|Earned, November:settle|Status:pill"
+                  />
+                </ViewPanel>
+                <ViewPanel id="cr-invited">
+                  <QuietTable
+                    data={invited}
+                    label="Invited creators"
+                    sheet={invitedSheet}
+                    sub="Handle"
+                    avatar="portrait"
+                    empty="No creators match that search."
+                    cols="Creator:person|Email:meta|Brands:text|Campaigns:text"
+                  />
+                </ViewPanel>
+                <ViewPanel id="cr-applied">
+                  <QuietTable
+                    data={applications}
+                    rows="1-6"
+                    label="Applied creators"
+                    sheet={appliedSheet}
+                    sub="Handle"
+                    avatar="portrait"
+                    empty="No creators match that search."
+                    links={column(applications, 'Creator')[0] + '>' + ROUTES.adminApplications}
+                    cols="Creator:person|Social accounts:text|Placements:places|Applied:meta"
+                  />
+                </ViewPanel>
+                <div className="m-pager">
+                  <ViewPagerText />
+                  <span className="m-pager__btns">
+                    <button className="a-button -secondary -sm" type="button" disabled>
+                      Previous
+                    </button>
+                    <button className="a-button -secondary -sm" type="button" disabled>
+                      Next
+                    </button>
+                  </span>
+                </div>
+                <CreatorsBulk />
+              </div>
+            </Views>
+          </TableBox>
+          <DialogInviteCreators />
+        </div>
+      </Dialogs>
+    </main>
+  );
+}
