@@ -31,6 +31,10 @@ export type TableSpec = {
   rowdata?: string;
   settlerow?: string;
   empty?: string;
+  /** R35: "Column|Column": money cells in these columns are shaded by value (a heatmap in the AIC blue) */
+  heat?: string;
+  /** R18: rows a page; the table pages itself after sorting and filtering, with its own pager */
+  pageSize?: number;
 };
 
 export type Col = { i: number; shown: string; type: string };

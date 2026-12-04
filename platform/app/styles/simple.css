@@ -1,0 +1,490 @@
+/* AIC Creator Platform: the simpler screens (client ask, 4 Dec: "simpler, more like Lens"). One calm system for every
+   overview: a hero (small label, one big figure, one quiet line, a soft area of the period behind it), one slim row
+   of figures without sub-lines, and "Show details" for everything else. Lists sit in one quiet container. Light,
+   navy and blue: AIC's own brand, not a dark copy of the inspiration. */
+
+/* ==== Hero ==== */
+.s-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 1.2rem;
+  padding: 4.8rem 0 4rem;
+}
+.s-hero__label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  color: var(--c-text-3);
+  font-size: 1.2rem;
+  font-weight: var(--w-strong);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.s-hero__value {
+  margin: 0;
+  color: var(--c-deep);
+  font-size: clamp(5.6rem, 7.2vw, 9.6rem);
+  font-weight: var(--w-display);
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+}
+.s-hero__value .a-amount__cents,
+.s-hero__value small {
+  color: var(--c-text-3);
+  font-size: 0.5em;
+  letter-spacing: -0.01em;
+}
+.s-hero__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.2rem;
+  margin: 0;
+  color: var(--c-text-2);
+  font-size: 1.5rem;
+}
+.s-hero__line > * + *::before {
+  content: '';
+  display: inline-block;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-right: 1.2rem;
+  border-radius: 50%;
+  background: var(--c-line);
+  vertical-align: middle;
+}
+.s-hero__line a {
+  color: var(--c-accent-ink);
+  font-weight: var(--w-mid);
+  text-decoration: none;
+}
+.s-hero__line a:hover {
+  text-decoration: underline;
+}
+.s-hero__tools {
+  position: absolute;
+  top: 3.2rem;
+  right: 0;
+  display: flex;
+  gap: 0.8rem;
+}
+/* the period as a soft area behind the figure: shape only, the real chart is in the details */
+.s-hero__spark {
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: 7.2rem;
+  left: 34%;
+  height: 44%;
+  pointer-events: none;
+}
+.s-hero__spark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.s-hero__sparkFill {
+  fill: url(#s-spark-grad);
+}
+.s-hero__sparkLine {
+  fill: none;
+  stroke: var(--c-accent);
+  stroke-opacity: 0.45;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.s-hero__sparkDot {
+  fill: var(--c-accent);
+}
+@media (max-width: 1024px) {
+  .s-hero {
+    padding: 3.2rem 0 2.8rem;
+  }
+  .s-hero__tools {
+    position: static;
+    order: -1;
+  }
+  /* on smaller screens the area gets its own band under the line, so it never runs through the words */
+  .s-hero {
+    padding-bottom: 8rem;
+  }
+  .s-hero__spark {
+    left: 0;
+    right: 0.6rem;
+    bottom: 0.8rem;
+    height: 6.4rem;
+  }
+}
+
+/* ==== One slim row of figures ==== */
+.s-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--c-line-soft);
+  border-radius: var(--r-lg);
+  background: var(--c-white);
+  list-style: none;
+}
+.s-kpi:first-child {
+  border-radius: var(--r-lg) 0 0 var(--r-lg);
+}
+.s-kpi:last-child {
+  border-radius: 0 var(--r-lg) var(--r-lg) 0;
+}
+.s-kpi {
+  display: grid;
+  align-content: start;
+  gap: 0.4rem;
+  min-width: 0;
+  padding: 1.6rem 2rem 1.8rem;
+  border-left: 1px solid var(--c-line-soft);
+  margin-left: -1px;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  background: none;
+}
+.s-kpi__label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--c-text-3);
+  font-size: var(--t-meta);
+}
+.s-kpi__value {
+  color: var(--c-text);
+  font-size: 2.4rem;
+  font-weight: var(--w-mid);
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.s-kpi__delta {
+  margin-left: 0.4rem;
+  font-size: 1.2rem;
+  font-weight: var(--w-strong);
+}
+.s-kpi__delta.-up {
+  color: var(--c-money);
+}
+.s-kpi__delta.-down {
+  color: var(--c-adjust);
+}
+button.s-kpi {
+  cursor: pointer;
+  border-top: 0;
+  border-right: 0;
+  border-bottom: 0;
+}
+button.s-kpi:hover {
+  background: var(--c-wash);
+}
+button.s-kpi[aria-pressed='true'] {
+  background: var(--c-wash);
+  box-shadow: inset 0 -2px 0 var(--c-accent);
+}
+@media (max-width: 640px) {
+  .s-kpis {
+    grid-template-columns: 1fr 1fr;
+    overflow: hidden;
+  }
+  .s-kpi:first-child,
+  .s-kpi:last-child {
+    border-radius: 0;
+  }
+  .s-kpi {
+    border-top: 1px solid var(--c-line-soft);
+    margin-top: -1px;
+  }
+  .s-kpi__value {
+    font-size: 2rem;
+  }
+}
+
+/* ==== Show details ==== */
+.s-details {
+  margin-top: 2rem;
+}
+.s-details > summary {
+  display: flex;
+  justify-content: center;
+  list-style: none;
+  cursor: pointer;
+}
+.s-details > summary::-webkit-details-marker {
+  display: none;
+}
+.s-details__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3.6rem;
+  padding: 0 1.6rem;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-pill);
+  color: var(--c-text);
+  font-size: var(--t-small);
+  font-weight: var(--w-mid);
+  background: var(--c-white);
+}
+.s-details > summary:hover .s-details__btn {
+  background: var(--c-wash);
+}
+.s-details__btn .a-svg {
+  transition: transform 0.2s;
+}
+.s-details[open] .s-details__btn .a-svg {
+  transform: rotate(180deg);
+}
+.s-details[open] .s-details__more {
+  display: none;
+}
+.s-details:not([open]) .s-details__less {
+  display: none;
+}
+.s-details__body {
+  display: grid;
+  gap: 2rem;
+  margin-top: 2.4rem;
+}
+
+/* ==== One quiet list (Lens's single container), for short lists on overviews ==== */
+.s-list {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--c-line-soft);
+  border-radius: var(--r-lg);
+  background: var(--c-white);
+  list-style: none;
+}
+.s-list__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.2rem;
+  padding: 1.6rem 2rem 1.2rem;
+}
+.s-list__title {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: var(--w-mid);
+}
+.s-list__row {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  min-height: 5.6rem;
+  padding: 1rem 2rem;
+  border-top: 1px solid var(--c-line-soft);
+}
+.s-list__row > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.s-list__row small {
+  display: block;
+  color: var(--c-text-3);
+  font-size: var(--t-meta);
+}
+
+/* ==== Quieter everywhere ==== */
+/* page intros and footnotes say what the info tips and labels already say */
+.t-app .o-pageHead__intro,
+.t-app .m-notes2,
+.t-app .m-figure__note {
+  display: none;
+}
+.s-hero__spark {
+  --dot: 1rem;
+}
+i.s-hero__sparkDot {
+  position: absolute;
+  right: calc(var(--dot) / -2);
+  width: var(--dot);
+  height: var(--dot);
+  margin-top: calc(var(--dot) / -2);
+  border: 2px solid var(--c-white);
+  border-radius: 50%;
+  background: var(--c-accent);
+  box-shadow: 0 0 0 4px rgb(11 99 206 / 0.14);
+}
+
+/* ==== Brand overview ==== */
+.t-brandOverview .o-appCol {
+  display: block;
+}
+.t-brandOverview .o-overviewHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.8rem;
+  margin: 2.4rem 0 0;
+}
+.t-brandOverview .o-overviewHead__actions {
+  display: flex;
+  gap: 0.8rem;
+  margin: 0;
+}
+.t-brandOverview .o-overviewHead__range {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 4rem;
+  padding: 0 1.4rem;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-pill);
+  color: var(--c-text);
+  font-size: var(--t-small);
+  font-weight: var(--w-mid);
+  background: var(--c-white);
+}
+.t-brandOverview .o-overviewHead__range:hover {
+  background: var(--c-wash);
+}
+.t-brandOverview .m-figure.s-hero {
+  margin: 0;
+  padding-top: 2.4rem;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.s-hero__label > h2 {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+.s-hero .m-figure__value {
+  margin: 0;
+}
+.s-hero__value.-projected {
+  color: var(--c-text-2);
+}
+.t-brandOverview .m-kpiStrip.s-kpis {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  background: var(--c-white);
+}
+.t-brandOverview .m-kpi.s-kpi {
+  min-height: 0;
+  margin: 0 0 0 -1px;
+  padding: 1.6rem 2rem 1.8rem;
+  border-radius: 0;
+  border-left: 1px solid var(--c-line-soft);
+}
+.t-brandOverview .m-kpi .m-kpi__top {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.t-brandOverview .m-kpi .m-kpi__meta {
+  display: none;
+}
+.t-brandOverview .m-kpi .s-kpi__value {
+  margin: 0;
+  font-size: 2.4rem;
+}
+.t-brandOverview .m-chartTile {
+  margin-top: 2rem;
+}
+.o-overviewMore {
+  display: grid;
+  gap: 2rem;
+}
+.m-settleWindow {
+  padding: 2rem;
+}
+.m-settleWindow__title {
+  margin: 0 0 1.2rem;
+  font-size: 1.6rem;
+  font-weight: var(--w-mid);
+}
+@media (min-width: 1025px) {
+  .o-overviewMore {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+@media (max-width: 1024px) {
+  .t-brandOverview .m-kpiStrip.s-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .t-brandOverview .o-overviewHead {
+    justify-content: flex-start;
+  }
+  .t-brandOverview .m-kpiStrip.s-kpis {
+    grid-template-columns: 1fr 1fr;
+  }
+  .t-brandOverview .m-kpi.s-kpi {
+    margin-top: -1px;
+    border-top: 1px solid var(--c-line-soft);
+  }
+}
+
+/* one date range on the overview: the page's own, beside the view toggle */
+body:has(.t-brandOverview) .o-appTop__range {
+  display: none;
+}
+.t-brandOverview .m-chartTile__read > .u-meta,
+.t-brandOverview .m-chartTile__hint {
+  display: none;
+}
+@media (max-width: 640px) {
+  .t-brandOverview .o-overviewHead__seg {
+    flex-basis: 100%;
+  }
+  .t-brandOverview .o-overviewHead__seg .m-seg {
+    width: 100%;
+  }
+  .t-brandOverview .o-overviewHead__actions {
+    flex: 1;
+  }
+  .t-brandOverview .o-overviewHead__share {
+    flex: 1;
+  }
+}
+
+/* the old page grid named its areas; inside Show details everything flows in order */
+.t-brandOverview .s-details__body > *,
+.t-brandOverview .o-overviewMore > * {
+  grid-area: auto;
+  margin-top: 0;
+}
+
+/* ==== Quieter lists ==== */
+/* the Settling column already says what it is: grey figures, no dotted line on every row */
+.m-table__t td .a-amount.-settling {
+  padding-bottom: 0;
+  color: var(--c-text-3);
+  background-image: none;
+}
+/* form: small arrows on white, colour only on the arrow; the latest week keeps its underline */
+.m-table__t .a-form__pill,
+.m-board .a-form__pill {
+  width: 1.8rem;
+  height: 1.8rem;
+  background: none;
+  color: var(--c-line);
+}
+.m-table__t .a-form__pill.-up,
+.m-board .a-form__pill.-up {
+  background: none;
+  color: var(--c-form-up);
+}
+.m-table__t .a-form__pill.-down,
+.m-board .a-form__pill.-down {
+  background: none;
+  color: var(--c-form-down);
+}

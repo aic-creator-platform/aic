@@ -1,0 +1,687 @@
+/* AIC Creator Platform: parts styles (Lens simplification pass, 4 Dec). Loaded after globals.css, so rules here win at equal specificity. */
+
+/* ==== R15: the date picker (components/ui/DateRange.tsx) ==== */
+.m-headRange {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.2rem 1.6rem;
+}
+.m-headRange > .m-dateBtn {
+  margin-left: auto;
+}
+.m-dateBtn {
+  position: relative;
+  display: inline-flex;
+}
+.m-dateBtn__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  white-space: nowrap;
+}
+.m-dateBtn__trigger .a-svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  flex: none;
+}
+.m-dateBtn__label {
+  color: var(--c-text);
+  font-weight: var(--w-strong);
+}
+.m-dateBtn__dates {
+  color: var(--c-text-3);
+  font-weight: var(--w-text);
+}
+.m-dateBtn__pop {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 0.8rem);
+  width: max-content;
+  max-width: calc(100vw - 3.2rem);
+  padding: 1.6rem;
+  border-radius: var(--r-md);
+  background: var(--c-white);
+  box-shadow: var(--sh-pop);
+  color: var(--c-text);
+  text-align: left;
+}
+.m-dateBtn.-end .m-dateBtn__pop {
+  right: 0;
+}
+.m-dateBtn.-start .m-dateBtn__pop {
+  left: 0;
+}
+.m-picker__body {
+  display: grid;
+  grid-template-columns: 17rem auto;
+  gap: 1.6rem 2rem;
+}
+.m-picker__presets {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.m-picker__preset {
+  display: block;
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-radius: var(--r-sm, 0.6rem);
+  background: none;
+  color: var(--c-text-2);
+  font: inherit;
+  font-size: var(--t-small);
+  line-height: 2rem;
+  text-align: left;
+  cursor: pointer;
+}
+.m-picker__preset small {
+  display: block;
+  color: var(--c-text-3);
+  font-size: var(--t-meta);
+  line-height: 1.6rem;
+}
+.m-picker__preset:hover {
+  background: var(--c-wash);
+}
+.m-picker__preset[aria-pressed='true'] {
+  background: var(--c-fill);
+  color: var(--c-text);
+  font-weight: var(--w-mid);
+}
+.m-picker__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.4rem;
+}
+.m-picker__picked {
+  color: var(--c-text-2);
+  font-size: var(--t-label);
+  line-height: 2rem;
+  text-align: center;
+}
+.m-picker__step .-back {
+  transform: rotate(90deg);
+}
+.m-picker__step .-fwd {
+  transform: rotate(-90deg);
+}
+.m-picker__months {
+  display: flex;
+  gap: 2.4rem;
+}
+.m-picker__monthName {
+  margin-bottom: 0.4rem;
+  color: var(--c-text);
+  font-size: var(--t-label);
+  font-weight: var(--w-mid);
+  line-height: 2.4rem;
+  text-align: center;
+}
+.m-picker__grid {
+  border-collapse: collapse;
+}
+.m-picker__grid th {
+  width: 3.6rem;
+  height: 2.8rem;
+  color: var(--c-text-3);
+  font-size: var(--t-meta);
+  font-weight: var(--w-mid);
+  text-align: center;
+}
+.m-picker__grid td {
+  padding: 0.1rem 0;
+  text-align: center;
+}
+.m-picker__day {
+  width: 3.6rem;
+  height: 3.4rem;
+  border: 0;
+  border-radius: var(--r-sm, 0.6rem);
+  background: none;
+  color: var(--c-text);
+  font: inherit;
+  font-size: var(--t-small);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.m-picker__day:hover:not(:disabled) {
+  background: var(--c-wash);
+}
+.m-picker__day.is-in {
+  border-radius: 0;
+  background: rgb(11 99 206 / 0.1);
+}
+.m-picker__day.is-start,
+.m-picker__day.is-end {
+  border-radius: var(--r-sm, 0.6rem);
+  background: var(--c-deep);
+  color: var(--c-on-deep);
+  font-weight: var(--w-mid);
+}
+.m-picker__day.is-today:not(.is-start, .is-end) {
+  box-shadow: inset 0 -2px 0 var(--c-accent-ink);
+}
+.m-picker__day:disabled {
+  color: var(--c-text-3);
+  opacity: 0.4;
+  cursor: default;
+}
+.m-picker__day:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 1px;
+}
+.m-picker__foot {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.2rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--c-line);
+}
+.m-picker__compare {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  color: var(--c-text-2);
+  font-size: var(--t-label);
+}
+.m-picker__compare .a-select select {
+  height: 3.6rem;
+}
+.m-picker__vs {
+  color: var(--c-text-3);
+  font-size: var(--t-label);
+}
+.m-picker__btns {
+  display: flex;
+  gap: 0.8rem;
+  margin-left: auto;
+}
+.m-picker__note {
+  grid-column: 1 / -1;
+  color: var(--c-text-3);
+  font-size: var(--t-meta);
+  line-height: 1.8rem;
+}
+/* in the brand top bar's panel: one column, one month */
+.m-picker.-inPanel .m-picker__body {
+  grid-template-columns: minmax(0, 1fr);
+}
+.m-picker.-inPanel .m-picker__presets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.m-picker.-inPanel .m-picker__month:first-child {
+  display: none;
+}
+.m-picker.-inPanel .m-picker__months {
+  justify-content: center;
+}
+@media (max-width: 640px) {
+  .m-dateBtn__dates {
+    display: none;
+  }
+  .m-dateBtn__pop {
+    position: fixed;
+    top: auto;
+    right: 0.8rem;
+    bottom: 0.8rem;
+    left: 0.8rem;
+    width: auto;
+    max-width: none;
+    max-height: 86vh;
+    overflow-y: auto;
+  }
+  .m-dateBtn.-end .m-dateBtn__pop,
+  .m-dateBtn.-start .m-dateBtn__pop {
+    right: 0.8rem;
+    left: 0.8rem;
+  }
+  .m-picker__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .m-picker__presets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .m-picker__month:first-child {
+    display: none;
+  }
+  .m-picker__months {
+    justify-content: center;
+  }
+  .m-picker__btns {
+    width: 100%;
+  }
+  .m-picker__btns .a-button {
+    flex: 1;
+  }
+}
+
+/* ==== R32: info tips (components/ui/InfoTip.tsx) ==== */
+.a-infoTip {
+  position: relative;
+  display: inline-flex;
+  margin-left: 0.4rem;
+  vertical-align: middle;
+}
+.a-infoTip__btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--c-text-3);
+  cursor: help;
+}
+.a-infoTip__btn .a-svg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+.a-infoTip__btn:hover,
+.a-infoTip.is-open .a-infoTip__btn {
+  color: var(--c-text);
+}
+.a-infoTip__btn:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 1px;
+}
+.a-infoTip__tip {
+  position: absolute;
+  z-index: 70;
+  bottom: calc(100% + 0.6rem);
+  left: -0.8rem;
+  display: none;
+  width: 26rem;
+  max-width: 80vw;
+  padding: 0.8rem 1rem;
+  border-radius: var(--r-sm, 0.6rem);
+  background: var(--c-dark);
+  color: var(--c-white);
+  font-size: var(--t-meta);
+  font-weight: var(--w-text);
+  line-height: 1.7rem;
+  letter-spacing: normal;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+}
+.a-infoTip.-end .a-infoTip__tip {
+  right: -0.8rem;
+  left: auto;
+}
+.a-infoTip.is-open .a-infoTip__tip {
+  display: block;
+}
+
+/* ==== R15, R32: admin analytics range totals ==== */
+.m-rangeKpis {
+  display: grid;
+  gap: 1.2rem;
+  margin: 0 0 2rem;
+}
+@media (min-width: 761px) {
+  .m-rangeKpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.m-rangeKpi {
+  padding: 1.6rem 2rem;
+}
+.m-rangeKpi__label {
+  display: flex;
+  align-items: center;
+  color: var(--c-text-2);
+  font-size: var(--t-label);
+  font-weight: var(--w-mid);
+  line-height: 2rem;
+}
+.m-rangeKpi__value {
+  margin-top: 0.4rem;
+  color: var(--c-text);
+  font-size: var(--t-kpi);
+  font-weight: var(--w-display);
+  line-height: 3.4rem;
+}
+.m-rangeKpi__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.8rem;
+  margin-top: 0.4rem;
+  color: var(--c-text-3);
+  font-size: var(--t-meta);
+  line-height: 1.8rem;
+}
+.m-rangeKpi__delta {
+  font-weight: var(--w-strong);
+}
+.m-rangeKpi__delta.-up {
+  color: var(--c-money);
+}
+.m-rangeKpi__delta.-down {
+  color: var(--c-adjust);
+}
+
+/* ==== R17: readable charts ==== */
+.m-chartAxis__grid {
+  stroke: rgb(var(--ink) / 0.1);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+.m-chartAxis__label {
+  fill: var(--c-text-3);
+  font-family: var(--f-sans);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.m-chartTip {
+  pointer-events: none;
+}
+.m-chartTip__box {
+  fill: var(--c-dark);
+}
+.m-chartTip__day {
+  fill: rgb(255 255 255 / 0.74);
+  font-family: var(--f-sans);
+  font-size: 11px;
+}
+.m-chartTip__val {
+  fill: #fff;
+  font-family: var(--f-sans);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+/* the analytics bars: one chart a row, so every bar keeps its value label */
+.t-adminAnalytics .m-trends {
+  grid-template-columns: minmax(0, 1fr);
+}
+.m-bars.-axis .m-bars__plot {
+  display: grid;
+  grid-template-columns: 4.6rem minmax(0, 1fr);
+  height: 19rem;
+  margin-top: 1.2rem;
+}
+.m-bars__y {
+  position: relative;
+}
+.m-bars__y span {
+  position: absolute;
+  right: 0.8rem;
+  color: var(--c-text-3);
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4rem;
+  transform: translateY(50%);
+}
+.m-bars__area {
+  position: relative;
+  margin-top: 2rem; /* room for the top bar's value */
+  border-bottom: 1px solid var(--c-line);
+}
+.m-bars__y {
+  margin-top: 2rem;
+}
+.m-bars__grid {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 0;
+  border-top: 1px solid rgb(var(--ink) / 0.1);
+}
+.m-bars__cols {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(0.3rem, 1vw, 1.2rem);
+  padding: 0 0.4rem;
+}
+.m-bars__col {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: default;
+}
+.m-bars__stack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 1px;
+}
+.m-bars__finBar {
+  flex-basis: 0;
+  border-radius: 0.2rem 0.2rem 0 0;
+  background: var(--c-accent-ink);
+}
+.m-bars__setBar {
+  flex-basis: 0;
+  border-top: 2px dotted var(--c-settle-line);
+  border-radius: 0.2rem 0.2rem 0 0;
+  background: rgb(11 99 206 / 0.2);
+}
+.m-bars__setBar + .m-bars__finBar {
+  border-radius: 0;
+}
+.m-bars__val {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  margin-bottom: 0.3rem;
+  color: var(--c-text-2);
+  font-size: 1.1rem;
+  font-weight: var(--w-mid);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4rem;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.m-bars__col.is-out .m-bars__finBar,
+.m-bars__col.is-out .m-bars__setBar {
+  opacity: 0.35;
+}
+.m-bars__col.is-on .m-bars__stack {
+  filter: brightness(0.85);
+}
+.m-bars__col:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+  border-radius: 0.2rem;
+}
+.m-bars__tip {
+  position: absolute;
+  z-index: 5;
+  bottom: calc(100% + 0.4rem);
+  left: 50%;
+  display: grid;
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--r-sm, 0.6rem);
+  background: var(--c-dark);
+  color: var(--c-white);
+  font-size: var(--t-meta);
+  line-height: 1.7rem;
+  text-align: left;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.m-bars__tip b {
+  color: rgb(255 255 255 / 0.74);
+  font-weight: var(--w-text);
+}
+.m-bars__tip small {
+  color: rgb(255 255 255 / 0.74);
+  font-size: 1.1rem;
+}
+.m-bars.-axis .m-bars__axis {
+  margin-left: 4.6rem;
+  padding: 0 0.4rem;
+}
+.m-bars.-axis .m-bars__axis span:not(:nth-child(4n + 1)) {
+  visibility: visible;
+}
+.m-bars.-axis .m-bars__axis {
+  display: flex;
+  gap: clamp(0.3rem, 1vw, 1.2rem);
+}
+.m-bars.-axis .m-bars__axis span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+.m-chartTile__key i.-barOut {
+  width: 1rem;
+  height: 1rem;
+  border: 0;
+  border-radius: 0.2rem;
+  background: var(--c-accent-ink);
+  opacity: 0.35;
+}
+@media (max-width: 640px) {
+  .m-bars:not(.-few) .m-bars__val {
+    display: none;
+  }
+  .m-bars:not(.-few) .m-bars__area,
+  .m-bars:not(.-few) .m-bars__y {
+    margin-top: 0.8rem;
+  }
+  .m-bars.-axis .m-bars__axis span:nth-child(even) {
+    visibility: hidden;
+  }
+}
+
+/* ==== R18: tables ==== */
+.m-table__sortIco {
+  opacity: 0.35;
+}
+.m-table__t .-stick {
+  position: sticky;
+  z-index: 1;
+  left: 0;
+  background: var(--c-white);
+}
+.m-table__t th.-stick {
+  background: var(--c-side);
+}
+.m-table__t .-stickCheck {
+  position: sticky;
+  z-index: 2;
+  left: 0;
+  background: var(--c-white);
+}
+.m-table__t th.-stickCheck {
+  background: var(--c-side);
+}
+.m-table__t tr:has(.-stickCheck) .-stick {
+  left: 4.4rem;
+}
+.m-table.is-wide .m-table__t .-stick {
+  box-shadow: inset -1px 0 0 var(--c-line);
+}
+.m-table__t tr.is-selected .-stick,
+.m-table__t tr.is-selected .-stickCheck {
+  background: inherit;
+}
+.m-table__url {
+  cursor: help;
+}
+@media (max-width: 640px) {
+  .m-table.-cards .m-table__t .-stick,
+  .m-table.-cards .m-table__t .-stickCheck {
+    position: static;
+    box-shadow: none;
+  }
+  .m-table.-cards .m-table__t td.m-table__check.-stickCheck {
+    position: absolute;
+  }
+  .m-table.-cards .m-table__t td[data-card].-stick {
+    background: none;
+  }
+  /* the sticky offset next to the checkbox column must not shift a card cell sideways */
+  .m-table.-cards .m-table__t tr .-stick {
+    left: auto;
+  }
+}
+
+/* ==== R35: cohort heatmap and the campaign art tile ==== */
+.m-table__t td.-heat {
+  background: rgb(11 99 206 / var(--heat));
+}
+.m-heatKey {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 1.2rem;
+  color: var(--c-text-3);
+  font-size: var(--t-meta);
+}
+.m-heatKey i {
+  width: 2.4rem;
+  height: 1.2rem;
+  border-radius: 0.2rem;
+  background: var(--c-accent-ink);
+}
+.m-heatKey span:first-child {
+  margin-right: 0.4rem;
+}
+.m-heatKey span:last-child {
+  margin-left: 0.4rem;
+}
+.m-artTile {
+  display: grid;
+  flex: none;
+  place-content: center;
+  justify-items: center;
+  gap: 0.6rem;
+  border-radius: var(--r-sm, 0.6rem);
+  background: var(--c-deep); /* flat: no UI gradients (rebrand 2026-12-03) */
+  color: var(--c-on-deep);
+  overflow: hidden;
+}
+.m-artTile__mark {
+  font-family: var(--f-wordmark);
+  font-size: 1.4rem;
+  font-weight: var(--w-wordmark);
+  letter-spacing: var(--track-wordmark);
+}
+.m-artTile__name {
+  display: none;
+  color: var(--c-on-dark-2);
+  font-size: var(--t-small);
+}
+.m-campList .m-artTile__mark {
+  font-size: 4.8rem;
+  line-height: 1;
+}
+.m-campList .m-artTile__name {
+  display: block;
+}
+
+/* ==== R23: card lists keep inside the card at 390 ==== */
+@media (max-width: 640px) {
+  .m-table.-cards .m-table__t td[data-card] {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .m-table.-cards .m-table__t tr > td[data-card]:is(.-person, .-lead) {
+    overflow-wrap: anywhere;
+  }
+}

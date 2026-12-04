@@ -4,7 +4,8 @@ import { Icon } from '@/components/ui/Icon';
 import { StepButton, StepView, Steps } from '@/components/ui/Steps';
 import { ToastButton } from '@/components/ui/ToastButton';
 import { acceptInvite } from '@/lib/actions/forms';
-import { getCampaignInvite } from '@/lib/data';
+import { getCampaignBrief, getCampaignInvite } from '@/lib/data';
+import { Money } from '@/components/ui/Money';
 import { PLACEMENT_ICON, PLACEMENT_NAME } from '@/lib/placements';
 import { ROUTES } from '@/lib/routes';
 import type { PlacementKind } from '@/lib/types';
@@ -24,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const ORDER: PlacementKind[] = ['manychat', 'link-in-bio', 'facebook-bio-button'];
 
 export default async function Page() {
-  const inv = await getCampaignInvite(INVITE);
+  const [inv, brief] = await Promise.all([getCampaignInvite(INVITE), getCampaignBrief(INVITE)]);
   return (
     <main className="o-appMain -bare" id="main" tabIndex={-1}>
       <div className="t-invite u-onNavy">
@@ -50,6 +51,28 @@ export default async function Page() {
                       inv.campaign +
                       ' campaign. Accept, and you get a tracking link for each placement you use.'}
                   </p>
+                  {brief && (
+                    <>
+                      <dl className="m-inviteFacts">
+                        <div>
+                          <dt>Dates</dt>
+                          <dd>{brief.startsOn + ' to ' + brief.endsOn}</dd>
+                        </div>
+                        <div>
+                          <dt>Product</dt>
+                          <dd>{brief.product.name}</dd>
+                        </div>
+                      </dl>
+                      <p className="m-inviteCard__sub">The brief</p>
+                      <p className="m-inviteCard__text">{brief.brief}</p>
+                      <p className="m-inviteCard__sub">What to post</p>
+                      <ul className="m-inviteList">
+                        {brief.deliverables.map((d) => (
+                          <li key={d}>{d}</li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
                   <p className="m-inviteCard__sub">Your commission</p>
                   <dl className="m-inviteCard__rates">
                     {ORDER.map((k) => (
@@ -64,7 +87,16 @@ export default async function Page() {
                       </div>
                     ))}
                   </dl>
-                  <p className="u-note">A share of the sales each link brings in.</p>
+                  <dl className="m-inviteCard__rates m-inviteRetainer">
+                    <div>
+                      <dt>Monthly retainer</dt>
+                      <dd>{brief?.retainer ? <Money v={brief.retainer} /> : 'None'}</dd>
+                    </div>
+                  </dl>
+                  <p className="u-note">
+                    {'A share of the sales each link brings in' +
+                      (brief?.retainer ? ', plus the retainer each month.' : '.')}
+                  </p>
                   <p className="u-note m-inviteCard__note">
                     Attribution data uses a 14 day window, so sales figures keep updating for two weeks after each
                     click.

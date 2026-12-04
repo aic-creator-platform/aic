@@ -1,139 +1,343 @@
 'use client';
-/* AIC Creator Platform: commission rules. The picker loads a creator's rates and retainer (arriving from a side
-   sheet, ?creator= picks that creator); each row saves on its own, a rate only from 0 to 100 (copy.md). */
-import { useRef, useState } from 'react';
+/* AIC Creator Platform: commission rules (R07, R25).
+   - Pick any of the 214 creators: type 2 or more letters, or narrow by brand and campaign first (?creator= opens one).
+   - A creator starts on their campaign's default rates (or the brand's, where the campaign has none). Changing a
+     field makes it an override, marked as such; "Use defaults" puts the defaults back.
+   - Campaign and brand defaults edit in the same form (Defaults table, Edit).
+   - One Save changes for the whole form, from an effective date; every changed field joins the history.
+   - Unsaved edits: picking someone else asks first, and leaving the page gets the browser's warning. */
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useToast } from '@/components/providers/ToastProvider';
+import { useSession } from '@/components/session/useSession';
+import { Dialog, DialogClose, DialogX } from '@/components/ui/Dialog';
 import { Icon } from '@/components/ui/Icon';
 import { submit } from '@/lib/actions';
 import { saveCommissionRule } from '@/lib/actions/forms';
+import type { CommissionChange, CommissionDefault, CommissionSetup, Rates } from '@/lib/data/commissions';
 import { moneyText } from '@/lib/format';
 import { useSearchParam } from '@/lib/hooks/useUrl';
-import type { CommissionRuleView } from '@/lib/types';
 
-type Key = 'mc' | 'lib' | 'fb' | 'ret';
+type Key = keyof Rates;
 type Values = Record<Key, string>;
+type Target = { kind: 'creator'; name: string } | { kind: 'default'; id: string };
 
 const RATE_ERROR = 'Enter a percentage from 0 to 100.';
+const MONEY_ERROR = 'Enter an amount of $0 or more.';
 const ROWS: { key: Key; icon: string; label: string }[] = [
   { key: 'mc', icon: 'i-chat', label: 'ManyChat' },
   { key: 'lib', icon: 'i-bio', label: 'Link-in-bio' },
   { key: 'fb', icon: 'i-tap', label: 'Facebook bio button' },
   { key: 'ret', icon: 'i-file', label: 'Monthly retainer' },
 ];
+const MAX_RESULTS = 8;
 
-/** the summary line as the page first writes it */
-export function ruleSummary(r: CommissionRuleView): string {
+const defaultId = (d: CommissionDefault) => d.brand + (d.campaign ? ' / ' + d.campaign : '');
+const defaultLabel = (d: CommissionDefault) => (d.campaign ? d.campaign + ' default' : d.brand + ' default');
+const valuesOf = (r: Rates): Values => ({
+  mc: String(r.mc),
+  lib: String(r.lib),
+  fb: String(r.fb),
+  ret: r.ret.toFixed(2),
+});
+const shown = (k: Key, v: string) => (k === 'ret' ? moneyText(parseFloat(v) || 0) : v + '%');
+const ratesOf = (v: Values): Rates => ({
+  mc: parseFloat(v.mc),
+  lib: parseFloat(v.lib),
+  fb: parseFloat(v.fb),
+  ret: parseFloat(v.ret) || 0,
+});
+
+/** the summary line for a set of rates */
+export function ruleSummary(who: string, r: Rates): string {
   return (
-    r.creator +
+    who +
     ' earns ' +
-    r.rates.mc +
+    r.mc +
     '% of ManyChat sales, ' +
-    r.rates.lib +
+    r.lib +
     '% of link-in-bio sales and ' +
-    r.rates.fb +
+    r.fb +
     '% of Facebook bio button sales' +
-    (r.retainer > 0 ? ', plus a $' + r.retainer.toFixed(2) + ' monthly retainer.' : '.')
+    (r.ret > 0 ? ', plus a ' + moneyText(r.ret) + ' monthly retainer.' : '.')
   );
 }
 
-const valuesOf = (r: CommissionRuleView): Values => ({
-  mc: String(r.rates.mc),
-  lib: String(r.rates.lib),
-  fb: String(r.rates.fb),
-  ret: r.retainer.toFixed(2),
-});
+function dateText(iso: string): string {
+  const d = new Date(iso + 'T12:00:00');
+  return isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
 
-export function CommissionRules({ rules, initial }: { rules: CommissionRuleView[]; initial: string }) {
+export function CommissionRules({ setup, initial }: { setup: CommissionSetup; initial: string }) {
   const toast = useToast();
+  const me = useSession('admin');
   const param = useSearchParam('creator');
-  const [picked, setPicked] = useState<string | null>(null);
-  const fromParam = param && rules.some((r) => r.creator === param) ? param : null;
-  const creator = picked ?? fromParam ?? initial;
-  /* what has been saved this visit, per creator: the rates and the summary line */
-  const [saved, setSaved] = useState<Record<string, { values: Values; summary: string }>>({});
-  const [edits, setEdits] = useState<{ creator: string; values: Values } | null>(null);
-  const [invalid, setInvalid] = useState<Partial<Record<Key, boolean>>>({});
+  const { creators } = setup;
+
+  /* what is stored (this visit's saves on top of the stand-ins) */
+  const [defaults, setDefaults] = useState<CommissionDefault[]>(setup.defaults);
+  const [overrides, setOverrides] = useState<Record<string, { rates: Rates; effectiveFrom: string }>>(() =>
+    Object.fromEntries(setup.overrides.map((o) => [o.creator, { rates: o.rates, effectiveFrom: o.effectiveFrom }])),
+  );
+  const [history, setHistory] = useState<CommissionChange[]>(setup.history);
+
+  /* the picker */
+  const [brand, setBrand] = useState('');
+  const [campaign, setCampaign] = useState('');
+  const [query, setQuery] = useState('');
+  const [picked, setPicked] = useState<Target | null>(null);
+  const fromParam = param && creators.some((c) => c.name === param) ? param : null;
+  const target: Target = picked ?? { kind: 'creator', name: fromParam ?? initial };
+
+  /* the form */
+  const [edits, setEdits] = useState<Values | null>(null);
+  const [effective, setEffective] = useState('2027-01-01');
   const [errors, setErrors] = useState<Partial<Record<Key, string>>>({});
-  const inputs = useRef<Partial<Record<Key, HTMLInputElement | null>>>({});
-  /* a creator loaded from the picker (or the link) shows its fields as checked */
-  const loaded = picked !== null || fromParam !== null;
+  const [pending, setPending] = useState<Target | null>(null);
 
-  const rule = rules.find((r) => r.creator === creator)!;
-  const base = saved[creator]?.values ?? valuesOf(rule);
-  const values = edits && edits.creator === creator ? edits.values : base;
-  const summary = saved[creator]?.summary ?? ruleSummary(rule);
+  const brands = useMemo(() => [...new Set(creators.map((c) => c.brand))].sort(), [creators]);
+  const campaigns = useMemo(
+    () => [...new Set(creators.filter((c) => !brand || c.brand === brand).map((c) => c.campaign))].sort(),
+    [creators, brand],
+  );
 
-  function pick(name: string) {
-    setPicked(name);
+  const q = query.trim().toLowerCase();
+  const narrowed = brand !== '' || campaign !== '';
+  const matches = useMemo(
+    () =>
+      creators.filter(
+        (c) =>
+          (!brand || c.brand === brand) &&
+          (!campaign || c.campaign === campaign) &&
+          (q.length < 2 || c.name.toLowerCase().includes(q) || c.handle.includes(q.replace(/^@/, ''))),
+      ),
+    [creators, brand, campaign, q],
+  );
+  const listOpen = q.length >= 2 || narrowed;
+
+  /* the default a creator inherits: their campaign's, else their brand's */
+  const inherited = (name: string): CommissionDefault | undefined => {
+    const c = creators.find((x) => x.name === name);
+    if (!c) return undefined;
+    return (
+      defaults.find((d) => d.kind === 'campaign' && d.campaign === c.campaign) ??
+      defaults.find((d) => d.kind === 'brand' && d.brand === c.brand)
+    );
+  };
+
+  const creator = target.kind === 'creator' ? creators.find((c) => c.name === target.name) : undefined;
+  const editingDefault = target.kind === 'default' ? defaults.find((d) => defaultId(d) === target.id) : undefined;
+  const base = creator ? inherited(creator.name) : undefined;
+  const override = creator ? overrides[creator.name] : undefined;
+  const stored: Values = valuesOf(
+    editingDefault?.rates ?? override?.rates ?? base?.rates ?? { mc: 10, lib: 8, fb: 8, ret: 0 },
+  );
+  const values = edits ?? stored;
+  const dirty = edits !== null && ROWS.some(({ key }) => edits[key] !== stored[key]);
+  const who = creator?.name ?? (editingDefault ? defaultLabel(editingDefault) : '');
+
+  /* leaving the page with unsaved edits gets the browser's own warning */
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
+
+  function go(t: Target) {
+    setPicked(t);
     setEdits(null);
-    setInvalid({});
     setErrors({});
+    setQuery('');
+  }
+  function pick(t: Target) {
+    if (dirty) setPending(t);
+    else go(t);
   }
 
-  async function save(key: Key) {
-    if (key !== 'ret') {
+  function setField(k: Key, v: string) {
+    setEdits({ ...values, [k]: v });
+  }
+
+  function applyDefaults() {
+    if (base) setEdits(valuesOf(base.rates));
+  }
+
+  async function save(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const bad: Partial<Record<Key, string>> = {};
+    for (const { key } of ROWS) {
       const n = parseFloat(values[key]);
-      const bad = !values[key].trim() || isNaN(n) || n < 0 || n > 100;
-      setInvalid((s) => ({ ...s, [key]: bad }));
-      setErrors((s) => ({ ...s, [key]: bad ? RATE_ERROR : '' }));
-      if (bad) {
-        inputs.current[key]?.focus();
-        return;
-      }
+      if (key === 'ret') {
+        if (values[key].trim() && (isNaN(n) || n < 0)) bad[key] = MONEY_ERROR;
+      } else if (!values[key].trim() || isNaN(n) || n < 0 || n > 100) bad[key] = RATE_ERROR;
     }
+    setErrors(bad);
+    const first = ROWS.find(({ key }) => bad[key]);
+    if (first) {
+      document.getElementById('r-' + first.key)?.focus();
+      return;
+    }
+    if (!dirty) return;
     if (!(await submit(saveCommissionRule))) return;
-    const ret = parseFloat(values.ret) || 0;
-    const line =
-      creator +
-      ' earns ' +
-      values.mc +
-      '% of ManyChat sales, ' +
-      values.lib +
-      '% of link-in-bio sales and ' +
-      values.fb +
-      '% of Facebook bio button sales' +
-      (ret > 0 ? ', plus a ' + moneyText(ret) + ' monthly retainer.' : '.');
-    setSaved((s) => ({ ...s, [creator]: { values: { ...base, [key]: values[key] }, summary: line } }));
-    toast('Saved');
+    const from = dateText(effective);
+    const changes: CommissionChange[] = ROWS.filter(({ key }) => values[key] !== stored[key]).map(({ key, label }) => ({
+      when: 'Just now',
+      who: me.name,
+      subject: who,
+      field: label,
+      from: shown(key, stored[key]),
+      to: shown(key, values[key]),
+      effectiveFrom: from,
+    }));
+    const rates = ratesOf(values);
+    if (editingDefault) {
+      setDefaults((ds) => ds.map((d) => (d === editingDefault ? { ...d, rates, effectiveFrom: from } : d)));
+    } else if (creator) {
+      const same = base && ROWS.every(({ key }) => rates[key] === base.rates[key]);
+      setOverrides((o) => {
+        const next = { ...o };
+        if (same) delete next[creator.name];
+        else next[creator.name] = { rates, effectiveFrom: from };
+        return next;
+      });
+    }
+    setHistory((h) => [...changes, ...h]);
+    setEdits(null);
+    setQuery('');
+    toast('Saved. The new rates apply from ' + from + '.');
   }
 
-  const ariaInvalid = (k: Key) => (k in invalid ? (invalid[k] ? 'true' : 'false') : loaded ? 'false' : undefined);
+  const isOverride = (k: Key) => !!creator && !!base && parseFloat(values[k]) !== base.rates[k];
+  const customCount = (d: CommissionDefault) => Object.keys(overrides).filter((n) => inherited(n) === d).length;
 
   return (
     <>
-      <div className="m-toolbar">
+      {/* the picker: brand, campaign, and a search over every creator */}
+      <div className="m-toolbar m-crPick">
         <div className="a-field -inline">
-          <label className="a-field__label" htmlFor="cr-pick">
-            Creator
+          <label className="a-field__label" htmlFor="cr-brand">
+            Brand
           </label>
           <span className="a-select">
-            <select id="cr-pick" value={creator} onChange={(e) => pick(e.target.value)}>
-              {rules.map((r) => (
-                <option key={r.creator} value={r.creator}>
-                  {r.creator}
-                </option>
+            <select
+              id="cr-brand"
+              value={brand}
+              onChange={(e) => {
+                setBrand(e.target.value);
+                setCampaign('');
+              }}
+            >
+              <option value="">All brands</option>
+              {brands.map((b) => (
+                <option key={b}>{b}</option>
               ))}
             </select>
             <Icon name="i-chev" />
           </span>
         </div>
+        <div className="a-field -inline">
+          <label className="a-field__label" htmlFor="cr-campaign">
+            Campaign
+          </label>
+          <span className="a-select">
+            <select id="cr-campaign" value={campaign} onChange={(e) => setCampaign(e.target.value)}>
+              <option value="">All campaigns</option>
+              {campaigns.map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+            <Icon name="i-chev" />
+          </span>
+        </div>
+        <div className="a-field -inline m-crPick__search">
+          <label className="a-field__label" htmlFor="cr-pick">
+            Creator
+          </label>
+          <input
+            className="a-input"
+            id="cr-pick"
+            type="search"
+            role="combobox"
+            aria-expanded={listOpen ? 'true' : 'false'}
+            aria-controls="cr-results"
+            aria-autocomplete="list"
+            autoComplete="off"
+            placeholder={'Search ' + creators.length + ' creators by name or handle'}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          {listOpen && (
+            <div className="m-crPick__list" id="cr-results">
+              {matches.length === 0 ? (
+                <p className="m-crPick__none">No creator matches. Check the spelling, or clear the brand filter.</p>
+              ) : (
+                <ul role="listbox" aria-label="Creators">
+                  {matches.slice(0, MAX_RESULTS).map((c) => (
+                    <li key={c.name} role="option" aria-selected={creator?.name === c.name}>
+                      <button type="button" onClick={() => pick({ kind: 'creator', name: c.name })}>
+                        <span className="m-crPick__name">{c.name}</span>
+                        <span className="m-crPick__meta">
+                          {'@' + c.handle + ', ' + c.brand + ', ' + c.campaign}
+                          {overrides[c.name] ? ', custom rates' : ''}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {matches.length > MAX_RESULTS && (
+                <p className="m-crPick__more">{matches.length - MAX_RESULTS} more. Keep typing to narrow the list.</p>
+              )}
+            </div>
+          )}
+        </div>
       </div>
-      <div className="m-rules">
+
+      {/* the form for one creator, or for a brand or campaign default */}
+      <form className="m-rules m-crForm" noValidate onSubmit={save}>
+        <div className="m-crForm__head">
+          <div>
+            <h2 className="o-settings__title">{who}</h2>
+            <p className="m-crForm__sub">
+              {creator
+                ? creator.brand +
+                  ', ' +
+                  creator.campaign +
+                  '. ' +
+                  (override
+                    ? 'Custom rates since ' + override.effectiveFrom + '.'
+                    : 'On the ' + (base ? defaultLabel(base) : 'default') + '.')
+                : editingDefault
+                  ? (editingDefault.campaign
+                      ? 'Every creator in ' + editingDefault.campaign + ' without custom rates.'
+                      : 'Every campaign of ' + editingDefault.brand + ' without its own default.') +
+                    ' In force since ' +
+                    editingDefault.effectiveFrom +
+                    '.'
+                  : ''}
+            </p>
+          </div>
+          {creator && (
+            <span className={'a-status ' + (override ? '-adjust' : '-neutral')}>
+              {override ? 'Custom rates' : 'Default rates'}
+            </span>
+          )}
+        </div>
         {ROWS.map(({ key, icon, label }) => {
           const rate = key !== 'ret';
           const input = (
             <input
-              ref={(el) => {
-                inputs.current[key] = el;
-              }}
               className="a-input"
               id={'r-' + key}
               type="text"
               inputMode="decimal"
               value={values[key]}
-              onChange={(e) => setEdits({ creator, values: { ...values, [key]: e.target.value } })}
-              aria-invalid={ariaInvalid(key)}
-              aria-describedby={rate ? 'r-' + key + '-err' : undefined}
+              onChange={(e) => setField(key, e.target.value)}
+              aria-invalid={errors[key] ? 'true' : 'false'}
+              aria-describedby={'r-' + key + '-err r-' + key + '-def'}
             />
           );
           return (
@@ -155,19 +359,183 @@ export function CommissionRules({ rules, initial }: { rules: CommissionRuleView[
                   {input}
                 </span>
               )}
-              <button className="a-button -secondary -sm" type="button" onClick={() => save(key)}>
-                Save<span className="sr-only">{' ' + label}</span>
-              </button>
-              <p className="a-field__error m-rule__err" id={rate ? 'r-' + key + '-err' : undefined}>
+              <span className="m-rule__def" id={'r-' + key + '-def'}>
+                {creator && base ? (
+                  isOverride(key) ? (
+                    <>
+                      <span className="a-status -adjust">Override</span>
+                      {' default ' + shown(key, String(key === 'ret' ? base.rates.ret.toFixed(2) : base.rates[key]))}
+                    </>
+                  ) : (
+                    'Default'
+                  )
+                ) : null}
+              </span>
+              <p className="a-field__error m-rule__err" id={'r-' + key + '-err'}>
                 {errors[key] ?? ''}
               </p>
             </div>
           );
         })}
+        <div className="m-crForm__foot">
+          <div className="a-field -inline">
+            <label className="a-field__label" htmlFor="cr-from">
+              Effective from
+            </label>
+            <input
+              className="a-input"
+              id="cr-from"
+              type="date"
+              value={effective}
+              onChange={(e) => setEffective(e.target.value)}
+            />
+          </div>
+          <div className="m-crForm__acts">
+            {creator && base && (override || dirty) && (
+              <button className="a-button -secondary" type="button" onClick={applyDefaults}>
+                Use defaults
+              </button>
+            )}
+            {dirty && (
+              <button className="a-button -secondary" type="button" onClick={() => setEdits(null)}>
+                Discard
+              </button>
+            )}
+            <button className="a-button -primary" type="submit" disabled={!dirty}>
+              Save changes
+            </button>
+          </div>
+        </div>
         <p className="m-rules__summary" aria-live="polite">
-          {summary}
+          {dirty ? 'Unsaved: ' : ''}
+          {ruleSummary(creator ? creator.name : 'Each creator on this default', ratesOf(values))}
         </p>
-      </div>
+      </form>
+
+      {/* defaults per brand and campaign */}
+      <section className="m-card m-crSec" aria-labelledby="cr-defaults">
+        <h2 className="o-settings__title" id="cr-defaults">
+          Default rates
+        </h2>
+        <p className="m-crSec__intro">
+          A creator who joins a campaign starts on its default; where a campaign has none, the brand&apos;s applies.
+        </p>
+        <div className="m-crTable">
+          <table className="m-crTable__t">
+            <thead>
+              <tr>
+                <th scope="col">Default</th>
+                <th scope="col">ManyChat</th>
+                <th scope="col">Link-in-bio</th>
+                <th scope="col">Facebook bio button</th>
+                <th scope="col">Retainer</th>
+                <th scope="col">In force since</th>
+                <th scope="col">Custom rates</th>
+                <th scope="col">
+                  <span className="sr-only">Edit</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {defaults.map((d) => (
+                <tr key={defaultId(d)} className={d.kind === 'brand' ? 'is-brand' : undefined}>
+                  <th scope="row">
+                    {d.campaign ?? d.brand}
+                    <small>{d.campaign ? d.brand : 'Brand default'}</small>
+                  </th>
+                  <td>{d.rates.mc}%</td>
+                  <td>{d.rates.lib}%</td>
+                  <td>{d.rates.fb}%</td>
+                  <td>{moneyText(d.rates.ret)}</td>
+                  <td>{d.effectiveFrom}</td>
+                  <td>{customCount(d)}</td>
+                  <td>
+                    <button
+                      className="a-button -secondary -sm"
+                      type="button"
+                      onClick={() => {
+                        pick({ kind: 'default', id: defaultId(d) });
+                        document.getElementById('cr-pick')?.scrollIntoView({ block: 'center' });
+                      }}
+                    >
+                      Edit<span className="sr-only">{' ' + defaultLabel(d)}</span>
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* recent changes */}
+      <section className="m-card m-crSec" aria-labelledby="cr-history">
+        <h2 className="o-settings__title" id="cr-history">
+          Change history
+        </h2>
+        <div className="m-crTable">
+          <table className="m-crTable__t">
+            <thead>
+              <tr>
+                <th scope="col">When</th>
+                <th scope="col">Who</th>
+                <th scope="col">Rule</th>
+                <th scope="col">Change</th>
+                <th scope="col">Applies from</th>
+              </tr>
+            </thead>
+            <tbody>
+              {history.map((h, i) => (
+                <tr key={i + h.when + h.subject + h.field}>
+                  <td>{h.when}</td>
+                  <td>{h.who}</td>
+                  <th scope="row">{h.subject}</th>
+                  <td>
+                    {h.field + ': '}
+                    <span className="m-crTable__old">{h.from}</span>
+                    {' to '}
+                    <strong>{h.to}</strong>
+                  </td>
+                  <td>{h.effectiveFrom}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <Dialog
+        className="m-dialog"
+        id="cr-unsaved"
+        aria-labelledby="cr-unsaved-title"
+        open={pending !== null}
+        onClose={() => setPending(null)}
+        initialFocus="native"
+      >
+        <div className="m-dialog__head">
+          <h2 className="m-dialog__title" id="cr-unsaved-title">
+            Discard your changes?
+          </h2>
+          <DialogX />
+        </div>
+        <div className="m-dialog__body">
+          <p>{'You changed ' + who + "'s rates and haven't saved them."}</p>
+        </div>
+        <div className="m-dialog__foot">
+          <DialogClose className="a-button -secondary">Keep editing</DialogClose>
+          <button
+            className="a-button -danger"
+            type="button"
+            onClick={() => {
+              const t = pending;
+              setPending(null);
+              if (t) go(t);
+            }}
+          >
+            Discard changes
+          </button>
+        </div>
+      </Dialog>
     </>
   );
 }

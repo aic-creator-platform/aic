@@ -7,7 +7,8 @@ import { DialogConfirm, DialogOpen, Dialogs, ModalDialog } from '@/components/ui
 import { Tab, TabPanel, Tabs } from '@/components/ui/Tabs';
 import { disconnectAmazonAds } from '@/lib/actions/forms';
 import { ConnectionPill } from './_components/ConnectionPill';
-import { getBrand, listBrandTeam } from '@/lib/data';
+import { getBrand, listBrandActivity, listBrandTeam } from '@/lib/data';
+import { AuditTable } from '@/components/partials/AuditTable';
 import { STANDIN } from '@/lib/routes';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,7 +21,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Page() {
-  const [team, brand] = await Promise.all([listBrandTeam(STANDIN.brandId), getBrand(STANDIN.brandId)]);
+  const [team, brand, activity] = await Promise.all([
+    listBrandTeam(STANDIN.brandId),
+    getBrand(STANDIN.brandId),
+    listBrandActivity(STANDIN.brandId),
+  ]);
   return (
     <main className="o-appMain" id="main" tabIndex={-1}>
       <Dialogs ids={['disconnect', 'revoke-key']}>
@@ -29,7 +34,7 @@ export default async function Page() {
             <div className="o-pageHead">
               <h1 className="u-title">Settings</h1>
             </div>
-            <Tabs ids={['amazon', 'api-keys', 'team']} vertical>
+            <Tabs ids={['amazon', 'api-keys', 'team', 'activity']} vertical>
               <div className="o-settings">
                 <div className="o-settings__tabs" role="tablist" aria-label="Settings" aria-orientation="vertical">
                   <Tab id="amazon" panel="sp-amz" className="o-settings__tab">
@@ -40,6 +45,9 @@ export default async function Page() {
                   </Tab>
                   <Tab id="team" panel="sp-team" className="o-settings__tab">
                     Team
+                  </Tab>
+                  <Tab id="activity" panel="sp-act" className="o-settings__tab">
+                    Activity
                   </Tab>
                 </div>
                 <TabPanel className="o-settings__panel" id="sp-amz" tab="amazon" tabIndex={0}>
@@ -83,6 +91,13 @@ export default async function Page() {
                     />
                   </div>
                   <p className="u-note m-team__foot">To add or remove someone, contact the AIC team.</p>
+                </TabPanel>
+                <TabPanel className="o-settings__panel" id="sp-act" tab="activity" tabIndex={0}>
+                  <p className="o-settings__body -first">
+                    {'Changes to ' + brand.name + "'s links, rates, statements, reports and connections."}
+                  </p>
+                  <p className="m-audit__count -brand">{activity.length + ' events, newest first'}</p>
+                  <AuditTable events={activity} label={brand.name + ' activity, newest first'} showBrand={false} />
                 </TabPanel>
               </div>
             </Tabs>

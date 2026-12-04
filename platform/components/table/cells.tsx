@@ -15,6 +15,7 @@ export const PILL: Record<string, string> = {
   adjustment: '-adjust',
   failed: '-fail',
   locked: '-locked',
+  paid: '-paid',
   'pending review': '-settling',
   invited: '-settling',
   'not connected': '-settling',
@@ -196,7 +197,7 @@ export function linkCell(text: string, label: string, inSheet = false): ReactNod
   const url = text.trim().replace(/^`+|`+$/g, '');
   const full = 'https://www.' + url + '&ref_=aa_maas&tag=maas';
   return (
-    <span className="m-table__url">
+    <span className="m-table__url" title={full}>
       <MidTrunc start={url.slice(0, -6)} end={url.slice(-6)} />
       {inSheet ? null : (
         <CopyButton className="a-iconButton m-table__copy" text={full} name={label}>

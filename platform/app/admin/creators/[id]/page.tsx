@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Img } from '@/components/media/Img';
 import { DialogInviteCreators } from '@/components/partials/DialogInviteCreators';
+import { SocialConnections } from '@/components/partials/SocialConnections';
 import { QuietTable } from '@/components/table/QuietTable';
 import { DialogOpen, Dialogs } from '@/components/ui/Dialogs';
 import { Icon } from '@/components/ui/Icon';
@@ -12,6 +13,7 @@ import {
   listCreatorLinks,
   listCreatorStatementDocs,
   listCreatorStatements,
+  listCreatorConnections,
 } from '@/lib/data';
 import { count, monthName } from '@/lib/format';
 import { ROUTES, STANDIN } from '@/lib/routes';
@@ -33,13 +35,14 @@ export function generateStaticParams() {
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [creatorLinks, creatorStatements, me, stats, rules, docs] = await Promise.all([
+  const [creatorLinks, creatorStatements, me, stats, rules, docs, connections] = await Promise.all([
     listCreatorLinks(id),
     listCreatorStatements(id),
     getCreator(id),
     getCreatorStats(id),
     listCommissionRules(),
     listCreatorStatementDocs(id),
+    listCreatorConnections(id),
   ]);
   const rule = rules.find((x) => x.creator === me.name)!;
   const lastLocked = docs.find((d) => d.status === 'locked')!;
@@ -74,14 +77,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                     <span className="a-status -final">Active</span>
                   </div>
                 </div>
-                <ul className="m-creatorCard__socials" aria-label="Social accounts">
-                  {me.accounts.map((acc) => (
-                    <li className="m-creatorCard__social" key={acc.platform}>
-                      <span>{acc.platform + ', ' + acc.handle}</span>
-                      <span className="m-creatorCard__count">{acc.followers}</span>
-                    </li>
-                  ))}
-                </ul>
+                <div className="m-creatorCard__conn">
+                  <SocialConnections connections={connections} admin name={me.firstName} />
+                </div>
                 <div className="m-statStrip">
                   <div className="m-statStrip__tile">
                     <p className="m-statStrip__label">Clicks, 30 days</p>

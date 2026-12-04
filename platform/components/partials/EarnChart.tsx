@@ -3,7 +3,7 @@
    reads that day in the head and puts the crosshair on it; the chart takes the arrow keys, Home and End, and the
    bar is one tab stop with arrow keys between days. */
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { LineChart, dayAt } from '@/components/ui/LineChart';
+import { LineChart, compactFigure, dayAt } from '@/components/ui/LineChart';
 import { Money } from '@/components/ui/Money';
 import { cx } from '@/lib/cx';
 import { dayNames, groups, moneyText, round10, withEstimate } from '@/lib/format';
@@ -96,6 +96,14 @@ export function EarnChart({ earnings, figure }: { earnings: EarningsSeries; figu
           top={28}
           proj={withEstimate(C, P, FIN)}
           cross={day === null ? null : { i: day, v: C[day] }}
+          format={(v) => compactFigure(v, true)}
+          tip={
+            day === null
+              ? null
+              : day < FIN
+                ? [names[day], moneyText(C[day]) + ', final']
+                : [names[day], moneyText(C[day]) + ' so far', 'about $' + groups(round10(P[day - FIN])) + ' projected']
+          }
         />
       </div>
       <div className="m-earn__under">

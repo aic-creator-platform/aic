@@ -3,8 +3,9 @@ import { QuietTable } from '@/components/table/QuietTable';
 import { TableBox, TableChip } from '@/components/table/TableBox';
 import { Icon } from '@/components/ui/Icon';
 import { Review } from './_components/Review';
+import { TabCount } from './_components/TabCount';
 import { listApplications } from '@/lib/data';
-import { column, countBy } from '@/lib/tables';
+import { column } from '@/lib/tables';
 
 export const metadata: Metadata = {
   title: 'Applications: AIC Creator Platform',
@@ -12,26 +13,28 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
+/* the tabs; "" is All. The tab lives in the URL (?tab=approved), so a refresh keeps it (R06) */
 const STATUSES = ['New', 'Under review', 'Approved', 'Declined'];
+const TABS = ['', ...STATUSES];
 
 export default async function Page() {
   const applications = await listApplications();
-  const counts = countBy(applications, 'Status');
   const first = column(applications, 'Creator')[0];
+  const statuses = column(applications, 'Status');
   return (
     <main className="o-appMain" id="main" tabIndex={-1}>
       <div className="t-app t-adminApplications">
-        <TableBox chips={STATUSES}>
+        <TableBox chips={STATUSES} tabParam="tab">
           <div className="o-appCol">
             <div className="o-pageHead">
               <h1 className="u-title">Applications</h1>
             </div>
             <div className="m-toolbar">
               <div className="m-chips" role="group" aria-label="Status">
-                {STATUSES.map((st) => (
-                  <TableChip key={st} value={st}>
-                    {st}
-                    <span className="a-chip__count">{counts[st] || 0}</span>
+                {TABS.map((st) => (
+                  <TableChip key={st || 'all'} value={st}>
+                    {st || 'All'}
+                    <TabCount statuses={statuses} value={st} table="Applications" />
                   </TableChip>
                 ))}
               </div>

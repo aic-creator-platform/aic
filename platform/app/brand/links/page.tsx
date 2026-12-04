@@ -35,6 +35,16 @@ export default async function Page() {
             </p>
             <div className="m-toolbar">
               <label className="a-select">
+                <span className="sr-only">Creator</span>
+                <TableSelect name="creator">
+                  <option value="">All creators</option>
+                  {[...new Set(links.rows.map((r) => r[links.head.indexOf('Creator')]))].sort().map((name) => (
+                    <option key={name}>{name}</option>
+                  ))}
+                </TableSelect>
+                <Icon name="i-chev" />
+              </label>
+              <label className="a-select">
                 <span className="sr-only">Campaign</span>
                 <TableSelect name="campaign">
                   <option value="">Campaign</option>

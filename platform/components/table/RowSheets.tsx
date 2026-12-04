@@ -8,6 +8,7 @@
    adminCreator   admin creators: Active, Invited and Applied each show their own lines (Social accounts on Applied
                   sheets: checkpoint 3 final a9, copy.md update 5). Imani Brooks's row opens her full page instead.
    adminStatement admin statements: no Approve or Lock here, the page's bulk actions do that. */
+import Link from 'next/link';
 import { useRef, type ReactNode } from 'react';
 import { SideSheet } from '@/components/ui/Dialog';
 import { Icon } from '@/components/ui/Icon';
@@ -140,9 +141,9 @@ export function RowSheet({ config, open, onClose, opener, record, extra, picture
         </a>
       ) : null,
       v === 'applied' ? (
-        <a key="app" className="a-button -secondary" href="/admin/applications" onClick={onClose}>
+        <Link key="app" className="a-button -secondary" href="/admin/applications" onClick={onClose}>
           Review application
-        </a>
+        </Link>
       ) : null,
     ];
     if (config.status && !c.Status) c.Status = config.status;

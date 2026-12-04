@@ -39,6 +39,8 @@ export const ROUTES = [
   '/creator/links',
   '/creator/statements',
   '/creator/profile',
+  '/creator/accounts',
+  '/creator/media',
 ];
 
 /** Console errors, warnings (React's hydration warnings among them) and uncaught errors seen by a page. */

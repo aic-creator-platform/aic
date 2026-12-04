@@ -237,7 +237,7 @@ export const SEARCH: Record<'brand' | 'admin', SearchIndex> = {
         title: 'Imani Brooks',
         sub: '@imanimakes',
         href: r.adminCreator,
-        extra: 'imani.brooks@mail.example',
+        extra: 'imani@mail.example',
       },
       {
         group: 'Creators',

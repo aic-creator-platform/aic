@@ -2,6 +2,7 @@
 /* AIC Creator Platform: top creators (FotMob board). The placement chips (a select at 390) re-rank the board, and
    rows that change place slide to it (Opta): each row's old position is measured before the change and its move
    is played with the Web Animations API, over the CSS's own --d-sort and --ease-snap. */
+import Link from 'next/link';
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { FormPills } from '@/components/table/cells';
 import { Icon } from '@/components/ui/Icon';
@@ -131,9 +132,9 @@ export function TopCreators({
             ))}
           </select>
         </label>
-        <a className="a-link o-topCreators__all" href="/brand/creators">
+        <Link className="a-link o-topCreators__all" href="/brand/creators">
           {'All ' + data.creatorCount + ' creators'}
-        </a>
+        </Link>
       </div>
       <div className="m-board" role="table" aria-label="Top creators, last 30 days">
         <div role="rowgroup">

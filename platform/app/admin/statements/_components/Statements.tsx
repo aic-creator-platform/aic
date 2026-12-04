@@ -2,7 +2,7 @@
 /* AIC Creator Platform: statements and payouts, month by month. The month select switches the table, its status
    chips and the pager (?month= opens on one); picked rows can be approved, and approved ones locked, from the bulk
    bar (the month still settling cannot be locked yet). */
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   BulkCount,
   ClearSelection,
@@ -12,10 +12,12 @@ import {
   useTableBox,
 } from '@/components/table/TableBox';
 import { Icon } from '@/components/ui/Icon';
+import { useToast } from '@/components/providers/ToastProvider';
+import { PayDialog, recKey, shortDate, usePayouts } from './Payouts';
 import { useSearchParam } from '@/lib/hooks/useUrl';
 import type { StatementStatus } from '@/lib/types';
 
-export const STATUSES: StatementStatus[] = ['Settling', 'Final', 'Approved', 'Locked'];
+export const STATUSES: StatementStatus[] = ['Settling', 'Final', 'Approved', 'Locked', 'Paid'];
 
 type Month = { month: string; label: string };
 type Table = { month: string; pager: string; node: ReactNode };
@@ -43,6 +45,34 @@ export function Statements({
   const month = picked ?? (param && months.some((m) => m.month === param) ? param : current);
   const shown = tables.find((t) => t.month === month);
   const mine = [...box.selected].filter((k) => k.startsWith(month + ':'));
+
+  const payouts = usePayouts();
+  const toast = useToast();
+  const [paying, setPaying] = useState(false);
+  /* only locked statements can be paid */
+  const payable = mine.filter((k) => box.statusOf(k) === 'Locked');
+  const payTotal = payable.reduce((a, k) => a + Number((box.rowOf(k)?.Total ?? '0').replace(/[^\d.]/g, '')), 0);
+
+  /* statements paid from the Reconciliation drill-down show as Paid here too, with their batch's details */
+  const { paidIds, batches } = payouts;
+  useEffect(() => {
+    if (!paidIds.size) return;
+    for (const t of tables) {
+      const hits: string[] = [];
+      for (let i = 0; ; i++) {
+        const k = t.month + ':' + i;
+        const r = box.rowOf(k);
+        if (!r) break;
+        if (r.Status !== 'Paid' && paidIds.has(recKey(t.month, r.Creator ?? '', r.Brand ?? ''))) hits.push(k);
+      }
+      if (!hits.length) continue;
+      const b = batches.find((x) => x.month === t.month);
+      box.patch(
+        hits,
+        b ? { Status: 'Paid', 'Paid on': b.date, Method: b.method, Reference: b.reference } : { Status: 'Paid' },
+      );
+    }
+  }, [paidIds, batches, tables, box]);
 
   /* Approve, or Lock: a row is locked only once it is approved; rows that change leave the selection */
   function bulk(status: 'Approved' | 'Locked') {
@@ -131,11 +161,46 @@ export function Statements({
         >
           Lock selected
         </button>
+        <button
+          className="a-button -secondary -sm"
+          type="button"
+          disabled={payable.length === 0}
+          onClick={() => setPaying(true)}
+        >
+          Mark as paid
+        </button>
         <span className="m-bulk__note" hidden={month !== settling}>
           {'Ready to lock after ' + lockAfter}
         </span>
         <ClearSelection />
       </div>
+      <PayDialog
+        open={paying}
+        onClose={() => setPaying(false)}
+        count={payable.length}
+        total={payTotal}
+        onPaid={(f) => {
+          const when = shortDate(f.date);
+          box.patch(payable, { Status: 'Paid', 'Paid on': when, Method: f.method, Reference: f.reference });
+          payouts.addBatch(
+            {
+              date: when,
+              month,
+              statements: payable.length,
+              total: Math.round(payTotal * 100) / 100,
+              method: f.method,
+              reference: f.reference,
+            },
+            payable.map((k) => {
+              const r = box.rowOf(k);
+              return recKey(month, r?.Creator ?? '', r?.Brand ?? '');
+            }),
+          );
+          box.setSelected(payable, false);
+          setPaying(false);
+          toast(payable.length + (payable.length === 1 ? ' statement' : ' statements') + ' marked as paid.');
+        }}
+      />
     </>
   );
 }

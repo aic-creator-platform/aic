@@ -34,7 +34,7 @@ export interface Campaign {
 }
 
 export interface SocialAccount {
-  platform: 'Instagram' | 'Facebook' | 'TikTok' | 'YouTube' | 'Other';
+  platform: 'Instagram' | 'Facebook';
   handle: string;
   followers: number;
 }
@@ -317,6 +317,14 @@ export interface StatementDoc {
   lockAfter?: string;
   approvedOn?: string;
   lockedOn?: string;
+  /** paid fields (Lens pass R08): "Nov 20", "PayPal" or "Bank transfer", the payout batch reference */
+  paidOn?: string;
+  payoutMethod?: 'PayPal' | 'Bank transfer';
+  payoutRef?: string;
+  /** when the next payout is expected, on the oldest unpaid statement: "Dec 20" */
+  expectedPayout?: string;
+  /** how the sales base splits by status (R05): final sales through finalThrough, the rest still settling */
+  basis?: { period: string; finalThrough?: string; finalSales: number; settlingSales: number; notes: string[] };
   lines: { placement: PlacementKind; rate: number; base: number; amount: number }[];
   retainer?: number;
   adjustments: { label: string; amount: number }[];
@@ -423,7 +431,7 @@ export interface AdminOverviewData {
   action: { applications: number; toLock: number; toLockMonth: string; notConnected: number; failedSyncs: number };
 }
 
-export type StatementStatus = 'Settling' | 'Final' | 'Approved' | 'Locked';
+export type StatementStatus = 'Settling' | 'Final' | 'Approved' | 'Locked' | 'Paid';
 
 /** The months statements exist for, newest first, with counts by status where the screen filters them. */
 export interface StatementMonths {
@@ -492,6 +500,8 @@ export interface SuggestGroup {
 export interface AdminChromeData {
   me: ChromeUser;
   brands: { name: string; href: string }[];
+  /** every campaign, for the switcher's jump list (Lens pass) */
+  campaigns: { name: string; brand: string; status: string; href: string }[];
   counts: { brands: number; creators: number; applications: number; campaigns: number; links: number };
   failedSyncs: number;
   syncedAgo: string;
@@ -518,4 +528,135 @@ export interface CreatorChromeData {
   campaigns: { name: string; sub: string; href: string }[];
   syncedAgo: string;
   notes: ChromeNote[];
+}
+
+/* ==== Creator journey (Lens pass, agent D): campaigns, Home KPIs and payout, connections, invite links ==== */
+
+/** A creator's Instagram or Facebook account as AIC reads it through the platform's own login. */
+export interface SocialConnection {
+  platform: 'Instagram' | 'Facebook';
+  /** 'expired': the login lapsed, so followers and posts stop updating until the creator reconnects */
+  status: 'connected' | 'expired' | 'not-connected';
+  handle?: string;
+  /** the follower count as last read, a number so the screens format it */
+  followers?: number;
+  /** "12 min ago", "Nov 28" */
+  syncedAgo?: string;
+  /** Facebook: the Page the creator connected */
+  page?: string;
+}
+
+/** What a campaign asks of creators: product, dates, brief, rules, deliverables and files. */
+export interface CampaignBrief {
+  id: string;
+  name: string;
+  brand: string;
+  startsOn: string;
+  endsOn: string;
+  product: { src: string; alt: string; name: string };
+  brief: string;
+  dos: string[];
+  donts: string[];
+  deliverables: string[];
+  assets: { name: string; kind: string; size: string; href: string }[];
+  rates: Record<PlacementKind, number>;
+  retainer?: number;
+}
+
+/** One campaign as the creator sees it: the brief, their links and how it is doing for them. */
+export interface CreatorCampaign extends CampaignBrief {
+  status: 'live' | 'invited' | 'ended';
+  links: { placement: PlacementKind; clicks: number; rate: number; url: string }[];
+  /** null before the campaign starts for this creator */
+  perf: {
+    period: string;
+    clicks: number;
+    orders: number;
+    ordersSettling: number;
+    sales: number;
+    salesSettling: number;
+    commission: number;
+    commissionSettling: number;
+  } | null;
+}
+
+/** The creator Home KPI row: one period, final plus settling in each figure. */
+export interface CreatorKpis {
+  period: string;
+  range: string;
+  clicks: number;
+  orders: number;
+  ordersSettling: number;
+  sales: number;
+  salesSettling: number;
+  commission: number;
+  commissionSettling: number;
+}
+
+/** The next payout the creator can expect, from their statements. */
+export interface NextPayout {
+  amount: number;
+  /** "Dec 19" */
+  expectedOn: string;
+  method: string;
+  /** the statement it pays */
+  statementId: string;
+  month: string;
+  status: 'settling' | 'locked' | 'scheduled' | 'paid';
+  /** one line on what happens before it is paid */
+  note: string;
+}
+
+/** A reusable link that lets creators join a campaign on set terms, until it is used up, expires or is revoked. */
+export interface InviteLink {
+  id: string;
+  url: string;
+  used: number;
+  cap: number;
+  expiresOn: string;
+  template: string;
+  rates: Record<PlacementKind, number>;
+  retainer?: number;
+  revoked?: boolean;
+}
+
+/* ---- Creator > Accounts (set up as Lens does it): the logins a creator signs in with, the accounts each login
+   lets AIC read, and what happened to them ---- */
+export interface CreatorLogin {
+  id: string;
+  /** Instagram adds the one account signed in with; Facebook adds every Page managed and the Instagram accounts linked to them */
+  platform: 'Instagram' | 'Facebook';
+  /** the name on the login: "@imanimakes", "Imani Brooks" */
+  name: string;
+  status: 'connected' | 'expired';
+  since: string;
+  /** "12 min ago"; for an expired login, the day it lapsed */
+  read: string;
+}
+
+export interface TrackedAccount {
+  id: string;
+  platform: 'Instagram' | 'Facebook';
+  /** "@imanimakes" or the Page's name */
+  name: string;
+  kind: 'Instagram account' | 'Facebook Page';
+  loginId: string;
+  followers: number;
+  /** gained in the last 30 days */
+  views30: number;
+  videos30: number;
+  /** false while its login is expired: figures stop updating */
+  live: boolean;
+}
+
+export interface AccountEvent {
+  date: string;
+  text: string;
+  tone: 'good' | 'warn' | 'neutral';
+}
+
+export interface CreatorAccounts {
+  logins: CreatorLogin[];
+  accounts: TrackedAccount[];
+  activity: AccountEvent[];
 }

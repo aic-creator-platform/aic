@@ -14,6 +14,7 @@ import {
   listBrands,
   listCampaignNamesWithCreators,
   listCreators,
+  listExpiredConnectionHandles,
 } from '@/lib/data';
 import { pageLabel } from '@/lib/format';
 import { ROUTES, STANDIN } from '@/lib/routes';
@@ -49,6 +50,13 @@ export default async function Page() {
     adminCreatorSheet('invited', 'Invited'),
     adminCreatorSheet('applied'),
   ]);
+  /* Lens pass R13: a Connection value on each row (not a shown column) for the "Connection expired" filter */
+  const expired = await listExpiredConnectionHandles();
+  const hi = creators.head.indexOf('Handle');
+  const creatorsConn = {
+    head: [...creators.head, 'Connection'],
+    rows: creators.rows.map((r) => [...r, expired.includes(r[hi]) ? 'Connection expired' : 'Connected']),
+  };
   const views: [string, string, number][] = [
     ['All', 'cr-all', counts.all],
     ['Active', 'cr-all', counts.active],
@@ -59,6 +67,7 @@ export default async function Page() {
     ['Brand', options(brands, 'Brand')],
     ['Campaign', campaignNames],
     ['Placement', ['ManyChat', 'Facebook bio button', 'Link-in-bio']],
+    ['Connection', ['Connection expired']],
   ];
   return (
     <main className="o-appMain" id="main" tabIndex={-1}>
@@ -110,7 +119,7 @@ export default async function Page() {
                 </div>
                 <ViewPanel id="cr-all">
                   <QuietTable
-                    data={creators}
+                    data={creatorsConn}
                     label="Creators"
                     rowid="Handle"
                     select

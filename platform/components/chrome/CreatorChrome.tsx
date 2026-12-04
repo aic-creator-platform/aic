@@ -1,20 +1,16 @@
-/* AIC Creator Platform: the creator chrome: skip link, the sidebar (from 1025), the top bar with notifications and
-   account, and the bottom tab bar at 390. */
-import { Img } from '@/components/media/Img';
-import { Icon } from '@/components/ui/Icon';
+/* AIC Creator Platform: the creator chrome (Lens pass, 4 Dec). One navy bar with the creator's name, sync state,
+   notifications and account; the section tabs under it on wider screens. Phones keep the bottom tab bar, the
+   audit's favourite mobile pattern. */
+import { MeAvatar, MeName, MeSub } from '@/components/session/Me';
+import { ROUTES } from '@/lib/routes';
 import type { CreatorChromeData } from '@/lib/types';
 import { Wordmark } from './ChromeParts';
-import { NavLink } from './NavLink';
+import { CREATOR_TABS } from './nav';
 import { Bell, NoteLists } from './Notifications';
 import { AppTop, Panel, PanelScrim, PanelTrigger } from './Panels';
+import { BottomTabs, SectionTabs } from './SectionTabs';
+import { SpaceName } from './SpaceSwitcher';
 import { Sprite } from './Sprite';
-
-const TABS: [string, string, string][] = [
-  ['/creator', 'i-home', 'Home'],
-  ['/creator/links', 'i-link', 'Links'],
-  ['/creator/statements', 'i-file', 'Statements'],
-  ['/creator/profile', 'i-user', 'Profile'],
-];
 
 export function CreatorChrome({ chrome }: { chrome: CreatorChromeData }) {
   return (
@@ -23,50 +19,29 @@ export function CreatorChrome({ chrome }: { chrome: CreatorChromeData }) {
       <a className="a-skip" href="#main">
         Skip to content
       </a>
-      <aside className="u-onNavy o-appSide -tabsOnPhone" aria-label="Creator">
-        <Wordmark href="/creator" className="o-appSide__brand" />
-        <div className="m-workspace">
-          <span className="m-workspace__tile u-onLight" aria-hidden="true">
-            {chrome.me.initials}
-          </span>
-          <span className="m-workspace__name">{chrome.me.name}</span>
-          <span className="m-workspace__role">Creator</span>
-        </div>
-        <nav className="m-sideNav" aria-label="Main">
-          {TABS.map(([href, icon, label]) => (
-            <NavLink key={href} className="m-sideNav__link" href={href}>
-              <Icon name={icon} />
-              {label}
-              {href === '/creator/links' && <span className="m-sideNav__count">{chrome.linkCount}</span>}
-            </NavLink>
-          ))}
-          <hr className="m-sideNav__sep" />
-          <p className="m-sideNav__group">Campaigns</p>
-          {chrome.campaigns.map((c) => (
-            <a key={c.href} className="m-sideNav__link -two" href={c.href}>
-              <span>{c.name}</span>
-              <small>{c.sub}</small>
-            </a>
-          ))}
-        </nav>
-        <div className="o-appSide__foot">
-          <i className="a-live" aria-hidden="true" />
-          <span>
-            Links live<small>{'Synced ' + chrome.syncedAgo}</small>
-          </span>
-        </div>
-      </aside>
       <AppTop>
-        <Wordmark href="/creator" className="o-appTop__brand" full={false} />
-        <div className="o-appTop__end">
-          <span className="o-appTop__sync">
-            <i className="a-live" aria-hidden="true" />
-            {'Synced ' + chrome.syncedAgo}
-          </span>
-          <Bell notes={chrome.notes} />
-          <PanelTrigger panel="panel-account" className="o-appTop__me" aria-label="Your account">
-            <Img src={chrome.me.photo} alt="" className="a-avatar" sizes="32px" loading="eager" />
-          </PanelTrigger>
+        <div className="o-bar">
+          <Wordmark href={ROUTES.creator} className="o-bar__mark" full={false} />
+          <SpaceName initials={chrome.me.initials} name={chrome.me.name} role="Creator" href={ROUTES.creator} />
+          <div className="o-bar__end">
+            <span className="o-bar__sync">
+              <i className="a-live" aria-hidden="true" />
+              <span className="o-bar__syncText">{'Links live, synced ' + chrome.syncedAgo}</span>
+            </span>
+            <Bell notes={chrome.notes} />
+            <PanelTrigger panel="panel-account" className="o-bar__me" aria-label="Your account">
+              <MeAvatar
+                role="creator"
+                photoClass="a-avatar"
+                initialsClass="a-initials -lg"
+                sizes="32px"
+                loading="eager"
+              />
+            </PanelTrigger>
+          </div>
+        </div>
+        <div className="o-tabs__wide">
+          <SectionTabs tabs={CREATOR_TABS} home={ROUTES.creator} />
         </div>
         {/* copy.md, 2c update: creator home notifications panel */}
         <Panel id="panel-notes" title="Notifications" className="-notes">
@@ -74,39 +49,34 @@ export function CreatorChrome({ chrome }: { chrome: CreatorChromeData }) {
         </Panel>
         <Panel id="panel-account" title="Your account" className="-account">
           <div className="m-account__who">
-            <Img src={chrome.me.photo} alt="" className="a-avatar" sizes="40px" />
+            <MeAvatar role="creator" photoClass="a-avatar" initialsClass="a-initials -xl" sizes="40px" />
             <p>
-              {chrome.me.name}
-              <small>{chrome.me.sub}</small>
+              <MeName role="creator" />
+              <small>
+                <MeSub role="creator" />
+              </small>
             </p>
           </div>
           <ul className="m-account__list">
             <li>
-              <a className="m-account__row" href="/creator/profile">
+              <a className="m-account__row" href={ROUTES.creatorProfile}>
                 Your profile
               </a>
             </li>
             <li>
-              <a className="m-account__row" href="/creator/profile#payout">
+              <a className="m-account__row" href={ROUTES.creatorProfile + '#payout'}>
                 Payout details
               </a>
             </li>
           </ul>
           <hr className="m-account__sep" />
-          <a className="m-account__row" href="/sign-in">
+          <a className="m-account__row" href="/sign-out">
             Sign out
           </a>
         </Panel>
       </AppTop>
       <PanelScrim />
-      <nav className="o-appTabs" aria-label="Main">
-        {TABS.map(([href, icon, label]) => (
-          <NavLink key={href} className="o-appTabs__tab" href={href}>
-            <Icon name={icon} />
-            {label}
-          </NavLink>
-        ))}
-      </nav>
+      <BottomTabs tabs={CREATOR_TABS} home={ROUTES.creator} />
     </>
   );
 }

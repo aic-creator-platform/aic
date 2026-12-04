@@ -6,6 +6,16 @@ import type { Metadata, Viewport } from 'next';
 import { preload } from 'react-dom';
 import { ToastProvider } from '@/components/providers/ToastProvider';
 import './globals.css';
+import './styles/shell.css';
+import './styles/fixes.css';
+import './styles/parts.css';
+import './styles/money.css';
+import './styles/creator.css';
+import './styles/media.css';
+import './styles/simple.css';
+import './styles/simple-admin.css';
+import './styles/simple-creator.css';
+import './styles/creator-ops.css';
 
 export const metadata: Metadata = {
   icons: {

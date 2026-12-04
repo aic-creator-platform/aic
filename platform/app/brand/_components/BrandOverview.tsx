@@ -10,6 +10,7 @@ import { PanelTrigger } from '@/components/chrome/Panels';
 import { useOfferDateRange } from '@/components/providers/DateRangeProvider';
 import { useToast } from '@/components/providers/ToastProvider';
 import { Icon } from '@/components/ui/Icon';
+import { Seg } from '@/components/ui/Seg';
 import { copyText, downloadText, toCsv } from '@/lib/client/files';
 import { prefersReducedMotion } from '@/lib/hooks/useMedia';
 import { replaceSearch, useSearchParam } from '@/lib/hooks/useUrl';
@@ -17,7 +18,7 @@ import { overviewFor, type Metric, type Place, type View } from '@/lib/overview'
 import type { BrandOverviewData } from '@/lib/types';
 import { FunnelTiles } from './FunnelTiles';
 import { OverviewChart } from './OverviewChart';
-import { OverviewFigure } from './OverviewFigure';
+import { OverviewFigure, SettlingWindow, VIEWS } from './OverviewFigure';
 import { PlacementTile } from './PlacementTile';
 import { TopCreators } from './TopCreators';
 
@@ -116,8 +117,13 @@ export function BrandOverview({ data, legend }: { data: BrandOverviewData; legen
 
   return (
     <div className="o-appCol">
+      {/* simpler screens (4 Dec): a quiet toolbar, the hero, one row of figures and the chart they switch; the
+         settling window, placements and top creators wait under Show details */}
       <div className="o-overviewHead">
-        <h1 className="u-title">Overview</h1>
+        <h1 className="u-title sr-only">Overview</h1>
+        <div className="o-overviewHead__seg">
+          <Seg options={VIEWS} value={view} onChange={chooseView} label="Show sales as" />
+        </div>
         <PanelTrigger
           panel="panel-range"
           className="o-overviewHead__range"
@@ -144,18 +150,25 @@ export function BrandOverview({ data, legend }: { data: BrandOverviewData; legen
           </button>
         </div>
       </div>
-      <OverviewFigure
-        o={o}
-        daily={data.series.sales}
-        view={view}
-        shownView={shownView}
-        swapping={!!swap}
-        onView={chooseView}
-      />
-      <PlacementTile places={data.placements} o={o} view={shownView} />
+      <OverviewFigure o={o} daily={data.series.sales} shownView={shownView} swapping={!!swap} />
       <FunnelTiles o={o} view={shownView} metric={metric} onMetric={chooseMetric} />
       <OverviewChart o={o} view={shownView} metric={chartSwap ?? metric} swapping={!!swap || chartSwap !== null} />
-      <TopCreators data={data} o={o} view={shownView} place={place} onPlace={setPlace} legend={legend} />
+      <details className="s-details">
+        <summary>
+          <span className="s-details__btn">
+            <span className="s-details__more">Show details</span>
+            <span className="s-details__less">Hide details</span>
+            <Icon name="i-chev" />
+          </span>
+        </summary>
+        <div className="s-details__body">
+          <div className="o-overviewMore">
+            <PlacementTile places={data.placements} o={o} view={shownView} />
+            <SettlingWindow o={o} daily={data.series.sales} />
+          </div>
+          <TopCreators data={data} o={o} view={shownView} place={place} onPlace={setPlace} legend={legend} />
+        </div>
+      </details>
     </div>
   );
 }

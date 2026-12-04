@@ -18,7 +18,7 @@ import {
 } from 'react';
 import { useToast } from '@/components/providers/ToastProvider';
 import { downloadText, toCsv } from '@/lib/client/files';
-import { useSearchParam } from '@/lib/hooks/useUrl';
+import { replaceSearch, useSearchParam } from '@/lib/hooks/useUrl';
 
 export type Patch = Record<string, string>;
 export type RowAction = { label: string; key: string; row: Record<string, string>; opener: HTMLElement };
@@ -47,25 +47,35 @@ type Box = {
   /** a table lends the box its rows as they show now (patches applied), so bulk actions can read them */
   registerRows: (table: string, rows: (key: string) => Record<string, string> | undefined) => void;
   statusOf: (key: string) => string | undefined;
+  /** a row as it shows now, by its key (Lens pass R08: the payout dialog totals the picked statements) */
+  rowOf: (key: string) => Record<string, string> | undefined;
   exportCsv: (name: string) => void;
   focusSelectAll: () => void;
 };
 
 const BoxContext = createContext<Box | null>(null);
 
+/** a chip's value as a URL tab: "Under review" > under-review */
+export const chipSlug = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
 export function TableBox({
   chips = [],
   creatorParam,
+  tabParam,
   children,
 }: {
   /** the chip values ?status= may press */
   chips?: string[];
+  /** the chips act as tabs kept in the URL under this name (?tab=approved): a refresh keeps the tab, pressing the
+      pressed tab keeps it, and the "" chip (All) takes the parameter off */
+  tabParam?: string;
   /** ?creator=: fills the search field, or (a box with no search) filters the rows to that creator */
   creatorParam?: 'search' | 'filter';
   children: ReactNode;
 }) {
   const toast = useToast();
   const status = useSearchParam('status');
+  const tabQ = useSearchParam(tabParam ?? 'tab');
   const creatorQ = useSearchParam('creator');
   const [chipState, setChip] = useState<string | null>(null);
   const [queryState, setQueryState] = useState<string | null>(null);
@@ -83,7 +93,8 @@ export function TableBox({
   const rowsOf = useRef(new Map<string, (key: string) => Record<string, string> | undefined>());
 
   /* the URL's opening state until the visitor changes it */
-  const chip = chipState ?? (status && chips.includes(status) ? status : '');
+  const fromTab = tabParam && tabQ ? (chips.find((c) => chipSlug(c) === tabQ) ?? null) : null;
+  const chip = chipState ?? fromTab ?? (status && chips.includes(status) ? status : '');
   const query = queryState ?? (creatorParam === 'search' && creatorQ ? creatorQ : '');
   const creator = creatorParam === 'filter' && creatorQ && !creatorCleared ? creatorQ : null;
 
@@ -98,7 +109,11 @@ export function TableBox({
   const value = useMemo<Box>(
     () => ({
       chip,
-      pressChip: (v) => setChip(v === chip && v !== '' ? '' : v),
+      pressChip: (v) => {
+        if (!tabParam) return setChip(v === chip && v !== '' ? '' : v);
+        setChip(v);
+        replaceSearch({ [tabParam]: v ? chipSlug(v) : null, status: null });
+      },
       query,
       setQuery: setQueryState,
       selects,
@@ -131,6 +146,7 @@ export function TableBox({
         rowsOf.current.set(t, rows);
       },
       statusOf: (key) => rowsOf.current.get(key.slice(0, key.lastIndexOf(':')))?.(key)?.Status,
+      rowOf: (key) => rowsOf.current.get(key.slice(0, key.lastIndexOf(':')))?.(key),
       exportCsv: (name) => {
         const ex = table.current.exporter;
         if (!ex) return;
@@ -140,7 +156,7 @@ export function TableBox({
       },
       focusSelectAll: () => table.current.selectAll?.focus(),
     }),
-    [chip, query, selects, creator, clearFilters, selected, patches, action, focusRow, toast],
+    [chip, tabParam, query, selects, creator, clearFilters, selected, patches, action, focusRow, toast],
   );
   return <BoxContext.Provider value={value}>{children}</BoxContext.Provider>;
 }

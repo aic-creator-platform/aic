@@ -8,6 +8,7 @@ import type {
   CreatorPlacementEarning,
   CreatorSummary,
   EarningsSeries,
+  NextPayout,
   StatementDoc,
 } from '@/lib/types';
 
@@ -24,13 +25,12 @@ export async function getCreator(creatorId: string): Promise<CreatorSummary> {
     firstName: 'Imani',
     handle: 'imanimakes',
     initials: 'IB',
-    email: 'imani.brooks@mail.example',
+    email: 'imani@mail.example',
     payoutEmail: 'imanibrooks.pay@mail.example',
     photo: 'creators/creator-gimbal-grey-square.jpg',
     status: 'active',
     accounts: [
       { platform: 'Instagram', handle: '@imanimakes', followers: '48.2K' },
-      { platform: 'TikTok', handle: '@imanimakes', followers: '21.7K' },
       { platform: 'Facebook', handle: '@imanimakes', followers: '12.6K' },
     ],
   };
@@ -121,6 +121,17 @@ export async function listCreatorStatementDocs(creatorId: string): Promise<State
       campaign: 'Winter glow',
       status: 'settling',
       lockAfter: 'Dec 14',
+      expectedPayout: 'Dec 19',
+      basis: {
+        period: 'November 1 to 30',
+        finalThrough: 'Nov 18',
+        finalSales: 5668.41,
+        settlingSales: 1107.42,
+        notes: [
+          'Haverly Skin sees $5,495.16 of final sales for you over the last 30 days (Nov 3 to Dec 2). This statement adds Nov 1 to 2 ($173.25 final) and leaves out Dec 1 to 2, which go on December’s statement.',
+          'Home shows commission for the last 30 days ($784.50, Nov 3 to Dec 2). This statement covers the calendar month, so its commission is $706.80.',
+        ],
+      },
       lines: [
         { placement: 'manychat', rate: 12, base: 3000.83, amount: 360.1 },
         { placement: 'link-in-bio', rate: 10, base: 2235, amount: 223.5 },
@@ -139,6 +150,10 @@ export async function listCreatorStatementDocs(creatorId: string): Promise<State
       status: 'locked',
       approvedOn: 'Nov 16',
       lockedOn: 'Nov 18',
+      paidOn: 'Nov 20',
+      payoutMethod: 'PayPal',
+      payoutRef: 'AIC-PAY-2611-P',
+      basis: { period: 'October 1 to 31', finalSales: 6793.58, settlingSales: 0, notes: [] },
       lines: [
         { placement: 'manychat', rate: 12, base: 2938.33, amount: 352.6 },
         { placement: 'link-in-bio', rate: 10, base: 2389, amount: 238.9 },
@@ -157,6 +172,10 @@ export async function listCreatorStatementDocs(creatorId: string): Promise<State
       status: 'locked',
       approvedOn: 'Oct 16',
       lockedOn: 'Oct 20',
+      paidOn: 'Oct 20',
+      payoutMethod: 'PayPal',
+      payoutRef: 'AIC-PAY-2610-P',
+      basis: { period: 'September 1 to 30', finalSales: 4051, settlingSales: 0, notes: [] },
       lines: [
         { placement: 'manychat', rate: 12, base: 1842.5, amount: 221.1 },
         { placement: 'link-in-bio', rate: 10, base: 1406, amount: 140.6 },
@@ -174,6 +193,10 @@ export async function listCreatorStatementDocs(creatorId: string): Promise<State
       status: 'locked',
       approvedOn: 'Sep 15',
       lockedOn: 'Sep 17',
+      paidOn: 'Sep 18',
+      payoutMethod: 'PayPal',
+      payoutRef: 'AIC-PAY-2609-P',
+      basis: { period: 'August 1 to 31', finalSales: 2730.5, settlingSales: 0, notes: [] },
       lines: [
         { placement: 'manychat', rate: 12, base: 1215, amount: 145.8 },
         { placement: 'link-in-bio', rate: 10, base: 968, amount: 96.8 },
@@ -198,4 +221,39 @@ export async function getCreatorStats(
   _creatorId: string,
 ): Promise<{ clicks: number; finalSales: number; earnedMonth: string; earned: number }> {
   return { clicks: 2410, finalSales: 5495.16, earnedMonth: 'November', earned: 1206.8 };
+}
+
+/* "Dec 14" plus n days, in the statements' year */
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function addDays(day: string, n: number): string {
+  const [m, d] = day.split(' ');
+  const t = new Date(Date.UTC(2026, MON.indexOf(m), Number(d) + n));
+  return MON[t.getUTCMonth()] + ' ' + t.getUTCDate();
+}
+
+/** The creator's next payout, from their statements: the oldest one not yet paid. Agent D's stand-in for the Home
+    card (Lens pass R22). It reads paidOn and payoutMethod on a statement when the statements carry them (agent C's
+    paid fields); until then the settling statement is next. Paid 5 days after a statement locks. Returns stand-in data. */
+export async function getNextPayout(creatorId: string): Promise<NextPayout | null> {
+  const [docs, me] = await Promise.all([listCreatorStatementDocs(creatorId), getCreator(creatorId)]);
+  const all = docs as (StatementDoc & { paidOn?: string; payoutMethod?: string })[];
+  const tracksPaid = all.some((d) => d.paidOn);
+  const unpaid = all.filter((d) => (tracksPaid ? !d.paidOn : d.status === 'settling'));
+  const next = unpaid[unpaid.length - 1];
+  if (!next) return null;
+  const method = next.payoutMethod ?? all.find((d) => d.payoutMethod)?.payoutMethod ?? 'PayPal, ' + me.payoutEmail;
+  const base = { amount: next.total, method, statementId: next.id, month: next.month };
+  if (next.status === 'locked')
+    return {
+      ...base,
+      expectedOn: addDays(next.lockedOn ?? 'Dec 1', 5),
+      status: 'scheduled',
+      note: 'Locked ' + next.lockedOn + ', so this amount is final.',
+    };
+  return {
+    ...base,
+    expectedOn: addDays(next.lockAfter ?? 'Dec 14', 5),
+    status: 'settling',
+    note: 'Still settling, so the amount can change until it locks after ' + next.lockAfter + '.',
+  };
 }

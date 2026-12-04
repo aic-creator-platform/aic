@@ -5,8 +5,10 @@ import { useState, type ReactNode } from 'react';
 import { Img } from '@/components/media/Img';
 import { CheckedForm, FormConfirm } from '@/components/ui/Form';
 import { Icon } from '@/components/ui/Icon';
+import { Seg } from '@/components/ui/Seg';
+import { InviteLinks } from './InviteLinks';
 import { inviteCreators } from '@/lib/actions/forms';
-import type { InviteDraft } from '@/lib/types';
+import type { InviteDraft, InviteLink } from '@/lib/types';
 
 const initials = (name: string) =>
   name
@@ -16,7 +18,17 @@ const initials = (name: string) =>
 
 const NO_RULES = {};
 
-export function InviteCreatorsForm({ draft: d, head }: { draft: InviteDraft; head: ReactNode }) {
+export function InviteCreatorsForm({
+  draft: d,
+  head,
+  inviteLinks = [],
+}: {
+  draft: InviteDraft;
+  head: ReactNode;
+  /** reusable invite links for the campaign (Lens pass R14) */
+  inviteLinks?: InviteLink[];
+}) {
+  const [mode, setMode] = useState<'pick' | 'link'>('pick');
   const [picked, setPicked] = useState(() => new Set(d.candidates.filter((c) => c.picked).map((c) => c.handle)));
   const [q, setQ] = useState('');
   const n = picked.size;
@@ -24,7 +36,23 @@ export function InviteCreatorsForm({ draft: d, head }: { draft: InviteDraft; hea
   return (
     <CheckedForm rules={NO_RULES} method="dialog">
       {head}
-      <div className="m-dialog__body">
+      <div className="m-dialog__body m-inviteMode">
+        <Seg
+          label="How to invite"
+          value={mode}
+          onChange={setMode}
+          options={[
+            { value: 'pick', label: 'Pick creators' },
+            { value: 'link', label: 'Invite link' },
+          ]}
+        />
+      </div>
+      {mode === 'link' && (
+        <div className="m-dialog__body">
+          <InviteLinks links={inviteLinks} campaign={d.campaign} rates={d.rates} />
+        </div>
+      )}
+      <div className="m-dialog__body" hidden={mode !== 'pick'}>
         <label className="a-field -search -full">
           <span className="sr-only">Search creators</span>
           <Icon name="i-search" />
@@ -134,7 +162,7 @@ export function InviteCreatorsForm({ draft: d, head }: { draft: InviteDraft; hea
           </p>
         </div>
       </div>
-      <div className="m-dialog__foot">
+      <div className="m-dialog__foot" hidden={mode !== 'pick'}>
         <FormConfirm
           className="a-button -primary"
           dialog="invite-creators"

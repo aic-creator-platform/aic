@@ -16,13 +16,18 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
+import { flushSync } from 'react-dom';
+import { usePathname } from 'next/navigation';
 import { Img } from '@/components/media/Img';
 import { useSyncRetry } from '@/components/providers/ChromeProvider';
 import { useToast } from '@/components/providers/ToastProvider';
 import { Icon } from '@/components/ui/Icon';
 import { cx } from '@/lib/cx';
+import { TODAY } from '@/lib/range';
 import type { TableData } from '@/lib/types';
-import { avatar, cellText, formCell, linkCell, moneyCell, person, pill, placesCell } from './cells';
+import { csvValue } from '@/lib/client/files';
+import { useSearchParam } from '@/lib/hooks/useUrl';
+import { avatar, cellText, formCell, linkCell, moneyCell, person, pill, placeNames, placesCell } from './cells';
 import { RowSheet, type SheetConfig } from './RowSheets';
 import { RIGHT, UNSORTED, readSpec, rowId, slug, sortValue, type Col, type TableSpec } from './spec';
 import { useTableActive, useTableBox } from './TableBox';
@@ -120,9 +125,15 @@ export function DataTable(props: DataTableProps) {
         const p = box?.patches[key];
         const values = p ? head.map((h, i) => (h in p ? p[h] : r[i])) : r;
         const extraValue = extra ? (p?.[extra.head] ?? extra.value) : '';
-        return { key, ri, r, values, extra: extraValue, search: r.join(' ').toLowerCase(), noAction: !!p?.__noAction };
+        /* R19: "all three" placements match a ManyChat, Link-in-bio or Facebook bio button filter */
+        const places = cols
+          .filter((c) => c.type === 'places')
+          .map((c) => placeNames(r[c.i] ?? '').join(' '))
+          .join(' ');
+        const search = (r.join(' ') + ' ' + places).toLowerCase();
+        return { key, ri, r, values, extra: extraValue, search, noAction: !!p?.__noAction };
       }),
-    [spec, head, extra, tkey, box?.patches],
+    [spec, head, extra, tkey, box?.patches, cols],
   );
 
   const filterOf = (row: Row) => (spec.filter !== null ? row.values[spec.filter] : row.extra);
@@ -149,6 +160,48 @@ export function DataTable(props: DataTableProps) {
   }, [rows, sort, cols]);
 
   const visible = rows.filter(shown);
+
+  /* R18: a table that pages itself (pageSize) pages the sorted, filtered rows; ?page=2 opens the second page, and
+     a new filter or sort goes back to the first */
+  const pageParam = useSearchParam('page');
+  const size = props.pageSize ?? 0;
+  const sig = box ? box.query + '|' + box.chip + '|' + JSON.stringify(box.selects) + '|' + JSON.stringify(sort) : '';
+  const [pg, setPg] = useState<{ n: number; sig: string } | null>(null);
+  const shownOrdered = ordered.filter(shown);
+  const pages = size ? Math.max(1, Math.ceil(shownOrdered.length / size)) : 1;
+  const want = pg ? (pg.sig === sig ? pg.n : 0) : pageParam ? parseInt(pageParam, 10) - 1 || 0 : 0;
+  const page = Math.max(0, Math.min(pages - 1, want));
+  const onPage = new Set(size ? shownOrdered.slice(page * size, (page + 1) * size).map((r) => r.key) : []);
+  const inPage = (row: Row) => !size || onPage.has(row.key);
+
+  /* R23: on admin phones every wide table is a card list (name, key metric, status) unless it chose its cards */
+  const path = usePathname() ?? '';
+  const cards = useMemo(() => {
+    if (spec.cards.size > 0 || !path.startsWith('/admin') || props.heat || cols.length < 4) return spec.cards;
+    const metric =
+      cols.find((c) => c.type === 'money') ?? cols.find((c) => c.type === 'num' || c.type === 'settle') ?? null;
+    const status = cols.find((c) => c.type === 'pill') ?? null;
+    return new Set([cols[0].shown, metric?.shown, status?.shown, extra?.head].filter((x): x is string => !!x));
+  }, [spec.cards, path, props.heat, cols, extra]);
+
+  /* R35: heatmap columns, shaded by value against the largest cell */
+  const heat = useMemo(() => new Set(props.heat ? props.heat.split('|').map((h) => h.trim()) : []), [props.heat]);
+  const heatMax = useMemo(() => {
+    let m = 0;
+    rows.forEach((row) =>
+      cols.forEach((c) => {
+        if (!heat.has(c.shown)) return;
+        const v = csvValue(row.values[c.i] ?? '');
+        if (typeof v === 'number' && v > m) m = v;
+      }),
+    );
+    return m;
+  }, [rows, cols, heat]);
+  const heatOf = (col: Col, row: Row): number | null => {
+    if (!heat.has(col.shown) || !heatMax) return null;
+    const v = csvValue(row.values[col.i] ?? '');
+    return typeof v === 'number' ? v / heatMax : null;
+  };
   const selectable = !!props.select && !!box;
   const isSelected = (row: Row) => selectable && box!.selected.has(row.key);
   const picked = rows.filter(isSelected).length;
@@ -164,22 +217,38 @@ export function DataTable(props: DataTableProps) {
   /* what Export CSV writes: the shown columns, as the cells read on screen */
   const csv = useCallback(
     (selectedOnly: boolean) => {
-      const out: string[][] = [cols.map((c) => c.shown).concat(extra ? [extra.head] : [])];
+      /* R26: one row per record (every page), raw numbers, ISO dates, the sub line (a handle) in its own column
+         and Form as words ("up,flat,down") */
+      const year = +TODAY.slice(0, 4);
+      const subHead = spec.sub !== null ? head[spec.sub] : null;
+      const splitSub = (c: Col) =>
+        (c.type === 'person' || c.type === 'lead') && c === cols[0] && !!subHead && !cols.some((x) => x.i === spec.sub);
+      const out: string[][] = [
+        cols.flatMap((c) => (splitSub(c) ? [c.shown, subHead!] : [c.shown])).concat(extra ? [extra.head] : []),
+      ];
       const pick = selectedOnly ? ordered.filter((row) => box?.selected.has(row.key)) : ordered.filter(shown);
+      const FORM: Record<string, string> = { '1': 'up', '0': 'flat', '-1': 'down' };
       pick.forEach((row) => {
         const r = row.values;
         out.push(
           cols
-            .map((c) => {
+            .flatMap((c): string[] => {
               const v = c.i < r.length ? r[c.i] : '';
+              if (splitSub(c)) return [v.trim(), sub(r)];
+              if (c.type === 'money' || c.type === 'settle' || c.type === 'num') return [String(csvValue(v, year))];
+              if (c.type === 'form')
+                return [
+                  v.trim().startsWith('[') ? (v.match(/-?\d/g) || []).map((x) => FORM[x] ?? x).join(',') : v.trim(),
+                ];
               const joined = c.type === 'lead' ? spec.join[v.trim()] : undefined;
-              return cellText(c.type, v, {
+              const text = cellText(c.type, v, {
                 sub: c.type === 'person' || c.type === 'lead' ? sub(r) : undefined,
                 line: joined ? joined[1] : undefined,
                 linkbase: props.linkbase,
                 settleRow: spec.settlerow !== null && ['Settling', 'Settling pill'].includes(r[spec.settlerow].trim()),
                 toggleLabel: toggleLabel(c, r),
               });
+              return [c.type === 'link' || c.type === 'suffix' ? 'https://www.' + text : String(csvValue(text, year))];
             })
             .concat(extra ? [row.extra] : []),
         );
@@ -235,7 +304,7 @@ export function DataTable(props: DataTableProps) {
   const headCells: ReactNode[] = [];
   if (props.select)
     headCells.push(
-      <th key="sel" className="m-table__check" scope="col">
+      <th key="sel" className="m-table__check -stickCheck" scope="col">
         <input
           ref={selectAllRef}
           className="a-check"
@@ -252,7 +321,7 @@ export function DataTable(props: DataTableProps) {
       </th>,
     );
   cols.forEach((col, ci) => {
-    const cls = 'm-table__th -' + col.type + (RIGHT.has(col.type) ? ' -r' : '');
+    const cls = 'm-table__th -' + col.type + (RIGHT.has(col.type) ? ' -r' : '') + (ci === 0 ? ' -stick' : '');
     if (UNSORTED.has(col.type))
       headCells.push(
         <th key={ci} className={cls} scope="col">
@@ -310,6 +379,27 @@ export function DataTable(props: DataTableProps) {
         );
         const key = v.trim();
         const joined = spec.join[key];
+        /* R35: a row the join gives no product art (a new campaign) gets a branded tile with its initials */
+        const fallback = (line: string) => (
+          <span className="m-table__prod">
+            <span className="a-thumb m-table__thumb m-artTile" aria-hidden="true">
+              <span className="m-artTile__mark">
+                {key
+                  .split(/\s+/)
+                  .slice(0, 2)
+                  .map((w) => w[0]?.toUpperCase())
+                  .join('')}
+              </span>
+              <span className="m-artTile__name">{key}</span>
+            </span>
+            <span className="m-table__lead">
+              {name}
+              {line ? <small>{line}</small> : null}
+            </span>
+          </span>
+        );
+        if (props.join && (!joined || !(spec.photos[key] || joined[0] || '').trim()))
+          return fallback(joined ? joined[1] : '');
         if (!joined)
           return (
             <span className="m-table__lead">
@@ -409,7 +499,7 @@ export function DataTable(props: DataTableProps) {
     }
   };
 
-  const labelled = !!sheet || !!props.unit || spec.cards.size > 0;
+  const labelled = !!sheet || !!props.unit || cards.size > 0;
   const actionCell = (row: Row): ReactNode => {
     const a = spec.action;
     if (!a) return null;
@@ -461,7 +551,8 @@ export function DataTable(props: DataTableProps) {
     <div
       className={cx(
         'm-table',
-        spec.cards.size > 0 && '-cards',
+        cards.size > 0 && '-cards',
+        size > 0 && '-paged',
         scroll.measured && scroll.wide && 'is-wide',
         scroll.measured && scroll.end && 'is-end',
       )}
@@ -479,7 +570,7 @@ export function DataTable(props: DataTableProps) {
                 <TableRow
                   key={row.key}
                   id={rowId(spec, props, row.r)}
-                  hidden={!shown(row)}
+                  hidden={!shown(row) || !inPage(row)}
                   selected={isSelected(row)}
                   sheet={!!sheet}
                   onOpen={(opener) => openSheet(row.key, opener)}
@@ -489,7 +580,7 @@ export function DataTable(props: DataTableProps) {
                   {(refs) => (
                     <>
                       {props.select && (
-                        <td className="m-table__check">
+                        <td className="m-table__check -stickCheck">
                           <input
                             className="a-check"
                             type="checkbox"
@@ -502,15 +593,25 @@ export function DataTable(props: DataTableProps) {
                       {cols.map((col, ci) => (
                         <td
                           key={ci}
-                          className={'-' + col.type + (RIGHT.has(col.type) ? ' -r' : '')}
+                          className={cx(
+                            '-' + col.type,
+                            RIGHT.has(col.type) && '-r',
+                            ci === 0 && '-stick',
+                            heatOf(col, row) !== null && '-heat',
+                          )}
+                          style={
+                            heatOf(col, row) !== null
+                              ? ({ '--heat': (0.06 + 0.6 * heatOf(col, row)!).toFixed(3) } as React.CSSProperties)
+                              : undefined
+                          }
                           data-label={labelled ? col.shown : undefined}
-                          data-card={spec.cards.has(col.shown) ? '' : undefined}
+                          data-card={cards.has(col.shown) ? '' : undefined}
                         >
                           {cell(col, row, false, refs)}
                         </td>
                       ))}
                       {extra && (
-                        <td className="-pill" data-card={spec.cards.has(extra.head) ? '' : undefined}>
+                        <td className="-pill" data-card={cards.has(extra.head) ? '' : undefined}>
                           {pill(row.extra)}
                         </td>
                       )}
@@ -533,6 +634,42 @@ export function DataTable(props: DataTableProps) {
           </>
         )}
       </p>
+      {size && shownOrdered.length > size ? (
+        <div className="m-pager">
+          <span>
+            {page * size + 1 + ' to ' + Math.min((page + 1) * size, shownOrdered.length) + ' of ' + shownOrdered.length}
+          </span>
+          <span className="m-pager__btns">
+            {/* at either end the pressed button turns disabled, so focus moves to the other one */}
+            <button
+              className="a-button -secondary -sm"
+              type="button"
+              disabled={page === 0}
+              onClick={(e) => {
+                const self = e.currentTarget;
+                const other = self.nextElementSibling as HTMLButtonElement | null;
+                flushSync(() => setPg({ n: page - 1, sig }));
+                if (self.disabled) other?.focus();
+              }}
+            >
+              Previous
+            </button>
+            <button
+              className="a-button -secondary -sm"
+              type="button"
+              disabled={page >= pages - 1}
+              onClick={(e) => {
+                const self = e.currentTarget;
+                const other = self.previousElementSibling as HTMLButtonElement | null;
+                flushSync(() => setPg({ n: page + 1, sig }));
+                if (self.disabled) other?.focus();
+              }}
+            >
+              Next
+            </button>
+          </span>
+        </div>
+      ) : null}
       {props.caption ? <p className="m-table__caption u-note">{props.caption}</p> : null}
       {sheet && (
         <RowSheet

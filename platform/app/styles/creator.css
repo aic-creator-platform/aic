@@ -1,0 +1,810 @@
+/* AIC Creator Platform: creator styles (Lens simplification pass, 4 Dec). Loaded after globals.css, so rules here win at equal specificity. */
+
+/* ==== Home: setup checklist, KPI row, next payout (R22) ==== */
+.m-setup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem 2.4rem;
+  margin-top: 1.6rem;
+  padding: 1.2rem 1.6rem;
+}
+.m-setup__head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8rem;
+  font-size: var(--t-body);
+  font-weight: var(--w-mid);
+  line-height: 2.4rem;
+}
+.m-setup__head small {
+  color: var(--c-text-3);
+  font-size: var(--t-meta);
+  font-weight: var(--w-text);
+}
+.m-setup__steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 2rem;
+  list-style: none;
+}
+.m-setup__steps li {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  color: var(--c-text-3);
+  font-size: var(--t-small);
+  line-height: 2rem;
+}
+.m-setup__dot {
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  flex: none;
+  border: 1.5px solid var(--c-field);
+  border-radius: 50%;
+}
+.m-setup__steps .is-done .m-setup__dot {
+  border-color: var(--c-final);
+  background: var(--c-final);
+  color: var(--c-white);
+}
+.m-setup__dot .a-svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.m-setup__steps .is-fix .m-setup__dot {
+  border-color: var(--c-settle-line);
+  background: var(--c-settle-tint);
+}
+.m-setup__steps .is-fix .a-link {
+  font-weight: var(--w-mid);
+}
+
+.o-creatorKpis {
+  display: grid;
+  gap: 1.6rem;
+  margin-top: 1.6rem;
+}
+.o-creatorKpis > * {
+  min-width: 0;
+}
+.m-kpiRow {
+  padding: 1.4rem 1.6rem 1.6rem;
+}
+.m-kpiRow__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.8rem;
+  color: var(--c-text-2);
+  font-size: var(--t-body);
+  line-height: 2.4rem;
+}
+.m-kpiRow__head small {
+  color: var(--c-text-3);
+  font-size: var(--t-meta);
+}
+.m-kpiRow__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.4rem 1.6rem;
+  margin-top: 1.2rem;
+}
+.m-kpiRow__grid > div {
+  min-width: 0;
+}
+.m-kpiRow__grid dt,
+.m-campPerf__grid dt {
+  color: var(--c-text-3);
+  font-size: var(--t-label);
+  line-height: 2rem;
+}
+.m-kpiRow__grid dd,
+.m-campPerf__grid dd {
+  margin-top: 0.2rem;
+  font-size: var(--t-kpi);
+  font-weight: var(--w-display);
+  letter-spacing: var(--track-figure);
+  line-height: 3.2rem;
+  font-variant-numeric: tabular-nums;
+}
+.m-kpiRow__grid small,
+.m-campPerf__grid small {
+  display: block;
+  color: var(--c-text-3);
+  font-size: var(--t-meta);
+  line-height: 1.8rem;
+}
+.m-payout {
+  display: flex;
+  flex-direction: column;
+  padding: 1.4rem 1.6rem 1.6rem;
+}
+.m-payout__amt {
+  margin-top: 0.6rem;
+  font-size: var(--t-kpi);
+  font-weight: var(--w-display);
+  letter-spacing: var(--track-figure);
+  line-height: 3.2rem;
+}
+.m-payout__kv {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.2rem 1.6rem;
+  margin-top: 1rem;
+  font-size: var(--t-small);
+  line-height: 2rem;
+}
+.m-payout__kv > div {
+  display: contents;
+}
+.m-payout__kv dt {
+  color: var(--c-text-3);
+}
+.m-payout__kv dd {
+  overflow-wrap: anywhere;
+}
+.m-payout__note {
+  margin-top: auto;
+  padding-top: 1rem;
+  color: var(--c-text-3);
+  font-size: var(--t-meta);
+  line-height: 1.8rem;
+}
+@media (min-width: 641px) {
+  .m-kpiRow__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1025px) {
+  .o-creatorKpis {
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    margin-top: 1.6rem;
+  }
+  .t-creator .o-creatorKpis + .o-creatorGrid {
+    margin-top: 1.6rem;
+  }
+}
+
+/* ==== Campaigns list (R21) ==== */
+.o-campList {
+  margin-top: 2.4rem;
+}
+.o-campList__title {
+  color: var(--c-text-2);
+  font-size: var(--t-body);
+  font-weight: var(--w-mid);
+  line-height: 2.4rem;
+}
+.o-campList__grid {
+  display: grid;
+  gap: 1.2rem;
+  margin-top: 1rem;
+  list-style: none;
+}
+.m-campCard {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  padding: 1.2rem 1.4rem 1.2rem 1.2rem;
+  color: inherit;
+  text-decoration: none;
+}
+.m-campCard:hover {
+  background: var(--c-wash);
+}
+.m-campCard:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+}
+.m-campCard__img.a-thumb {
+  width: 5.6rem;
+  height: 5.6rem;
+}
+.m-campCard__what {
+  flex: 1;
+  min-width: 0;
+}
+.m-campCard__name {
+  display: block;
+  font-size: var(--t-section);
+  line-height: 2.6rem;
+}
+.m-campCard__what small {
+  display: block;
+  color: var(--c-text-3);
+  font-size: var(--t-label);
+  line-height: 2rem;
+}
+.m-campCard__what .m-campCard__line {
+  color: var(--c-text-2);
+}
+.m-campCard.-ended .m-campCard__img {
+  filter: grayscale(0.6);
+  opacity: 0.8;
+}
+.m-campCard__chev {
+  flex: none;
+  color: var(--c-text-3);
+}
+@media (min-width: 900px) {
+  .o-campList__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ==== Campaign page (R21) ==== */
+.o-campHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.2rem 1.6rem;
+  margin-top: 0.8rem;
+}
+.o-campHead__img {
+  width: 8rem;
+  height: 8rem;
+  flex: none;
+  border-radius: var(--r-md);
+  object-fit: cover;
+  outline: 1px solid rgb(var(--ink) / 0.12);
+  outline-offset: -1px;
+}
+.o-campHead__what {
+  flex: 1;
+  min-width: 0;
+}
+.o-campHead__brand {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--c-text-2);
+  font-size: var(--t-small);
+  line-height: 2.2rem;
+}
+.o-campHead__meta {
+  color: var(--c-text-3);
+  font-size: var(--t-small);
+  line-height: 2rem;
+}
+.o-campHead__cta {
+  flex: none;
+}
+.o-campPage {
+  display: grid;
+  gap: 1.6rem;
+  margin-top: 2rem;
+}
+.o-campPage > *,
+.o-campPage__main,
+.o-campPage__side {
+  display: grid;
+  gap: 1.6rem;
+  align-content: start;
+  min-width: 0;
+}
+@media (min-width: 1025px) {
+  .o-campPage {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 2.4rem;
+  }
+  .o-campPage__side {
+    position: sticky;
+    top: calc(var(--top-h) + 1.6rem);
+  }
+}
+.m-campNote {
+  padding: 0.4rem 1.2rem 1.2rem;
+  color: var(--c-text-3);
+  font-size: var(--t-small);
+  line-height: 2rem;
+}
+.m-campBrief {
+  padding: 1.6rem;
+}
+.m-campBrief__title {
+  font-size: var(--t-section);
+  line-height: 2.8rem;
+}
+.m-campBrief__text {
+  margin-top: 0.6rem;
+  color: var(--c-text-2);
+  font-size: var(--t-body);
+  line-height: 2.4rem;
+  max-width: 62ch;
+}
+.m-campBrief__sub {
+  margin-top: 1.8rem;
+  color: var(--c-text-3);
+  font-size: var(--t-micro);
+  font-weight: var(--w-strong);
+  letter-spacing: var(--track-caps);
+  line-height: 1.8rem;
+  text-transform: uppercase;
+}
+.m-campBrief__rules {
+  display: grid;
+  gap: 0 2.4rem;
+}
+@media (min-width: 641px) {
+  .m-campBrief__rules {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.m-campRules,
+.m-campList {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+  list-style: none;
+  font-size: var(--t-small);
+  line-height: 2rem;
+}
+.m-campRules li {
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr);
+  gap: 0.8rem;
+}
+.m-campRules .a-svg {
+  width: 1.6rem;
+  height: 1.6rem;
+  margin-top: 0.2rem;
+}
+.m-campRules.-do .a-svg {
+  color: var(--c-final);
+}
+.m-campRules.-dont .a-svg {
+  color: var(--c-adjust);
+}
+.m-campList li {
+  position: relative;
+  padding-left: 2.4rem;
+}
+.m-campList li::before {
+  content: '';
+  position: absolute;
+  top: 0.8rem;
+  left: 0.5rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--c-text-3);
+}
+.m-campFiles {
+  margin-top: 0.6rem;
+  list-style: none;
+}
+.m-campFiles__row {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 0.8rem 0;
+  color: inherit;
+  text-decoration: none;
+}
+.m-campFiles li + li .m-campFiles__row {
+  border-top: 1px solid var(--c-line-soft);
+}
+.m-campFiles__name {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--t-small);
+  line-height: 2rem;
+}
+.m-campFiles__name small {
+  display: block;
+  color: var(--c-text-3);
+  font-size: var(--t-meta);
+  line-height: 1.6rem;
+}
+.m-campPay,
+.m-campPerf {
+  padding: 1.4rem 1.6rem 1.6rem;
+}
+.m-campPay__rates {
+  margin-top: 0.6rem;
+}
+.m-campPay__rates > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  padding: 0.8rem 0;
+  font-size: var(--t-body);
+  line-height: 2.4rem;
+}
+.m-campPay__rates > div + div {
+  border-top: 1px solid var(--c-line-soft);
+}
+.m-campPay__rates dt {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.m-campPay__rates dd {
+  font-variant-numeric: tabular-nums;
+}
+.m-campPerf__period {
+  color: var(--c-text-3);
+  font-size: var(--t-meta);
+  line-height: 1.8rem;
+}
+.m-campPerf__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.4rem 1.6rem;
+  margin-top: 1.2rem;
+}
+.m-campPerf__more {
+  display: inline-block;
+  margin-top: 1.4rem;
+  font-size: var(--t-small);
+}
+
+/* ==== Link tools (R31): full URL on tap, Share, Ended disclosure ==== */
+.m-linkRow:has(.m-linkRow__share) {
+  grid-template-columns: 2.8rem minmax(0, 1fr) auto auto;
+}
+.t-app .m-linkRow__share {
+  height: 4.4rem;
+  padding: 0 1.4rem;
+  gap: 0.6rem;
+}
+.m-linkRow__share .a-svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+.m-linkRow__urlBtn {
+  display: block;
+  width: 100%;
+  margin-top: 0.4rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.m-linkRow__urlBtn .m-linkRow__url {
+  display: block;
+  margin-top: 0;
+}
+.m-linkRow__urlBtn:hover .m-linkRow__url {
+  background: var(--c-fill);
+}
+.m-linkRow__urlBtn:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+  border-radius: var(--r-xs);
+}
+.m-linkRow__url.-full {
+  padding: 0.4rem 0.8rem;
+  line-height: 2rem;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+@media (max-width: 640px) {
+  /* phone: Share drops under the link, full width, so Copy keeps its big target */
+  .m-linkRow:has(.m-linkRow__share) {
+    grid-template-columns: 2.8rem minmax(0, 1fr) auto;
+  }
+  .t-app .m-linkRow__share {
+    grid-column: 2 / -1;
+    justify-self: start;
+    height: 3.6rem;
+  }
+}
+.m-linkGroup__camp {
+  color: inherit;
+  text-decoration: none;
+}
+.m-linkGroup__camp:hover {
+  color: var(--c-accent-ink);
+}
+.m-endedLinks {
+  display: grid;
+  gap: 1.6rem;
+}
+.m-endedLinks__sum {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 1.2rem 1.6rem;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-md);
+  background: var(--c-white);
+  font-size: var(--t-body);
+  line-height: 2.4rem;
+  cursor: pointer;
+  list-style: none;
+}
+.m-endedLinks__sum::-webkit-details-marker {
+  display: none;
+}
+.m-endedLinks__sum::before {
+  content: '';
+  align-self: center;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: 0.4rem;
+  border-right: 1.5px solid var(--c-text-3);
+  border-bottom: 1.5px solid var(--c-text-3);
+  transform: rotate(-45deg);
+  transition: transform var(--d-nav) var(--ease-nav);
+}
+.m-endedLinks[open] > .m-endedLinks__sum::before {
+  transform: rotate(45deg);
+}
+.m-endedLinks__sum small {
+  color: var(--c-text-3);
+  font-size: var(--t-label);
+}
+.m-endedLinks__sum:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+/* ==== Instagram and Facebook connections (R13) ==== */
+.m-conn {
+  list-style: none;
+}
+.m-conn__row {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 1.2rem 0;
+}
+.m-conn__row + .m-conn__row {
+  border-top: 1px solid var(--c-line-soft);
+}
+.m-conn__glyph {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: var(--r-sm);
+  background: var(--c-fill);
+  color: var(--c-text);
+}
+.m-conn__glyph .a-svg {
+  width: 2rem;
+  height: 2rem;
+}
+.m-conn__main {
+  min-width: 0;
+}
+.m-conn__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  font-size: var(--t-body);
+  line-height: 2.4rem;
+}
+.m-conn__meta {
+  color: var(--c-text-3);
+  font-size: var(--t-label);
+  line-height: 2rem;
+}
+.t-app .m-conn__act,
+.m-conn__act {
+  height: 4.4rem;
+  padding: 0 1.6rem;
+}
+.m-conn__act.-sm {
+  height: 3.6rem;
+}
+.m-conn__foot {
+  margin-top: 0.4rem;
+  color: var(--c-text-3);
+  font-size: var(--t-meta);
+  line-height: 1.8rem;
+}
+@media (max-width: 640px) {
+  .m-conn__row {
+    grid-template-columns: 4rem minmax(0, 1fr);
+  }
+  .m-conn__act {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+.m-creatorCard__conn {
+  margin-top: 1.6rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid var(--c-line-soft);
+}
+.m-creatorCard__conn .m-conn__row {
+  grid-template-columns: 3.2rem minmax(0, 1fr);
+}
+.m-creatorCard__conn .m-conn__glyph {
+  width: 3.2rem;
+  height: 3.2rem;
+}
+.m-creatorCard__conn .m-conn__act {
+  grid-column: 2;
+  justify-self: start;
+}
+.m-connSheet {
+  max-width: 46rem;
+}
+.m-connSheet__lead {
+  color: var(--c-text-2);
+  font-size: var(--t-body);
+  line-height: 2.4rem;
+}
+.m-connSheet__sub {
+  margin-top: 1.6rem;
+  color: var(--c-text-3);
+  font-size: var(--t-micro);
+  font-weight: var(--w-strong);
+  letter-spacing: var(--track-caps);
+  line-height: 1.8rem;
+  text-transform: uppercase;
+}
+.m-connSheet__list {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+  list-style: none;
+  font-size: var(--t-small);
+  line-height: 2rem;
+}
+.m-connSheet__list li {
+  position: relative;
+  padding-left: 2.4rem;
+}
+.m-connSheet__list li::before {
+  position: absolute;
+  left: 0.2rem;
+  font-weight: var(--w-strong);
+}
+.m-connSheet__list.-yes li::before {
+  content: '✓';
+  color: var(--c-final);
+}
+.m-connSheet__list.-no li::before {
+  content: '×';
+  color: var(--c-adjust);
+}
+.m-connSheet__note {
+  margin-top: 1.6rem;
+}
+
+/* ==== Invite links in the Invite creators dialog, and the invite page's facts (R14) ==== */
+.m-inviteMode {
+  padding-bottom: 0;
+}
+.m-inviteLinks__new {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  gap: 1.2rem;
+  margin-top: 1.4rem;
+  align-items: end;
+}
+.m-inviteLinks__tpl {
+  grid-column: 1 / -1;
+}
+.m-inviteLinks__create {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+.m-inviteLinks__list {
+  margin-top: 1.6rem;
+  border-top: 1px solid var(--c-line);
+  list-style: none;
+}
+.m-inviteLinks__row {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 1.2rem 0;
+  border-bottom: 1px solid var(--c-line-soft);
+}
+.m-inviteLinks__main {
+  flex: 1;
+  min-width: 0;
+}
+.m-inviteLinks__url {
+  overflow: hidden;
+  font-size: var(--t-small);
+  line-height: 2rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.m-inviteLinks__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 1.2rem;
+  color: var(--c-text-2);
+  font-size: var(--t-label);
+  line-height: 2rem;
+}
+.m-inviteLinks__used {
+  position: relative;
+  width: 6rem;
+  height: 0.6rem;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--c-fill);
+}
+.m-inviteLinks__bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--c-accent-ink);
+}
+.m-inviteLinks__tplLine {
+  color: var(--c-text-3);
+  font-size: var(--t-meta);
+  line-height: 1.8rem;
+}
+.m-inviteLinks__acts {
+  display: flex;
+  flex: none;
+  gap: 0.6rem;
+}
+.m-inviteLinks__row.is-revoked .m-inviteLinks__main {
+  opacity: 0.6;
+}
+.m-inviteFacts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.2rem;
+  margin-top: 1.6rem;
+  padding: 1.2rem 1.4rem;
+  border-radius: var(--r-sm);
+  background: var(--c-side);
+}
+.m-inviteFacts dt {
+  color: var(--c-text-3);
+  font-size: var(--t-meta);
+  line-height: 1.8rem;
+}
+.m-inviteFacts dd {
+  font-size: var(--t-body);
+  line-height: 2.2rem;
+}
+.m-inviteList {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+  padding-left: 2rem;
+  color: var(--c-text-2);
+  font-size: var(--t-body);
+  line-height: 2.2rem;
+}
+.m-inviteCard__rates.m-inviteRetainer {
+  margin-top: -0.8rem;
+}
+.m-inviteRetainer dt {
+  padding-left: 0.2rem;
+}
+.m-inviteMode .a-seg {
+  --n: 2;
+}
+.m-dialog__foot[hidden] {
+  display: none;
+}
+.m-inviteList li {
+  list-style: disc;
+}
+@media (max-width: 640px) {
+  .o-campHead__img {
+    width: 6.4rem;
+    height: 6.4rem;
+  }
+  .o-campHead__cta {
+    order: 3;
+    flex: 1 1 100%;
+  }
+}
+.m-campPerf .m-campNote {
+  padding: 0.6rem 0 0;
+}

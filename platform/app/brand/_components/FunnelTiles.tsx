@@ -30,7 +30,7 @@ export function FunnelTiles({
   onMetric: (m: Metric) => void;
 }) {
   return (
-    <div className="m-kpiStrip" role="group" aria-label="Choose what the chart shows">
+    <div className="m-kpiStrip s-kpis" role="group" aria-label="Choose what the chart shows">
       {FUNNEL.map((t) => {
         const tot = o.totals(t.m);
         const v = o.valueFor(t.m, view);
@@ -39,16 +39,16 @@ export function FunnelTiles({
         return (
           <button
             key={t.m}
-            className={cx('m-kpi', !clicks && (view !== 'final' || o.range < 30) && 'is-noDelta')}
+            className={cx('m-kpi s-kpi', !clicks && (view !== 'final' || o.range < 30) && 'is-noDelta')}
             type="button"
             aria-pressed={t.m === metric ? 'true' : 'false'}
             onClick={() => onMetric(t.m)}
           >
             <span className="m-kpi__top">
-              <span className="m-kpi__label">{t.label}</span>
+              <span className="m-kpi__label s-kpi__label">{t.label}</span>
               <Delta pct={o.change(t.m)} days={o.range} />
             </span>
-            <span className="m-kpi__value">
+            <span className="m-kpi__value s-kpi__value">
               {view === 'projected' && !clicks ? (
                 <>
                   <span className="a-amount__est">about </span>

@@ -12,7 +12,8 @@ import {
   listBrands,
 } from './admin';
 import { getReportingPeriod } from './public';
-import { ROUTES } from '@/lib/routes';
+import { STANDIN_ACCOUNT } from './accounts';
+import { ROUTES, creatorCampaignRoute } from '@/lib/routes';
 import { column, countBy } from '@/lib/tables';
 import type {
   AdminChromeData,
@@ -40,8 +41,14 @@ export async function listNotifications(role: 'admin' | 'brand' | 'creator'): Pr
     admin: [
       {
         title: 'Celia Bramwell applied',
-        body: 'Instagram 31.4K, TikTok 12.9K. Shares links in ManyChat and link-in-bio.',
+        body: 'Instagram 31.4K, Facebook 12.9K. Shares links in ManyChat and link-in-bio.',
         href: r.adminApplications,
+        unread: true,
+      },
+      {
+        title: "Imani Brooks's Facebook connection expired",
+        body: 'Her followers and posts stopped updating on Nov 28. She has been asked to reconnect.',
+        href: r.adminCreator,
         unread: true,
       },
       {
@@ -79,6 +86,12 @@ export async function listNotifications(role: 'admin' | 'brand' | 'creator'): Pr
     ],
     creator: [
       {
+        title: 'Reconnect your Facebook Page',
+        body: 'Your Facebook login expired on Nov 28, so your followers stopped updating. It takes under a minute.',
+        href: r.creatorAccounts,
+        unread: true,
+      },
+      {
         title: 'Purchase attributed to your ManyChat link',
         body: 'Vitamin C serum, 2 units. $6.96 commission, settling, day 3 of 14.',
         href: r.creator,
@@ -114,7 +127,12 @@ export async function getAdminChrome(): Promise<AdminChromeData> {
   ]);
   const apps = countBy(applications, 'Status');
   return {
-    me: { name: 'Talia Brennan', sub: 'talia@aic.example', initials: 'TB' },
+    /* the stand-in signed-in admin (lib/data/accounts.ts); the chrome shows the real one from the session */
+    me: {
+      name: STANDIN_ACCOUNT.admin.name,
+      sub: STANDIN_ACCOUNT.admin.email,
+      initials: STANDIN_ACCOUNT.admin.initials,
+    },
     brands: column(brands, 'Brand')
       .slice()
       .sort()
@@ -122,6 +140,15 @@ export async function getAdminChrome(): Promise<AdminChromeData> {
         name,
         href: name === 'Haverly Skin' ? ROUTES.adminBrand : ROUTES.adminBrands + '#' + slug(name),
       })),
+    campaigns: campaigns.rows.map((r) => ({
+      name: r[0],
+      brand: r[1],
+      status: r[7],
+      href:
+        r[1] === 'Haverly Skin'
+          ? ROUTES.brandCampaigns + '?as=admin#' + slug(r[0])
+          : ROUTES.adminCampaigns + '#' + slug(r[0]),
+    })),
     counts: {
       brands: brands.rows.length,
       creators: creators.all,
@@ -158,7 +185,8 @@ export async function getBrandChrome(brandId: string): Promise<BrandChromeData> 
       { label: 'Top creators', group: 'Creators', titles: ['Imani Brooks', 'Sadie Quinn', 'Marcus Webb'] },
     ]),
     notes,
-    me: { name: 'Nathan Ellery', sub: brand.name, photo: 'people/person-black-jacket.jpg' },
+    /* the stand-in signed-in brand user (lib/data/accounts.ts); the chrome shows the real one from the session */
+    me: { name: STANDIN_ACCOUNT.brand.name, sub: brand.name, initials: STANDIN_ACCOUNT.brand.initials },
     days: period.days,
     finalDays: period.finalDays,
   };
@@ -181,12 +209,12 @@ export async function getCreatorChrome(creatorId: string): Promise<CreatorChrome
         .map((g) => ({
           name: g.campaign,
           sub: g.brand + ', ends ' + g.endsOn,
-          href: ROUTES.creatorLinks + '#' + g.campaignId,
+          href: creatorCampaignRoute(g.campaignId),
         })),
       ...invites.map((i) => ({
         name: i.campaign,
         sub: i.brand + ', invite',
-        href: ROUTES.invite + '#' + i.campaignId,
+        href: creatorCampaignRoute(i.campaignId),
       })),
     ],
     syncedAgo: '4 min ago',

@@ -121,15 +121,14 @@ test.describe('chrome', () => {
       await expect(page).toHaveURL(/\/creator\/statements$/);
     });
 
-    test('the drawer opens, traps Esc and returns focus', async ({ page }) => {
-      await page.goto('/brand/links');
-      const opener = page.getByRole('button', { name: 'Open navigation' });
-      await opener.click();
-      await expect(page.locator('aside.o-appSide')).toHaveClass(/is-open/);
-      await expect(page.getByRole('button', { name: 'Close navigation' })).toBeFocused();
-      await page.keyboard.press('Escape');
-      await expect(page.locator('aside.o-appSide')).not.toHaveClass(/is-open/);
-      await expect(opener).toBeFocused();
+    test('the section tabs scroll sideways and keep the lit tab in view', async ({ page }) => {
+      await page.goto('/admin/statements');
+      const row = page.locator('.o-tabs__row');
+      const lit = row.locator('.o-tabs__tab.is-on');
+      await expect(lit).toHaveText('Money');
+      await expect(lit).toBeInViewport();
+      expect(await row.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+      await expect(page.locator('.o-subTabs [aria-current="page"]')).toHaveText('Statements and payouts');
     });
 
     test('the public menu opens and closes on Esc', async ({ page }) => {
@@ -145,13 +144,47 @@ test.describe('chrome', () => {
 
   test('search panel finds a creator', async ({ page }) => {
     await page.goto('/brand/placements');
-    await page.locator('.o-appTop__search').click();
+    await page.locator('.o-bar__search').click();
     await expect(page.locator('#panel-search input')).toBeFocused();
     await page.keyboard.type('imani');
     await expect(page.locator('#panel-search')).toContainText('Imani Brooks');
     await page.keyboard.press('Escape');
     await expect(page.locator('#panel-search')).toBeHidden();
-    await expect(page.locator('.o-appTop__search')).toBeFocused();
+    await expect(page.locator('.o-bar__search')).toBeFocused();
+  });
+
+  test('Ctrl K opens search from anywhere', async ({ page }) => {
+    await page.goto('/admin/creators');
+    await page.keyboard.press('Control+k');
+    await expect(page.locator('#panel-search input')).toBeFocused();
+  });
+
+  test('section tabs and sub tabs move inside the app', async ({ page }) => {
+    await page.goto('/admin');
+    const tabs = page.locator('nav.o-tabs');
+    await expect(tabs.locator('.is-on')).toHaveText('Overview');
+    await tabs.getByRole('link', { name: 'Creators' }).click();
+    await expect(page).toHaveURL(/\/admin\/creators$/);
+    await expect(tabs.locator('.is-on')).toHaveText('Creators');
+    await page
+      .locator('.o-subTabs')
+      .getByRole('link', { name: /Applications/ })
+      .click();
+    await expect(page).toHaveURL(/\/admin\/applications/);
+    await expect(tabs.locator('.is-on')).toHaveText('Creators');
+    await expect(page.locator('.o-subTabs [aria-current="page"]')).toContainText('Applications');
+  });
+
+  test('the brand switcher finds a campaign by name', async ({ page }) => {
+    await page.goto('/admin');
+    await page.getByRole('button', { name: /Switch brand/ }).click();
+    await expect(page.locator('#space-switch input')).toBeFocused();
+    await page.keyboard.type('cozy');
+    const items = page.locator('#space-switch .o-bar__item:not(.-add)');
+    await expect(items).toHaveCount(1);
+    await expect(items.first()).toContainText('Cozy corners');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#space-switch')).toBeHidden();
   });
 
   test('tabs move with arrow keys', async ({ page }) => {

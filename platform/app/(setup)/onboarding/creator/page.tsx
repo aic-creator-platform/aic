@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
-import { SocialAccounts } from '@/components/partials/SocialAccounts';
+import { SocialConnections } from '@/components/partials/SocialConnections';
 import { CheckedInput, FieldError } from '@/components/ui/Form';
 import { Icon } from '@/components/ui/Icon';
 import { StepForm, StepItem, StepSr, StepView, Steps } from '@/components/ui/Steps';
 import { createCreatorAccount, saveCreatorAccounts, saveCreatorPayout } from '@/lib/actions/forms';
 import { getCampaignInvite } from '@/lib/data';
+import { ROUTES } from '@/lib/routes';
 import type { PlacementKind } from '@/lib/types';
 import { PickedLinkRow } from './_components/PickedLinkRow';
 
@@ -98,7 +99,7 @@ export default async function Page() {
                   Your profile
                 </h2>
                 <p className="o-auth__lead">
-                  Add the accounts you post from, so the team knows where your links will go.
+                  Connect the accounts you post from. Your followers then update on their own.
                 </p>
                 <StepForm className="o-auth__fields" next="placements" action={saveCreatorAccounts}>
                   <div className="a-field">
@@ -107,10 +108,15 @@ export default async function Page() {
                     </label>
                     <input className="a-input" id="cp-name" name="display_name" type="text" />
                   </div>
-                  <fieldset className="a-field">
-                    <legend className="a-field__label">Social accounts</legend>
-                    <SocialAccounts />
-                  </fieldset>
+                  <div className="a-field">
+                    <p className="a-field__label">Your accounts</p>
+                    <SocialConnections
+                      connections={[
+                        { platform: 'Instagram', status: 'not-connected' },
+                        { platform: 'Facebook', status: 'not-connected' },
+                      ]}
+                    />
+                  </div>
                   <div className="a-field">
                     <label className="a-field__label" htmlFor="cp-pay">
                       Payout email
@@ -181,7 +187,7 @@ export default async function Page() {
                   ))}
                 </ul>
                 <div className="o-onboard__pin">
-                  <a className="a-button -primary -block" href="/creator">
+                  <a className="a-button -primary -block" href={ROUTES.creator}>
                     Go to your dashboard
                   </a>
                 </div>

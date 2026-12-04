@@ -232,7 +232,9 @@ export async function listReportRecipients(_brandId: string): Promise<TableData>
 
 /** The brand's team (settings, and the admin's brand detail). Returns stand-in data. */
 export async function listBrandTeam(_brandId: string): Promise<TableData> {
-  return copyTable('Admin: brand detail, Haverly Skin (admin-brand.html) / Team tab');
+  const t = copyTable('Admin: brand detail, Haverly Skin (admin-brand.html) / Team tab');
+  /* Ana Ruiz signs in for Haverly Skin (lib/data/accounts.ts) */
+  return { ...t, rows: [['Ana Ruiz', 'ana@haverly.example', 'Just now'], ...t.rows] };
 }
 
 /** The top bar search index for a role. Returns stand-in data. */

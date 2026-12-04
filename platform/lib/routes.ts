@@ -35,6 +35,8 @@ export const ROUTES = {
   adminUsers: '/admin/users',
   adminSync: '/admin/sync',
   adminSettings: '/admin/settings',
+  adminMedia: '/admin/media',
+  adminAudit: '/admin/audit',
   brand: '/brand',
   brandCampaigns: '/brand/campaigns',
   brandCreators: '/brand/creators',
@@ -42,8 +44,15 @@ export const ROUTES = {
   brandLinks: '/brand/links',
   brandReports: '/brand/reports',
   brandSettings: '/brand/settings',
+  brandMedia: '/brand/media',
   creator: '/creator',
   creatorLinks: '/creator/links',
   creatorStatements: '/creator/statements',
   creatorProfile: '/creator/profile',
+  creatorAccounts: '/creator/accounts',
+  creatorMedia: '/creator/media',
+  creatorCampaigns: '/creator/campaigns',
 } as const;
+
+/** One creator campaign page (/creator/campaigns/winter-glow). */
+export const creatorCampaignRoute = (campaignId: string) => ROUTES.creatorCampaigns + '/' + campaignId;

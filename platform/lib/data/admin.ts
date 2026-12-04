@@ -20,7 +20,12 @@ export async function listBrands(): Promise<TableData> {
 export async function listCreators(view: 'all' | 'invited' | 'applied' = 'all'): Promise<TableData> {
   if (view === 'invited') return copyTable('Admin: creators (admin-creators.html) / Invited chip');
   if (view === 'applied') return copyTable('Admin: applications (admin-applications.html) / Chips');
-  return copyTable('Admin: creators (admin-creators.html) / All, page 1');
+  const t = copyTable('Admin: creators (admin-creators.html) / All, page 1');
+  /* Imani Brooks signs in as imani@mail.example (lib/data/accounts.ts) */
+  return {
+    ...t,
+    rows: t.rows.map((r) => r.map((v) => (v === 'imani.brooks@mail.example' ? 'imani@mail.example' : v))),
+  };
 }
 
 /** One creator's links across campaigns. Returns stand-in data. */
@@ -50,11 +55,115 @@ export async function listAllTrackingLinks(): Promise<TableData> {
 
 /** Statements for one month ("2026-10", "2026-11"). Returns stand-in data. */
 export async function listStatements(month: '2026-10' | '2026-11'): Promise<TableData> {
-  return copyTable(
-    month === '2026-11'
-      ? 'Admin: statements and payouts (admin-statements.html) / November 2026'
-      : 'Admin: statements and payouts (admin-statements.html) / October 2026',
-  );
+  if (month === '2026-11') return copyTable('Admin: statements and payouts (admin-statements.html) / November 2026');
+  /* October: locked statements paid in the Nov 20 batches carry Paid and the paid fields (Lens pass R08) */
+  const t = copyTable('Admin: statements and payouts (admin-statements.html) / October 2026');
+  const paid: Record<string, string[]> = {
+    'Imani Brooks|Haverly Skin': ['Nov 20', 'PayPal', 'AIC-PAY-2611-P'],
+    'Ana Ferreira|Northfield Naturals': ['Nov 20', 'Bank transfer', 'AIC-PAY-2611-B'],
+  };
+  return {
+    ...t,
+    head: [...t.head, 'Paid on', 'Method', 'Reference'],
+    rows: t.rows.map((r) => {
+      const p = paid[r[0] + '|' + r[1]];
+      return p ? [...r.slice(0, 6), 'Paid', ...p] : [...r, '', '', ''];
+    }),
+  };
+}
+
+/** A payout batch: the statements paid together on one date by one method (Lens pass R08). */
+export interface PayoutBatch {
+  date: string;
+  month: string;
+  statements: number;
+  total: number;
+  method: 'Bank transfer' | 'PayPal';
+  reference: string;
+}
+
+/** Payout batches, newest first. Returns stand-in data. */
+export async function listPayoutBatches(): Promise<PayoutBatch[]> {
+  return [
+    {
+      date: 'Nov 20',
+      month: '2026-10',
+      statements: 97,
+      total: 14602.35,
+      method: 'Bank transfer',
+      reference: 'AIC-PAY-2611-B',
+    },
+    { date: 'Nov 20', month: '2026-10', statements: 32, total: 3411.95, method: 'PayPal', reference: 'AIC-PAY-2611-P' },
+    {
+      date: 'Oct 20',
+      month: '2026-09',
+      statements: 29,
+      total: 8214.6,
+      method: 'Bank transfer',
+      reference: 'AIC-PAY-2610-B',
+    },
+    { date: 'Oct 20', month: '2026-09', statements: 9, total: 1627.55, method: 'PayPal', reference: 'AIC-PAY-2610-P' },
+    {
+      date: 'Sep 18',
+      month: '2026-08',
+      statements: 14,
+      total: 3402.1,
+      method: 'Bank transfer',
+      reference: 'AIC-PAY-2609-B',
+    },
+    { date: 'Sep 18', month: '2026-08', statements: 5, total: 704.8, method: 'PayPal', reference: 'AIC-PAY-2609-P' },
+  ];
+}
+
+/** A month's reconciliation: locked total against paid out, and the locked statements not yet paid that make up
+    the difference (Lens pass R27). Returns stand-in data. */
+export interface ReconMonth {
+  month: string;
+  label: string;
+  statements: string;
+  locked: number;
+  paid: number;
+  unpaid: { id: string; creator: string; brand: string; total: number; lockedOn: string }[];
+}
+
+/** Reconciliation by month, newest first, with the unpaid statements behind each difference. Returns stand-in data. */
+export async function listReconMonths(): Promise<ReconMonth[]> {
+  return [
+    {
+      month: '2026-10',
+      label: 'October 2026',
+      statements: '139 of 148 locked',
+      locked: 20486.15,
+      paid: 18014.3,
+      unpaid: [
+        { id: 'maya-lund', creator: 'Maya Lund', brand: 'Hollow Creek Pets', total: 342.75, lockedOn: 'Nov 18' },
+        { id: 'ana-ferreira-hs', creator: 'Ana Ferreira', brand: 'Haverly Skin', total: 312.9, lockedOn: 'Nov 18' },
+        { id: 'pia-lorenz', creator: 'Pia Lorenz', brand: 'Northfield Naturals', total: 268.7, lockedOn: 'Nov 18' },
+        { id: 'leah-sandoval', creator: 'Leah Sandoval', brand: 'Pipwell Baby', total: 263.9, lockedOn: 'Nov 18' },
+        { id: 'jonas-ek', creator: 'Jonas Ek', brand: 'Hollow Creek Pets', total: 254.35, lockedOn: 'Nov 19' },
+        { id: 'carys-llewellyn', creator: 'Carys Llewellyn', brand: 'Pipwell Baby', total: 247.1, lockedOn: 'Nov 19' },
+        { id: 'priya-raman', creator: 'Priya Raman', brand: 'Haverly Skin', total: 242.2, lockedOn: 'Nov 19' },
+        { id: 'ben-adeyemi', creator: 'Ben Adeyemi', brand: 'Copperleaf Kitchen', total: 239.8, lockedOn: 'Nov 19' },
+        {
+          id: 'theo-lindqvist',
+          creator: 'Theo Lindqvist',
+          brand: 'Northfield Naturals',
+          total: 236.45,
+          lockedOn: 'Nov 19',
+        },
+        { id: 'grace-mwangi', creator: 'Grace Mwangi', brand: 'Copperleaf Kitchen', total: 63.7, lockedOn: 'Nov 19' },
+      ],
+    },
+    {
+      month: '2026-09',
+      label: 'September 2026',
+      statements: '38 of 38 locked',
+      locked: 9842.15,
+      paid: 9842.15,
+      unpaid: [],
+    },
+    { month: '2026-08', label: 'August 2026', statements: '19 of 19 locked', locked: 4106.9, paid: 4106.9, unpaid: [] },
+  ];
 }
 
 /** Locked totals against payouts, by month. Returns stand-in data. */
@@ -83,7 +192,19 @@ export async function listCohorts(): Promise<TableData> {
 
 /** Users and roles. Returns stand-in data. */
 export async function listUsers(): Promise<TableData> {
-  return copyTable('Admin: users and roles (admin-users.html)');
+  const t = copyTable('Admin: users and roles (admin-users.html)');
+  /* the accounts people sign in with (lib/data/accounts.ts) lead page 1; page 1 stays 20 rows */
+  const rows = t.rows.map((r) =>
+    r[1] === 'imani.brooks@mail.example' ? [r[0], 'imani@mail.example', ...r.slice(2)] : r,
+  );
+  return {
+    ...t,
+    rows: [
+      ['Lee Carver', 'lee@aic.example', 'Admin', 'All brands', 'Just now', 'Active'],
+      ['Ana Ruiz', 'ana@haverly.example', 'Brand', 'Haverly Skin', 'Just now', 'Active'],
+      ...rows,
+    ].slice(0, rows.length),
+  };
 }
 
 /** Amazon Ads sync by brand. Returns stand-in data. */
@@ -187,8 +308,8 @@ export async function getAdminOverview(): Promise<AdminOverviewData> {
 export async function getStatementMonths(): Promise<StatementMonths> {
   return {
     months: [
-      { month: '2026-11', counts: { Settling: 171, Final: 0, Approved: 0, Locked: 0 }, settling: true },
-      { month: '2026-10', counts: { Settling: 0, Final: 0, Approved: 9, Locked: 139 }, settling: false },
+      { month: '2026-11', counts: { Settling: 171, Final: 0, Approved: 0, Locked: 0, Paid: 0 }, settling: true },
+      { month: '2026-10', counts: { Settling: 0, Final: 0, Approved: 9, Locked: 10, Paid: 129 }, settling: false },
       { month: '2026-09', settling: false },
       { month: '2026-08', settling: false },
     ],
@@ -244,7 +365,7 @@ export async function getDiscordPreview(): Promise<DiscordPreview> {
     application: {
       name: 'Celia Bramwell',
       handle: 'celia.bramwell',
-      accounts: ['Instagram 31.4K', 'TikTok 12.9K'],
+      accounts: ['Instagram 31.4K', 'Facebook 12.9K'],
       placements: ['ManyChat', 'link-in-bio'],
     },
     step: {

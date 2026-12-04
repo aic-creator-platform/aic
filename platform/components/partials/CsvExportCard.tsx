@@ -1,11 +1,14 @@
 'use client';
-/* AIC Creator Platform: the CSV export card. Sales by day follows the date range; the other choices export their
-   table as it stands. A real download, then the shared toast. */
+/* AIC Creator Platform: the CSV export card. Sales by day follows the date range (the shared picker: presets, a
+   custom range); the other choices export their table as it stands. R26: raw numbers, ISO dates, Form as words,
+   every row. A real download, then the shared toast. */
 import { useState } from 'react';
+import { DateRangeProvider, useDateRange } from '@/components/providers/DateRangeProvider';
 import { useToast } from '@/components/providers/ToastProvider';
+import { DateRangeButton } from '@/components/ui/DateRange';
 import { Icon } from '@/components/ui/Icon';
 import { downloadText, toCsv } from '@/lib/client/files';
-import { dayNames } from '@/lib/format';
+import { WINDOW_START, addDays, daysBetween, dayValue, TODAY } from '@/lib/range';
 import type { DailySeries, TableData } from '@/lib/types';
 
 const CHOICES: [string, string][] = [
@@ -16,29 +19,51 @@ const CHOICES: [string, string][] = [
   ['statements', 'Statements'],
 ];
 
-export function CsvExportCard({ series, tables }: { series: DailySeries; tables: Record<string, TableData> }) {
+const FORM: Record<string, string> = { '1': 'up', '0': 'flat', '-1': 'down' };
+
+/** a table as rows to export: the # column dropped, Form as "up,flat,down" */
+function tableRows(t: TableData): (string | number)[][] {
+  const keep = t.head.map((h, i) => (h === '#' ? -1 : i)).filter((i) => i > -1);
+  const form = t.head.indexOf('Form');
+  return [
+    keep.map((i) => t.head[i]),
+    ...t.rows.map((r) =>
+      keep.map((i) =>
+        i === form && (r[i] ?? '').trim().startsWith('[')
+          ? ((r[i] ?? '').match(/-?\d/g) || []).map((x) => FORM[x] ?? x).join(',')
+          : (r[i] ?? ''),
+      ),
+    ),
+  ];
+}
+
+function Card({ series, tables }: { series: DailySeries; tables: Record<string, TableData> }) {
   const toast = useToast();
+  const { range } = useDateRange();
   const [what, setWhat] = useState('sales-by-day');
-  const [range, setRange] = useState('Last 30 days');
 
   function exportCsv() {
     let rows: (string | number)[][];
+    let name = 'aic-' + what;
     if (what === 'sales-by-day') {
-      const names = dayNames(30);
-      const days = parseInt((range.match(/\d+/) || ['30'])[0], 10);
       rows = [['Date', 'Clicks', 'Sales', 'Status']];
-      for (let i = 30 - days; i < 30; i++)
+      for (let k = 0; k < range.days; k++) {
+        const iso = addDays(range.start, k);
+        if (iso > TODAY) break;
+        const i = daysBetween(WINDOW_START, iso);
+        const settling = i >= series.finalDays;
         rows.push([
-          names[i] + ' 2026',
-          series.clicks[i],
-          series.sales[i].toFixed(2),
-          i < series.finalDays ? 'Final' : 'Settling, day ' + (30 - i) + ' of 14',
+          iso,
+          Math.round(dayValue(series.clicks, iso, series.finalDays)),
+          Math.round(dayValue(series.sales, iso, series.finalDays) * 100) / 100,
+          settling ? 'Settling, day ' + (30 - i) + ' of 14' : 'Final',
         ]);
+      }
+      name += '-' + range.start + '-to-' + range.end;
     } else {
-      const t = tables[what];
-      rows = [t.head, ...t.rows];
+      rows = tableRows(tables[what]);
     }
-    downloadText(toCsv(rows), 'aic-' + what + '.csv');
+    downloadText(toCsv(rows, +TODAY.slice(0, 4)), name + '.csv');
     toast('Your CSV is downloading.');
   }
 
@@ -60,20 +85,20 @@ export function CsvExportCard({ series, tables }: { series: DailySeries; tables:
         </div>
       </fieldset>
       <div className="m-csv__foot">
-        <label className="a-select">
-          <span className="sr-only">Date range</span>
-          <select value={range} onChange={(e) => setRange(e.target.value)}>
-            <option>Last 7 days</option>
-            <option>Last 14 days</option>
-            <option>Last 30 days</option>
-          </select>
-          <Icon name="i-chev" />
-        </label>
+        <DateRangeButton align="start" />
         <button className="a-button -primary" type="button" onClick={exportCsv}>
           <Icon name="i-download" />
           Export CSV
         </button>
       </div>
     </section>
+  );
+}
+
+export function CsvExportCard(props: { series: DailySeries; tables: Record<string, TableData> }) {
+  return (
+    <DateRangeProvider>
+      <Card {...props} />
+    </DateRangeProvider>
   );
 }

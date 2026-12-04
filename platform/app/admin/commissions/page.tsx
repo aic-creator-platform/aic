@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getCreator, listCommissionRules } from '@/lib/data';
+import { getCommissionSetup, getCreator } from '@/lib/data';
 import { STANDIN } from '@/lib/routes';
 import { CommissionRules } from './_components/CommissionRules';
 
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  const [rules, me] = await Promise.all([listCommissionRules(), getCreator(STANDIN.creatorId)]);
+  const [setup, me] = await Promise.all([getCommissionSetup(), getCreator(STANDIN.creatorId)]);
   return (
     <main className="o-appMain" id="main" tabIndex={-1}>
       <div className="t-app t-adminCommissions">
@@ -20,8 +20,9 @@ export default async function Page() {
           </div>
           <p className="o-pageHead__intro">
             Set what each creator earns: a percentage of sales for each placement, a flat monthly retainer, or both.
+            Creators start on their campaign&apos;s default rates; anything you change for one creator is an override.
           </p>
-          <CommissionRules rules={rules} initial={me.name} />
+          <CommissionRules setup={setup} initial={me.name} />
         </div>
       </div>
     </main>

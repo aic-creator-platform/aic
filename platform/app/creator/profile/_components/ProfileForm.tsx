@@ -2,8 +2,11 @@
 /* AIC Creator Platform: the creator's profile: about you, social accounts, placements and the payout email. Save
    checks the email and that at least one placement stays on (checkpoint 3 a5, copy.md update 3), then saves. */
 import type { FormEvent, ReactNode } from 'react';
+import Link from 'next/link';
+import { ROUTES } from '@/lib/routes';
 import { useToast } from '@/components/providers/ToastProvider';
-import { SocialAccounts, type SocialAccount } from '@/components/partials/SocialAccounts';
+import type { SocialConnection } from '@/lib/types';
+import { useSession } from '@/components/session/useSession';
 import { fieldsOf, submit } from '@/lib/actions';
 import { saveProfile } from '@/lib/actions/forms';
 import { useFormCheck } from '@/lib/hooks/useFormCheck';
@@ -16,12 +19,16 @@ const RULES = {
 export function ProfileForm({
   me,
   placeTiles,
+  connections,
 }: {
-  me: { name: string; email: string; payoutEmail?: string; accounts: SocialAccount[] };
+  me: { name: string; email: string; payoutEmail?: string };
   placeTiles: ReactNode;
+  connections: SocialConnection[];
 }) {
   const toast = useToast();
   const check = useFormCheck(RULES);
+  /* the signed-in account's name and email (R03); the creator record's until the session is read */
+  const session = useSession('creator');
   const save = async (e: FormEvent<HTMLButtonElement>) => {
     const form = e.currentTarget.form!;
     if (check.check(form) && (await submit(saveProfile, fieldsOf(form)))) toast('Saved');
@@ -43,7 +50,8 @@ export function ProfileForm({
               name="name"
               type="text"
               autoComplete="name"
-              defaultValue={me.name}
+              key={session.name}
+              defaultValue={session.name}
             />
           </div>
           <div className="a-field">
@@ -56,7 +64,8 @@ export function ProfileForm({
               name="email"
               type="email"
               autoComplete="email"
-              defaultValue={me.email}
+              key={session.email}
+              defaultValue={session.email}
               aria-invalid={check.invalid('email')}
               aria-describedby="pf-email-err"
             />
@@ -66,11 +75,22 @@ export function ProfileForm({
           </div>
         </div>
       </section>
-      <section className="m-card o-profile__sec" aria-labelledby="pf-social">
+      <section className="m-card o-profile__sec" id="accounts" aria-labelledby="pf-social">
         <h2 className="o-settings__title" id="pf-social">
-          Social accounts
+          Accounts
         </h2>
-        <SocialAccounts accounts={me.accounts} />
+        <p className="o-profile__acc">
+          {connections
+            .map(
+              (c) =>
+                c.platform +
+                (c.status === 'connected' ? ' connected' : c.status === 'expired' ? ' expired' : ' not connected'),
+            )
+            .join(', ')}
+          <Link className="a-button -secondary -sm" href={ROUTES.creatorAccounts}>
+            Manage accounts
+          </Link>
+        </p>
       </section>
       <section className="m-card o-profile__sec" aria-labelledby="pf-place">
         <h2 className="o-settings__title" id="pf-place">

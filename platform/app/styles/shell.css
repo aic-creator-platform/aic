@@ -1,0 +1,557 @@
+/* AIC Creator Platform: shell styles (Lens pass, 4 Dec). The sidebar becomes a two-row navy header: the bar
+   (switcher, search, status, account) and one row of section tabs; sub tabs sit above the page. Loaded after
+   globals.css, so rules here win at equal specificity. */
+
+:root {
+  --side-w: 0rem; /* no sidebar: every rule that offset by it (top bar, main, toasts, bulk bar) now centres */
+  --app-col: 128rem; /* content uses the width (audit R18, R34): 1280 at 1440 */
+  --bar-h: 6rem;
+  --tabs-h: 4.4rem;
+}
+@media (min-width: 1025px) {
+  :root {
+    --top-h: calc(var(--bar-h) + var(--tabs-h)); /* sticky cards clear both rows */
+  }
+}
+
+/* the old sidebar and drawer are gone from the markup; keep any stray one hidden */
+.o-appSide,
+.o-appSide.-tabsOnPhone {
+  display: none !important;
+}
+
+/* ---- the header ---- */
+.o-appTop,
+.o-appTop.u-onNavy {
+  display: block;
+  height: auto;
+  margin-left: 0;
+  padding: 0;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+}
+@media (min-width: 1025px) {
+  .o-appTop {
+    height: auto;
+    margin-left: 0;
+    padding: 0;
+  }
+}
+
+.o-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: min(var(--app-col), 100% - 2.4rem);
+  height: 5.6rem;
+  margin-inline: auto;
+}
+@media (min-width: 1025px) {
+  .o-bar {
+    gap: 1.6rem;
+    width: min(var(--app-col), 100% - 6.4rem);
+    height: var(--bar-h);
+  }
+}
+
+.o-bar__mark {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-height: 4.4rem;
+}
+.o-bar__mark .a-wordmark__mark {
+  width: var(--mark-sm);
+  height: var(--mark-sm);
+}
+@media (max-width: 640px) {
+  .o-bar__mark .a-wordmark__name {
+    display: none;
+  }
+}
+
+/* the space: where you are (all brands, a brand, a creator), with the switcher for admins */
+.o-bar__switch {
+  position: relative;
+  min-width: 0;
+}
+.o-bar__spaceBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-width: 0;
+  min-height: 4.4rem;
+  padding: 0.4rem 0.8rem 0.4rem 0.4rem;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--c-text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--d-nav) var(--ease-nav);
+}
+.o-bar__spaceBtn:hover,
+.o-bar__spaceBtn[aria-expanded='true'] {
+  background: var(--c-wash);
+}
+.o-bar__tile {
+  display: inline-grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  flex: none;
+  border-radius: 0.7rem;
+  background: var(--c-white);
+  color: var(--c-deep);
+  font-size: 1.1rem;
+  font-weight: var(--w-strong);
+  letter-spacing: 0.02em;
+}
+.o-bar__space {
+  display: grid;
+  min-width: 0;
+}
+.o-bar__spaceName {
+  overflow: hidden;
+  font-size: var(--t-body);
+  font-weight: var(--w-mid);
+  line-height: 1.8rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.o-bar__spaceRole {
+  color: var(--c-text-3);
+  font-size: var(--t-meta);
+  line-height: 1.6rem;
+}
+.o-bar__chev {
+  width: 1.2rem;
+  height: 1.2rem;
+  flex: none;
+  color: var(--c-text-3);
+}
+.o-bar__menu {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  left: 0;
+  z-index: 90;
+  width: min(34rem, calc(100vw - 2.4rem));
+  padding: 0.6rem;
+  border-radius: var(--r-md);
+  background: var(--c-white);
+  color: var(--c-text);
+  box-shadow: var(--sh-pop);
+}
+.o-bar__menu[hidden] {
+  display: none;
+}
+.o-bar__find {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  height: 4.4rem;
+  padding: 0 1rem;
+  border-bottom: 1px solid var(--c-line);
+  color: var(--c-text-3);
+}
+.o-bar__find .a-svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  flex: none;
+}
+.o-bar__find input {
+  flex: 1;
+  min-width: 0;
+  height: 4rem;
+  border: 0;
+  background: transparent;
+  color: var(--c-text);
+  font: inherit;
+  font-size: 1.6rem;
+  outline: none;
+}
+.o-bar__list {
+  max-height: min(44rem, 60vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.o-bar__group {
+  padding: 1rem 1rem 0.2rem;
+  color: var(--c-text-3);
+  font-size: var(--t-meta);
+  line-height: 2rem;
+}
+.o-bar__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  min-height: 4rem;
+  padding: 0.6rem 1rem;
+  border-radius: var(--r-sm);
+  color: var(--c-text);
+  font-size: var(--t-body);
+  line-height: 2rem;
+  text-decoration: none;
+}
+.o-bar__item small {
+  display: block;
+  color: var(--c-text-3);
+  font-size: var(--t-label);
+  line-height: 1.8rem;
+}
+.o-bar__item .a-svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  flex: none;
+  color: var(--c-accent-ink);
+}
+.o-bar__item:hover,
+.o-bar__item:focus-visible {
+  outline-offset: -2px;
+  background: var(--c-wash);
+}
+.o-bar__item.-add {
+  justify-content: flex-start;
+  margin-top: 0.4rem;
+  border-top: 1px solid var(--c-line);
+  border-radius: 0 0 var(--r-sm) var(--r-sm);
+  color: var(--c-accent-ink);
+}
+.o-bar__none {
+  padding: 1.2rem 1rem;
+  color: var(--c-text-3);
+  font-size: var(--t-small);
+}
+
+/* search: a wide pill in the middle (Lens), an icon on phones */
+.o-bar__search {
+  display: inline-grid;
+  place-items: center;
+  width: 4.4rem;
+  height: 4.4rem;
+  flex: none;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--c-text-2);
+  font: inherit;
+  cursor: pointer;
+}
+.o-bar__search .a-svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+.o-bar__searchText,
+.o-bar__kbd {
+  display: none;
+}
+.o-bar__search[aria-expanded='true'] {
+  background: var(--c-fill);
+}
+@media (min-width: 1025px) {
+  .o-bar__search {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex: 1 1 auto;
+    width: auto;
+    max-width: 56rem;
+    height: 4rem;
+    margin-inline: auto;
+    padding: 0 0.8rem 0 1.4rem;
+    background: rgb(255 255 255 / 0.08);
+    font-size: var(--t-body);
+    transition: background-color var(--d-nav) var(--ease-nav);
+  }
+  .o-bar__search:hover {
+    background: rgb(255 255 255 / 0.12);
+  }
+  .o-bar__searchText {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .o-bar__kbd {
+    display: inline-block;
+    margin-left: auto;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid rgb(255 255 255 / 0.18);
+    border-radius: 0.5rem;
+    color: var(--c-text-3);
+    font: var(--w-mid) 1.1rem/1.4rem var(--f-sans);
+    letter-spacing: 0.02em;
+  }
+}
+
+.o-bar__end {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: none;
+  margin-left: auto;
+}
+.o-bar__search + .o-bar__end {
+  margin-left: 0;
+}
+.o-bar__sync {
+  display: none;
+  align-items: center;
+  gap: 0.8rem;
+  margin-right: 0.4rem;
+  color: var(--c-text-2);
+  font-size: var(--t-small);
+  white-space: nowrap;
+  text-decoration: none;
+}
+.o-bar__sync.-fail {
+  display: inline-flex;
+}
+.o-bar__sync.-fail .o-bar__syncText {
+  display: none;
+}
+@media (min-width: 1025px) {
+  .o-bar__sync {
+    display: inline-flex;
+  }
+  .o-bar__sync.-fail .o-bar__syncText {
+    display: inline;
+  }
+}
+@media (min-width: 1025px) and (max-width: 1279px) {
+  .o-bar__sync:not(.-fail) {
+    display: none;
+  }
+}
+.o-bar__me {
+  display: inline-grid;
+  place-items: center;
+  width: 4.4rem;
+  height: 4.4rem;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.o-bar__me .a-avatar {
+  width: 3.2rem;
+  height: 3.2rem;
+}
+@media (max-width: 640px) {
+  .o-bar__spaceRole {
+    display: none;
+  }
+  .o-bar__spaceName {
+    max-width: 14rem;
+  }
+}
+
+/* ---- section tabs: one row, short words, the lit tab underlined in the logo blue ---- */
+.o-tabs {
+  width: 100%;
+}
+.o-tabs__row {
+  display: flex;
+  gap: 0.2rem;
+  width: min(var(--app-col), 100%);
+  margin: 0 auto;
+  padding: 0 0.8rem;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.o-tabs__row::-webkit-scrollbar {
+  display: none;
+}
+@media (min-width: 1025px) {
+  .o-tabs__row {
+    justify-content: center;
+    width: min(var(--app-col), 100% - 6.4rem);
+    padding: 0;
+  }
+}
+.o-tabs__tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  height: var(--tabs-h);
+  padding: 0 1.2rem;
+  color: var(--c-text-2);
+  font-size: var(--t-body);
+  font-weight: var(--w-mid);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--d-nav) var(--ease-nav);
+}
+.o-tabs__tab .a-svg {
+  width: 1.6rem;
+  height: 1.6rem;
+  color: var(--c-text-3);
+}
+.o-tabs__tab:hover {
+  color: var(--c-text);
+}
+.o-tabs__tab.is-on {
+  color: var(--c-text);
+}
+.o-tabs__tab.is-on .a-svg {
+  color: var(--c-accent-ink);
+}
+.o-tabs__tab.is-on::after {
+  position: absolute;
+  right: 1.2rem;
+  bottom: 0;
+  left: 1.2rem;
+  height: 0.2rem;
+  border-radius: 0.2rem 0.2rem 0 0;
+  background: var(--c-accent);
+  content: '';
+}
+.o-tabs__tab:focus-visible {
+  outline-offset: -0.4rem;
+}
+/* the creator's tabs show from 1025; phones and tablets keep the bottom tab bar */
+.o-tabs__wide {
+  display: none;
+}
+@media (min-width: 1025px) {
+  .o-tabs__wide {
+    display: block;
+  }
+}
+
+/* ---- sub tabs: a quiet segmented row above the page ---- */
+.o-subTabs {
+  width: min(var(--app-col), 100% - 3.2rem);
+  margin: 1.6rem auto 0;
+}
+@media (min-width: 1025px) {
+  .o-subTabs {
+    width: min(var(--app-col), 100% - 6.4rem);
+    margin-top: 2.4rem;
+  }
+}
+.o-subTabs__row {
+  display: flex;
+  gap: 0.2rem;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 0.3rem;
+  border-radius: var(--r-pill);
+  background: var(--c-fill);
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.o-subTabs__row::-webkit-scrollbar {
+  display: none;
+}
+.o-subTabs__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 3.6rem;
+  padding: 0 1.4rem;
+  border-radius: var(--r-pill);
+  color: var(--c-text-2);
+  font-size: var(--t-small);
+  font-weight: var(--w-mid);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--d-nav) var(--ease-nav),
+    color var(--d-nav) var(--ease-nav);
+}
+.o-subTabs__tab:hover {
+  color: var(--c-text);
+}
+.o-subTabs__tab[aria-current] {
+  background: var(--c-white);
+  color: var(--c-text);
+  box-shadow:
+    0 0 0 1px var(--c-line),
+    0 1px 2px rgb(var(--shade) / 0.08);
+}
+.o-subTabs__count {
+  min-width: 2rem;
+  padding: 0 0.6rem;
+  border-radius: var(--r-pill);
+  background: var(--c-deep);
+  color: var(--c-on-deep);
+  font-size: var(--t-meta);
+  line-height: 2rem;
+  text-align: center;
+}
+.o-subTabs + .o-appMain .o-appCol,
+.o-subTabs ~ .o-appMain .o-appCol {
+  padding-top: 2rem;
+}
+
+/* ---- the creator bottom bar: five tabs now (Campaigns joined), and a section stays lit on its detail pages ---- */
+.o-appTabs {
+  grid-template-columns: repeat(5, 1fr);
+}
+.o-appTabs__tab[aria-current] {
+  color: var(--c-text);
+}
+.o-appTabs__tab[aria-current] .a-svg {
+  color: var(--c-deep);
+}
+
+/* ---- panels hang from the wider header ---- */
+@media (min-width: 1025px) {
+  .m-panel {
+    right: max(3.2rem, (100% - var(--app-col)) / 2);
+  }
+  .m-panel.-search {
+    left: calc(50% - 28rem);
+    width: 56rem;
+  }
+  .m-panel.-range {
+    right: calc(max(3.2rem, (100% - var(--app-col)) / 2) + 12rem);
+    width: 36rem; /* room for the custom From and To dates */
+  }
+}
+
+/* ---- phones: the space tile carries the identity, so the bar drops the mark and the chevron to fit the name ---- */
+@media (max-width: 640px) {
+  .o-bar__mark,
+  .o-bar__chev {
+    display: none;
+  }
+  .o-bar__spaceBtn {
+    padding-right: 0.6rem;
+  }
+  .o-bar__sync.-fail {
+    margin-right: 0;
+  }
+}
+/* the tab row scrolls sideways below 1025: fade its edges so the cut tab reads as "more" */
+@media (max-width: 1024px) {
+  .o-tabs__row {
+    mask-image: linear-gradient(90deg, transparent 0, #000 1.6rem, #000 calc(100% - 1.6rem), transparent 100%);
+  }
+}
+
+/* the date range panel: the shared picker gets its own inset, room for the close button, and enough height that
+   presets, the calendar and Apply fit without scrolling on a laptop screen */
+.m-panel.-range .m-picker.-inPanel {
+  padding: 1.2rem 1.6rem 1.6rem;
+}
+.m-panel.-range .m-picker.-inPanel .m-picker__presets {
+  padding-right: 3.2rem;
+}
+@media (min-width: 641px) {
+  .m-panel.-range {
+    max-height: min(72rem, calc(100vh - 12rem));
+  }
+}

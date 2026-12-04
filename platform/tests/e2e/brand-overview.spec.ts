@@ -73,6 +73,8 @@ test.describe('brand overview', () => {
       .locator('#panel-range')
       .getByRole('button', { name: /Last 7 days/ })
       .click();
+    /* a preset is a draft until Apply, so Compare to can change with it (R15) */
+    await page.locator('#panel-range').getByRole('button', { name: 'Apply' }).click();
     await expect(page.locator('#panel-range')).toBeHidden();
     await expect(trigger).toHaveAttribute('aria-label', 'Date range, last 7 days');
     await expect(trigger).toBeFocused();
@@ -80,13 +82,16 @@ test.describe('brand overview', () => {
     await expect(page.locator('.m-figure__more')).toContainText('Nothing from Nov 26 to Dec 2 is final yet.');
     await expect(page.locator('.m-chartTile__axis span').first()).toHaveText('Nov 26');
     expect(await value.innerText()).not.toBe(before);
-    await expect(page.locator('.m-figure .m-window14__day:visible')).toHaveCount(7);
+    /* the day-by-day settling window sits under Show details */
+    await page.locator('.s-details > summary').click();
+    await expect(page.locator('.m-settleWindow .m-window14__day:visible')).toHaveCount(7);
   });
 
   test('placement chips re-rank the top creators', async ({ page }) => {
     await page.goto('/brand');
     const rows = page.locator('.m-board__rows .m-board__row');
     await expect(rows).toHaveCount(8);
+    await page.locator('.s-details > summary').click();
     const first = await rows.first().locator('.m-board__name').innerText();
     await page.locator('.o-topCreators__chips').getByRole('button', { name: 'Link-in-bio' }).click();
     await expect(page.locator('.o-topCreators__chips').getByRole('button', { name: 'Link-in-bio' })).toHaveAttribute(

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { PlaceTiles } from '@/components/partials/PlaceTiles';
-import { getCreator } from '@/lib/data';
+import { getCreator, listCreatorConnections } from '@/lib/data';
 import { STANDIN } from '@/lib/routes';
 import { ProfileForm } from './_components/ProfileForm';
 
@@ -14,13 +14,16 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Page() {
-  const me = await getCreator(STANDIN.creatorId);
+  const [me, connections] = await Promise.all([
+    getCreator(STANDIN.creatorId),
+    listCreatorConnections(STANDIN.creatorId),
+  ]);
   return (
     <main className="o-appMain" id="main" tabIndex={-1}>
       <div className="t-app t-creator t-creatorProfile">
         <div className="o-appCol">
           <h1 className="u-title">Profile</h1>
-          <ProfileForm me={me} placeTiles={<PlaceTiles />} />
+          <ProfileForm me={me} placeTiles={<PlaceTiles />} connections={connections} />
         </div>
       </div>
     </main>

@@ -5,6 +5,7 @@
    the one before it, so an earlier fade can never empty a newer message (the stage 12 toast race, fixed by design).
    The region is placed by each layout (<ToastRegion />); useToast() works anywhere under the provider. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { DeniedToast } from '@/components/session/DeniedToast';
 import { cx } from '@/lib/cx';
 
 const SHOWN_MS = 2400;
@@ -54,14 +55,18 @@ export function useToast(): (message: string) => void {
   return useContext(ToastContext);
 }
 
-/** the live region the toast appears in; `app` offsets it past the sidebar */
+/** the live region the toast appears in; `app` offsets it past the sidebar. In the role areas it also says why
+    proxy.ts sent someone back to their home (?denied=1, components/session/DeniedToast.tsx). */
 export function ToastRegion({ app = false }: { app?: boolean }) {
   const { text, on } = useContext(ToastStateContext);
   return useMemo(
     () => (
-      <div className={cx('m-toast', app && '-app', on && 'is-on')} role="status" aria-live="polite">
-        {text}
-      </div>
+      <>
+        <div className={cx('m-toast', app && '-app', on && 'is-on')} role="status" aria-live="polite">
+          {text}
+        </div>
+        {app && <DeniedToast />}
+      </>
     ),
     [app, on, text],
   );

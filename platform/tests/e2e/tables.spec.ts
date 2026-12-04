@@ -67,7 +67,7 @@ test.describe('tables', () => {
     );
     for (const row of await page.locator('tbody tr:visible').all()) await expect(row).toContainText('Approved');
     await page.getByRole('tab', { name: 'Reconciliation' }).click();
-    await expect(page.locator('#p-re tbody tr:visible').first()).toBeVisible();
+    await expect(page.locator('#p-re .m-recon__row:not(.-head)').first()).toBeVisible();
   });
 
   test('bulk select counts the picks and Approve updates their pills', async ({ page }) => {

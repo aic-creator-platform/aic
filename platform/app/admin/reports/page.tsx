@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import { CsvExport } from '@/components/partials/CsvExport';
+import { ReportHistory } from '@/components/partials/ReportHistory';
 import { DialogEmailPreview } from '@/components/partials/DialogEmailPreview';
 import { QuietTable } from '@/components/table/QuietTable';
 import { DialogOpen, Dialogs } from '@/components/ui/Dialogs';
 import { Icon } from '@/components/ui/Icon';
 import { listReportSettings } from '@/lib/data';
-import { STANDIN } from '@/lib/routes';
+import { ROUTES, STANDIN } from '@/lib/routes';
 
 export const metadata: Metadata = {
   title: 'Reports: AIC Creator Platform',
@@ -41,6 +42,7 @@ export default async function Page() {
                 cols="Brand:lead|Weekly:toggle|Monthly:toggle|Recipients:meta"
               />
             </section>
+            <ReportHistory brandId={'all'} printHref={ROUTES.adminReports + '/print'} />
             <CsvExport admin />
           </div>
           <DialogEmailPreview brandId={STANDIN.brandId} />

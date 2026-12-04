@@ -10,7 +10,12 @@ export function StatementSummary({ doc }: { doc: StatementDoc }) {
   const refund = doc.adjustments.find((a) => a.amount < 0);
   const note =
     doc.status === 'settling' ? (
-      <small>{'Ready to lock after ' + doc.lockAfter}</small>
+      <small>
+        {'Ready to lock after ' + doc.lockAfter}
+        {doc.expectedPayout ? '. Next payout, expected ' + doc.expectedPayout : ''}
+      </small>
+    ) : doc.paidOn ? (
+      <small className="m-paidNote">{'Paid on ' + doc.paidOn + ' via ' + doc.payoutMethod}</small>
     ) : refund ? (
       <small>
         {'Includes a '}
@@ -38,7 +43,7 @@ export function StatementSummary({ doc }: { doc: StatementDoc }) {
           <span className="a-amount">
             <Money v={doc.total} />
           </span>
-          <StatusLocked />
+          {doc.paidOn ? <span className="a-status -paid">Paid</span> : <StatusLocked />}
         </span>
       )}
     </>
@@ -85,12 +90,14 @@ export function StatementSheet({
           <div className="m-sheet__status">
             <span className="a-status -settling">Settling</span>
             <small>{'Ready to lock after ' + doc.lockAfter}</small>
+            {doc.expectedPayout ? <small>{'Next payout, expected ' + doc.expectedPayout}</small> : null}
           </div>
         ) : (
           <div className="m-sheet__status">
-            <StatusLocked />
+            {doc.paidOn ? <span className="a-status -paid">Paid</span> : <StatusLocked />}
             <small>{'Approved ' + doc.approvedOn}</small>
             <small>{'Locked ' + doc.lockedOn}</small>
+            {doc.paidOn ? <small>{'Paid on ' + doc.paidOn + ' via ' + doc.payoutMethod}</small> : null}
           </div>
         )}
       </div>
@@ -132,6 +139,54 @@ export function StatementSheet({
         </p>
         <p className="u-note">{refundNote}</p>
       </div>
+      {doc.basis ? <HowCalculated doc={doc} basis={doc.basis} /> : null}
     </article>
+  );
+}
+
+/** "How this is calculated" (Lens pass R05): the period, the status split of the sales base, and how it ties to
+    the other screens */
+function HowCalculated({ doc, basis }: { doc: StatementDoc; basis: NonNullable<StatementDoc['basis']> }) {
+  const base = doc.lines.reduce((a, l) => a + l.base, 0);
+  const commission = doc.lines.reduce((a, l) => a + l.amount, 0);
+  return (
+    <details className="m-howCalc">
+      <summary>How this is calculated</summary>
+      <dl className="m-howCalc__list">
+        <div>
+          <dt>Period</dt>
+          <dd>{basis.period + ', calendar month'}</dd>
+        </div>
+        <div>
+          <dt>Sales base</dt>
+          <dd>
+            {moneyText(base) + ' attributed sales: ' + moneyText(basis.finalSales) + ' final'}
+            {basis.finalThrough ? ' (through ' + basis.finalThrough + ')' : ''}
+            {basis.settlingSales ? ' plus ' + moneyText(basis.settlingSales) + ' still settling' : ''}
+          </dd>
+        </div>
+        <div>
+          <dt>Commission</dt>
+          <dd>{"Each placement's sales times its rate, " + moneyText(commission) + ' in all'}</dd>
+        </div>
+        <div>
+          <dt>Total</dt>
+          <dd>Commission plus the month&apos;s retainer plus any refund adjustments</dd>
+        </div>
+        <div>
+          <dt>Status</dt>
+          <dd>
+            {doc.status === 'settling'
+              ? 'Settling: sales from the last 14 days can still change until it locks after ' + doc.lockAfter
+              : 'Final and locked' + (doc.paidOn ? ', paid on ' + doc.paidOn + ' via ' + doc.payoutMethod : '')}
+          </dd>
+        </div>
+      </dl>
+      {basis.notes.map((n) => (
+        <p className="u-note" key={n}>
+          {n}
+        </p>
+      ))}
+    </details>
   );
 }

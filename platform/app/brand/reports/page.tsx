@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import { CsvExport } from '@/components/partials/CsvExport';
+import { ReportHistory } from '@/components/partials/ReportHistory';
 import { DialogEmailPreview } from '@/components/partials/DialogEmailPreview';
 import { DialogOpen, Dialogs } from '@/components/ui/Dialogs';
 import { Icon } from '@/components/ui/Icon';
 import { SavedSwitch } from '@/components/ui/SavedSwitch';
 import { getBrand, listReportRecipients } from '@/lib/data';
-import { STANDIN } from '@/lib/routes';
+import { ROUTES, STANDIN } from '@/lib/routes';
 import { Recipients } from './_components/Recipients';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -47,6 +48,7 @@ export default async function Page() {
               </div>
               <Recipients data={recipients} />
             </section>
+            <ReportHistory brandId={STANDIN.brandId} printHref={ROUTES.brandReports + '/print'} />
             <CsvExport />
           </div>
           <DialogEmailPreview brandId={STANDIN.brandId} />

@@ -4,6 +4,7 @@
    did. Stage 13 plugs the backend in here (database writes, invites, Amazon Ads), and the screen only moves on
    when the answer is OK. Field names are the ones in the README Forms table. */
 import { roleForEmail, HOME, type Role } from '@/lib/auth';
+import { listAllApiKeys } from '@/lib/data/brand';
 
 export type Fields = Record<string, string | string[]>;
 export type Answer = { ok: true } | { ok: false; error: string };
@@ -99,4 +100,12 @@ export async function createApiKey(_f: Fields): Promise<Answer> {
 }
 export async function revokeApiKey(_f: Fields): Promise<Answer> {
   return OK;
+}
+/** R04: a full API key only after the password is entered again. Stage 13 checks the password against the signed-in
+    account, writes "API key revealed" to the audit trail, and answers with the key; the page never holds it before. */
+export async function revealApiKey(f: Fields): Promise<{ ok: true; key: string } | { ok: false; error: string }> {
+  if (!String(f.password ?? '').trim()) return { ok: false, error: 'Enter your password.' };
+  const hit = (await listAllApiKeys()).find((k) => k.name === String(f.name ?? ''));
+  if (!hit) return { ok: false, error: 'That key has been revoked.' };
+  return { ok: true, key: hit.key };
 }

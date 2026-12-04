@@ -28,7 +28,9 @@ export const FUNNEL: { m: Metric; label: string; money: boolean; chart: string }
 export const METRIC = Object.fromEntries(FUNNEL.map((f) => [f.m, f])) as Record<Metric, (typeof FUNNEL)[number]>;
 
 /** everything the overview shows for one date range */
-export function overviewFor(d: BrandOverviewData, range: number) {
+export function overviewFor(d: BrandOverviewData, days: number) {
+  /* R15: a range longer than the 30-day series (Last quarter) reads as its last 30 days */
+  const range = Math.max(1, Math.min(30, Math.round(days) || 30));
   const FIN = d.finalDays;
   const from = 30 - range;
   const proj = (m: Exclude<Metric, 'clicks'>) => d.projected[m];

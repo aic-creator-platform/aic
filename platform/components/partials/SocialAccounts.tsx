@@ -6,7 +6,7 @@ import { Icon } from '@/components/ui/Icon';
 
 export type SocialAccount = { platform: string; handle: string; followers: string };
 
-const PLATFORMS = ['Instagram', 'Facebook', 'TikTok', 'YouTube', 'Other'];
+const PLATFORMS = ['Instagram', 'Facebook'];
 
 function SocialRow({
   account,

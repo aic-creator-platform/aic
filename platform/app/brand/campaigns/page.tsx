@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { CampaignMedia } from '@/components/media/CampaignMedia';
 import { CampaignHead } from '@/components/partials/CampaignHead';
 import { PageOf, Paged, Pager } from '@/components/table/Paged';
 import { QuietTable } from '@/components/table/QuietTable';
@@ -7,9 +8,11 @@ import { StaticPager } from '@/components/table/StaticPager';
 import { brandCreatorSheet } from '@/components/table/sheets';
 import { HashView, HashViews } from '@/components/ui/HashViews';
 import { Tab, TabPanel, Tabs } from '@/components/ui/Tabs';
+import type { MediaData } from '@/lib/media';
 import type { CampaignDetail, TableData } from '@/lib/types';
 import {
   getBrand,
+  getMediaData,
   listCampaignDetails,
   listCampaignCreators,
   listCampaignLinks,
@@ -45,7 +48,9 @@ async function CampaignView({
   allplaces,
   links,
   caption,
+  media,
 }: {
+  media: MediaData;
   c: CampaignDetail;
   p: string;
   avatar: 'portrait' | 'initials';
@@ -64,10 +69,13 @@ async function CampaignView({
   return (
     <HashView name={c.id}>
       <CampaignHead c={c} />
-      <Tabs ids={[t('c'), t('p'), t('l')]} hash={false}>
+      <Tabs ids={[t('c'), t('m'), t('p'), t('l')]} hash={false}>
         <div className="m-tabs" role="tablist" aria-label={c.name}>
           <Tab id={t('c')} panel={'p-' + p + 'c'} className="m-tabs__tab">
             Creators
+          </Tab>
+          <Tab id={t('m')} panel={'p-' + p + 'm'} className="m-tabs__tab">
+            Media
           </Tab>
           <Tab id={t('p')} panel={'p-' + p + 'p'} className="m-tabs__tab">
             Placements
@@ -88,6 +96,9 @@ async function CampaignView({
             cols={creatorsCols}
           />
         </TabPanel>
+        <TabPanel className="m-tabPanel" id={'p-' + p + 'm'} tab={t('m')}>
+          <CampaignMedia data={media} campaign={c.name} />
+        </TabPanel>
         <TabPanel className="m-tabPanel" id={'p-' + p + 'p'} tab={t('p')}>
           <QuietTable data={placements} label={c.name + ' placements'} caption={caption} cols={PLACEMENT_COLS} />
         </TabPanel>
@@ -100,10 +111,11 @@ async function CampaignView({
 }
 
 export default async function Page() {
-  const [campaigns, products, [wg, hs, rl]] = await Promise.all([
+  const [campaigns, products, [wg, hs, rl], media] = await Promise.all([
     listCampaigns(STANDIN.brandId),
     listCampaignProducts(STANDIN.brandId),
     listCampaignDetails(STANDIN.brandId),
+    getMediaData(STANDIN.brandId),
   ]);
   const [wgLinks, hsLinks1, hsLinks2, rlLinks]: TableData[] = await Promise.all([
     listCampaignLinks(wg.id as CampaignId),
@@ -140,6 +152,7 @@ export default async function Page() {
               </div>
             </HashView>
             <CampaignView
+              media={media}
               c={wg}
               p="w"
               avatar="portrait"
@@ -156,6 +169,7 @@ export default async function Page() {
               }
             />
             <CampaignView
+              media={media}
               c={hs}
               p="h"
               avatar="portrait"
@@ -186,6 +200,7 @@ export default async function Page() {
               }
             />
             <CampaignView
+              media={media}
               c={rl}
               p="r"
               avatar="initials"
