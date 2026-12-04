@@ -31,10 +31,6 @@ export function AskBand() {
             <span className="u-h2__in">on Amazon?</span>
           </span>
         </Reveal>
-        <Reveal as="p" className="o-homeAsk__text">
-          Brands and agencies can request access. The AIC team sets up each brand and invites its team, then you connect
-          Amazon Ads in a few clicks.
-        </Reveal>
         <a className="a-button -onDark o-homeAsk__cta" href="/request-access">
           Request access
           <Icon name="i-arrow" className="a-svg a-button__arrow" />

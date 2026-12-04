@@ -20,11 +20,6 @@ export function ForCreators({ d }: { d: HomeData }) {
         people={d.people}
         foot={
           <Reveal className="o-homeCreators__foot">
-            <p className="u-lead o-homeCreators__text">
-              Pick the placements you use, copy a link for each one, and follow your clicks, sales and earnings from
-              your phone. Your monthly statement shows commission by placement, any retainer and any refund adjustments,
-              line by line.
-            </p>
             <a className="a-button -ghostOnDark" href="/apply">
               Apply as a creator
             </a>

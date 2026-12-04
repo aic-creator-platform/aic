@@ -35,8 +35,7 @@ export function PublicFooter() {
               <p className="o-siteFooter__head">Product</p>
               <ul className="o-siteFooter__links">
                 <li>
-                  {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- plain anchor on purpose: every route loads in full (Home's load sequence runs from the head script) */}
-                  <a className="o-siteFooter__link" href="/#how-it-works">
+                  <a className="o-siteFooter__link" href="/how-it-works">
                     How it works
                   </a>
                 </li>

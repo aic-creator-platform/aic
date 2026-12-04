@@ -11,6 +11,7 @@ export const ROUTES = {
   home: '/',
   requestAccess: '/request-access',
   apply: '/apply',
+  howItWorks: '/how-it-works',
   invite: '/invite',
   terms: '/terms',
   privacy: '/privacy',

@@ -4,6 +4,7 @@ export const ROUTES = [
   '/',
   '/request-access',
   '/apply',
+  '/how-it-works',
   '/invite',
   '/terms',
   '/privacy',

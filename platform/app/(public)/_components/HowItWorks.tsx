@@ -1,5 +1,7 @@
-/* AIC Creator Platform: how attribution works: one sale in four real UI crops (Ramp's track, never icon cards). */
+/* AIC Creator Platform: how attribution works: one sale in four real UI crops, each under an icon and a short
+   heading. The step-by-step detail lives on /how-it-works. */
 import { Img } from '@/components/media/Img';
+import { Icon } from '@/components/ui/Icon';
 import { LineChart } from '@/components/ui/LineChart';
 import { MidTrunc } from '@/components/ui/MidTrunc';
 import { Money } from '@/components/ui/Money';
@@ -19,19 +21,19 @@ export function HowItWorks({ d }: { d: HomeData }) {
             <span className="u-h2__in">from link to statement</span>
           </span>
         </Reveal>
-        <Reveal as="p" className="u-lead o-homeHow__intro">
-          Here is one sale from a ManyChat link, start to finish. The same four steps run for every creator, campaign
-          and placement.
+        <Reveal as="p" className="o-homeHow__intro">
+          <a className="a-link o-homeMore" href="/how-it-works">
+            See each step in detail
+            <Icon name="i-arrow" className="a-svg" />
+          </a>
         </Reveal>
         <Reveal as="ol" className="o-homeHow__track">
           <li className="m-howStep -s1">
             <div className="m-howStep__copy">
+              <span className="a-iconTile m-howStep__icon" aria-hidden="true">
+                <Icon name="i-link" />
+              </span>
               <h3 className="m-howStep__title">Copy the link</h3>
-              <p className="m-howStep__text">
-                Each creator gets their own tracking link for each placement: ManyChat, a Facebook bio button and
-                link-in-bio. Every link is a unique Amazon Attribution tag for that creator, brand, campaign and
-                placement.
-              </p>
             </div>
             <div className="m-howStep__crop" aria-hidden="true">
               <p className="m-howStep__cap u-caps">{d.place + ' link'}</p>
@@ -89,11 +91,10 @@ export function HowItWorks({ d }: { d: HomeData }) {
           </li>
           <li className="m-howStep -s2">
             <div className="m-howStep__copy">
+              <span className="a-iconTile m-howStep__icon" aria-hidden="true">
+                <Icon name="i-tap" />
+              </span>
               <h3 className="m-howStep__title">A shopper taps it</h3>
-              <p className="m-howStep__text">
-                The link opens the product on Amazon. The click is counted, then the detail page views and add-to-carts
-                that follow.
-              </p>
             </div>
             <div className="m-howStep__crop" aria-hidden="true">
               <p className="m-howStep__cap u-caps">{'Clicks, ' + d.place}</p>
@@ -104,11 +105,10 @@ export function HowItWorks({ d }: { d: HomeData }) {
           </li>
           <li className="m-howStep -s3">
             <div className="m-howStep__copy">
+              <span className="a-iconTile m-howStep__icon" aria-hidden="true">
+                <Icon name="i-amazon" />
+              </span>
               <h3 className="m-howStep__title">Amazon reports the sale</h3>
-              <p className="m-howStep__text">
-                When the shopper buys, the purchase, units and sales sync back from Amazon against that creator&apos;s
-                link. The amount shows as settling until its 14 day window closes.
-              </p>
             </div>
             <div className="m-howStep__crop" aria-hidden="true">
               <p className="m-howStep__cap u-caps">Purchase attributed</p>
@@ -130,12 +130,10 @@ export function HowItWorks({ d }: { d: HomeData }) {
           </li>
           <li className="m-howStep -s4">
             <div className="m-howStep__copy">
+              <span className="a-iconTile m-howStep__icon" aria-hidden="true">
+                <Icon name="i-percent" />
+              </span>
               <h3 className="m-howStep__title">The creator earns</h3>
-              <p className="m-howStep__text">
-                Commission is worked out at that creator&apos;s rate for the placement, plus any monthly retainer.
-                Amazon Attribution doesn&apos;t report returns, so refunds go on the creator&apos;s statement as
-                adjustments.
-              </p>
             </div>
             <div className="m-howStep__crop" aria-hidden="true">
               <p className="m-howStep__cap u-caps">{'Commission, ' + d.place}</p>
