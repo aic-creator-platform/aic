@@ -74,7 +74,7 @@ export function SignInForm() {
   }
 
   return (
-    <form className="o-auth__fields" noValidate onSubmit={onSubmit}>
+    <form className="o-auth__fields" method="post" noValidate onSubmit={onSubmit}>
       <div className="a-field">
         <label className="a-field__label" htmlFor="si-email">
           Email

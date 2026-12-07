@@ -7,10 +7,6 @@
 
 [build.environment]
   NODE_VERSION = "22"
-  # These three are plain settings, not secrets ("mock"/"live", "x-nf-client-connection-ip", "log"/"resend"), and their
-  # values appear in code and docs by design. Real secrets (DATABASE_URL, BETTER_AUTH_SECRET, ENCRYPTION_KEY,
-  # CRON_SECRET, RESEND_API_KEY) stay scanned.
-  SECRETS_SCAN_OMIT_KEYS = "AMAZON_MODE,CLIENT_IP_HEADER,EMAIL_TRANSPORT"
 
 # Netlify's Next.js runtime: without it the raw .next folder is published as static files and every page is a 404
 [[plugins]]

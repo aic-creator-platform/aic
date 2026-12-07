@@ -31,7 +31,7 @@ export function CheckedForm({
   const check = useFormCheck(rules);
   return (
     <CheckContext.Provider value={check}>
-      <form noValidate {...rest} onInput={check.onInput}>
+      <form noValidate method="post" {...rest} onInput={check.onInput}>
         {children}
       </form>
     </CheckContext.Provider>

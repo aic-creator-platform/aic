@@ -147,7 +147,7 @@ export function StepForm({
   };
   return (
     <FormCheckProvider value={check}>
-      <form noValidate {...rest} onSubmit={onSubmit} onInput={check.onInput}>
+      <form noValidate method="post" {...rest} onSubmit={onSubmit} onInput={check.onInput}>
         {children}
       </form>
     </FormCheckProvider>
