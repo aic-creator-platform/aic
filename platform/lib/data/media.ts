@@ -4,12 +4,14 @@
    app. Stage 13 swaps the body of getMediaData for the daily post-metrics job (Instagram and Facebook) joined to
    link sales by creator and date, and keeps the shape in lib/media.ts. */
 import { dayNames } from '@/lib/format';
+import { addDays, rangeToday } from '@/lib/range';
+import { findBrand } from '@/lib/server/team';
 import { SALES } from './standins';
 import { spans, type MediaCreator, type MediaData, type MediaPlatform, type MediaPost } from '@/lib/media';
 
-/** days held: Oct 4 to Dec 2 (today), so a 30-day range has 30 days before it to compare with */
+/** days held: the 60 days to yesterday (the last day with figures), so a 30-day range has 30 days before it to
+    compare with. The window moves with the calendar, like every other range. */
 const HELD = 60;
-const START = new Date(2026, 9, 4);
 
 type Spec = {
   id: string;
@@ -409,9 +411,9 @@ function shape(d: number): number {
 
 const ALPHA = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_';
 
-function build(): MediaData {
-  const days = dayNames(HELD, START);
-  const dates = days.map((d) => d + ', 2026');
+function build(start: string): MediaData {
+  const days = dayNames(HELD, new Date(start + 'T12:00:00'));
+  const dates = days.map((d, i) => d + ', ' + addDays(start, i).slice(0, 4));
   const creators: MediaCreator[] = [];
   const posts: MediaPost[] = [];
   const { cur } = spans(HELD, 30);
@@ -506,12 +508,14 @@ function build(): MediaData {
     });
   }
   posts.sort((a, b) => b.day - a.day);
-  return { start: '2026-10-04', days, dates, brands: BRANDS, campaigns: CAMPAIGNS, creators, posts };
+  return { start, days, dates, brands: BRANDS, campaigns: CAMPAIGNS, creators, posts };
 }
 
 let cache: MediaData | null = null;
 function data(): MediaData {
-  return (cache ??= build());
+  const start = addDays(rangeToday(), -(HELD - 1));
+  if (cache?.start !== start) cache = build(start);
+  return cache;
 }
 
 /** Every post, creator and day held for one brand, or for every brand when brandId is left out. Returns stand-in
@@ -519,6 +523,8 @@ function data(): MediaData {
 export async function getMediaData(brandId?: string): Promise<MediaData> {
   const all = data();
   if (!brandId) return all;
+  // the brand screens pass the brand's id; the posts are filed under its slug
+  if (/^[0-9a-f-]{36}$/i.test(brandId)) brandId = (await findBrand(brandId))?.slug ?? brandId;
   return {
     ...all,
     brands: all.brands.filter((b) => b.id === brandId),

@@ -6,8 +6,10 @@ const PILL = { Sent: '-final', Generating: '-settling', Failed: '-fail' } as con
 
 export async function ReportHistory({ brandId, printHref }: { brandId: string | 'all'; printHref: string }) {
   const admin = brandId === 'all';
-  const [rows, settings] = await Promise.all([listReportHistory(brandId), listReportSettings()]);
-  const brands = admin ? settings.rows.map((r) => ({ id: slugOf(r[0]), name: r[0] })) : undefined;
+  // the brand list is the admin's (report settings are admin-only); a brand page shows its own brand's history
+  const [rows, settings] = await Promise.all([listReportHistory(brandId), admin ? listReportSettings() : null]);
+  const slugAt = settings ? settings.head.indexOf('Slug') : -1;
+  const brands = settings?.rows.map((r) => ({ id: slugAt > -1 ? r[slugAt] : slugOf(r[0]), name: r[0] }));
   const link = (b: string, p: string) => printHref + '?' + (admin ? 'brand=' + b + '&' : '') + 'period=' + p;
   return (
     <section className="m-card m-reportHist" aria-labelledby="rh-title">

@@ -12,25 +12,28 @@ const ICON = { mc: 'i-chat', lib: 'i-bio', fb: 'i-tap' } as const;
 function figures(places: OverviewPlacement[]) {
   const total = sum(places.map((p) => p.fin));
   const max = Math.max(...places.map((p) => p.fin));
-  const perClick = places.slice().sort((a, b) => b.fin / b.clicks - a.fin / a.clicks);
+  /* a brand with no final sales yet: shares and bars read 0, never NaN */
+  const per = (p: OverviewPlacement) => (p.clicks ? p.fin / p.clicks : 0);
+  const perClick = places.slice().sort((a, b) => per(b) - per(a));
   const best = perClick[0],
     worst = perClick[perClick.length - 1];
   const mid = (name: string) => (name === 'Link-in-bio' ? 'link-in-bio' : name);
   return {
     rows: places.map((p) => ({
       ...p,
-      share: Math.round((p.fin / total) * 100),
-      bar: '-v' + Math.round((p.fin / max) * 10) * 10,
+      share: total ? Math.round((p.fin / total) * 100) : 0,
+      bar: '-v' + (max ? Math.round((p.fin / max) * 10) * 10 : 0),
     })),
-    foot:
-      best.name +
-      ' earns ' +
-      moneyText(best.fin / best.clicks) +
-      ' in sales per click, against ' +
-      moneyText(worst.fin / worst.clicks) +
-      ' for ' +
-      mid(worst.name) +
-      '.',
+    foot: !total
+      ? 'Sales per click shows here once sales are final.'
+      : best.name +
+        ' earns ' +
+        moneyText(per(best)) +
+        ' in sales per click, against ' +
+        moneyText(per(worst)) +
+        ' for ' +
+        mid(worst.name) +
+        '.',
   };
 }
 

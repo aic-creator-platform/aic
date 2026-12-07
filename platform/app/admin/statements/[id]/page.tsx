@@ -1,11 +1,15 @@
 import type { Metadata } from 'next';
-import { getStatementDoc, listCreatorStatementDocs } from '@/lib/data';
+import { notFound } from 'next/navigation';
+import { getAdminStatementDocs } from '@/lib/data';
 import { monthName } from '@/lib/format';
-import { ROUTES, STANDIN } from '@/lib/routes';
+import { ROUTES } from '@/lib/routes';
 import { StatementView } from './_components/StatementView';
+import { requireArea } from '@/lib/server/viewer';
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const doc = await getStatementDoc((await params).id);
+  await requireArea('admin');
+  const doc = (await getAdminStatementDocs((await params).id))?.[0];
+  if (!doc) return { title: 'Statement not found: AIC Creator Platform', robots: { index: false } };
   return {
     title: 'Statement, ' + doc.creatorName + ', ' + monthName(doc.month) + ': AIC Creator Platform',
     description:
@@ -19,27 +23,19 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   };
 }
 
-/* The static front end showed one stand-in statement; stage 13 lists real ids here. */
-export const dynamicParams = false;
-export function generateStaticParams() {
-  return [{ id: STANDIN.statementId }];
-}
-
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const doc = await getStatementDoc(id);
-  /* the opened statement, then the creator's month still settling, as tabs */
-  const docs = [
-    doc,
-    ...(await listCreatorStatementDocs(doc.creatorId)).filter((d) => d.status === 'settling' && d.id !== doc.id),
-  ];
+  await requireArea('admin');
+  /* the opened statement (by its id, for an admin only), then the same creator and brand's months still settling */
+  const docs = await getAdminStatementDocs((await params).id);
+  if (!docs?.length) notFound();
+  const doc = docs[0];
   return (
     <main className="o-appMain" id="main" tabIndex={-1}>
       <StatementView
         docs={docs}
         crumbs={{
           statements: ROUTES.adminStatements,
-          creator: ROUTES.adminCreators + '/' + doc.creatorId,
+          creator: ROUTES.adminCreators + '/' + doc.creatorSlug,
           creatorName: doc.creatorName,
         }}
       />

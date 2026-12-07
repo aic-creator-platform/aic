@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures';
-import { amounts, money, watchConsole } from './helpers';
+import { amounts, money, rangeDay, watchConsole } from './helpers';
 
 test.describe('brand overview', () => {
   test('Final, Settling and Projected figures add up', async ({ page }) => {
@@ -44,13 +44,13 @@ test.describe('brand overview', () => {
     const head = page.locator('.m-chartTile__head');
     await expect(head).toContainText('Point at a day to read it.');
     await plot.focus();
-    await expect(head).toContainText('Dec 2');
+    await expect(head).toContainText(rangeDay(0));
     await page.keyboard.press('ArrowLeft');
-    await expect(head).toContainText('Dec 1');
+    await expect(head).toContainText(rangeDay(1));
     await expect(head).toContainText('so far, day 2 of 14');
-    await expect(page.locator('.m-chartTile [aria-live]')).toContainText('Dec 1: $');
+    await expect(page.locator('.m-chartTile [aria-live]')).toContainText(rangeDay(1) + ': $');
     await page.keyboard.press('Home');
-    await expect(head).toContainText('Nov 3');
+    await expect(head).toContainText(rangeDay(29));
     await expect(head).toContainText('Final');
     await expect(page.locator('.m-chartTile__dot')).toBeVisible();
     await plot.blur();
@@ -79,8 +79,10 @@ test.describe('brand overview', () => {
     await expect(trigger).toHaveAttribute('aria-label', 'Date range, last 7 days');
     await expect(trigger).toBeFocused();
     await expect(page.locator('.m-figure__label')).toHaveText('Sales from creators, with settling');
-    await expect(page.locator('.m-figure__more')).toContainText('Nothing from Nov 26 to Dec 2 is final yet.');
-    await expect(page.locator('.m-chartTile__axis span').first()).toHaveText('Nov 26');
+    await expect(page.locator('.m-figure__more')).toContainText(
+      `Nothing from ${rangeDay(6)} to ${rangeDay(0)} is final yet.`,
+    );
+    await expect(page.locator('.m-chartTile__axis span').first()).toHaveText(rangeDay(6));
     expect(await value.innerText()).not.toBe(before);
     /* the day-by-day settling window sits under Show details */
     await page.locator('.s-details > summary').click();

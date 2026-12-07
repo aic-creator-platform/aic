@@ -1,11 +1,7 @@
-/* AIC Creator Platform: who a signed-in person is, and where they land.
-   Stand-in (stage 12): the role comes from the email's domain, as the static front end did
-   (aic.example to admin, a brand's own *.example domain to brand, mail.example and anything else to creator).
-   Stage 13 replaces roleForEmail with the account's real role from the database; nothing else changes.
-
-   The session is two cookies, set at sign in and cleared by /sign-out: aic_role (admin | brand | creator) and
-   aic_user (the email, URL-encoded). proxy.ts reads aic_role to guard /admin, /brand and /creator; the
-   components/session hooks read aic_user to show the signed-in person. Stage 13 swaps them for a signed session. */
+/* AIC Creator Platform: roles, and where each lands. Shared by the browser and the server; holds nothing secret.
+   Who is signed in is decided on the server only (lib/server/viewer.ts, from the Better Auth session).
+   roleForEmail is the stand-in rule the remaining stand-in data uses to name people (lib/data/accounts.ts); it
+   decides no access. */
 
 export type Role = 'admin' | 'brand' | 'creator';
 
@@ -15,8 +11,6 @@ export const HOME: Record<Role, string> = {
   creator: '/creator',
 };
 
-export const ROLE_COOKIE = 'aic_role';
-export const USER_COOKIE = 'aic_user';
 export const ROLES: Role[] = ['admin', 'brand', 'creator'];
 
 export function isRole(v: string | undefined | null): v is Role {
@@ -43,17 +37,23 @@ export function mayOpen(role: Role, area: Role): boolean {
 
 /** where sign in goes: `next` when it is a path inside this app the role may open, otherwise the role's home */
 export function landingFor(role: Role, next: string | null | undefined): string {
-  if (!next || !next.startsWith('/') || next.startsWith('//') || next.startsWith('/\\')) return HOME[role];
-  const area = areaOf(next);
+  // only a plain path on this site: no control characters (browsers drop tabs and newlines, so "/\t/evil.example"
+  // would become "//evil.example"), no backslashes, no scheme-relative "//"
+  if (!next || /[\u0000-\u001f\u007f\\]/.test(next) || !next.startsWith('/') || next.startsWith('//')) {
+    return HOME[role];
+  }
+  let path: string;
+  try {
+    const u = new URL(next, 'http://aic.invalid');
+    if (u.origin !== 'http://aic.invalid') return HOME[role];
+    path = u.pathname + u.search + u.hash;
+  } catch {
+    return HOME[role];
+  }
+  const area = areaOf(path);
   if (area && !mayOpen(role, area)) return HOME[role];
-  if (!area && /^\/(sign-in|sign-out)/.test(next)) return HOME[role];
-  return next;
-}
-
-/** the session cookies for document.cookie, set at sign in (path=/, SameSite=Lax, a week) */
-export function sessionCookies(role: Role, email: string): string[] {
-  const tail = '; Path=/; SameSite=Lax; Max-Age=604800';
-  return [ROLE_COOKIE + '=' + role + tail, USER_COOKIE + '=' + encodeURIComponent(email.trim().toLowerCase()) + tail];
+  if (!area && /^\/(sign-in|sign-out)/.test(path)) return HOME[role];
+  return path;
 }
 
 /** the toast a role's home shows after proxy.ts turned someone away (?denied=1&for=<area>) */

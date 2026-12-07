@@ -3,13 +3,16 @@
    says "Nothing new", and the bell goes quiet. */
 import { useEffect, useRef, useState } from 'react';
 import { useNotesRead } from '@/components/providers/ChromeProvider';
+import { send } from '@/lib/actions';
+import { markNotificationsRead } from '@/lib/actions/forms';
 import { cx } from '@/lib/cx';
 import type { ChromeNote } from '@/lib/types';
 import { PanelTrigger } from './Panels';
 
 export function Bell({ notes }: { notes: ChromeNote[] }) {
-  const [read] = useNotesRead();
   const fresh = notes.filter((n) => n.unread).length;
+  const [marked] = useNotesRead();
+  const read = marked || fresh === 0;
   return (
     <PanelTrigger
       panel="panel-notes"
@@ -37,13 +40,14 @@ function Note({ n, unread, ref }: { n: ChromeNote; unread: boolean; ref?: (el: H
 
 /** the panel's lists; after Mark all as read, focus goes to the first item, now under Earlier */
 export function NoteLists({ notes }: { notes: ChromeNote[] }) {
-  const [read, markRead] = useNotesRead();
+  const [marked, markRead] = useNotesRead();
   const [justMarked, setJustMarked] = useState(false);
   const first = useRef<HTMLAnchorElement | null>(null);
   useEffect(() => {
     if (justMarked) first.current?.focus();
   }, [justMarked]);
   const fresh = notes.filter((n) => n.unread);
+  const read = marked || fresh.length === 0;
   const old = notes.filter((n) => !n.unread);
   const earlier = read ? fresh.concat(old) : old;
   return (
@@ -55,6 +59,7 @@ export function NoteLists({ notes }: { notes: ChromeNote[] }) {
           hidden={read}
           onClick={() => {
             markRead();
+            void send(markNotificationsRead);
             setJustMarked(true);
           }}
         >
@@ -62,7 +67,9 @@ export function NoteLists({ notes }: { notes: ChromeNote[] }) {
         </button>
       </div>
       <p className="m-notes__group">New</p>
-      <ul className="m-notes__list">{!read && fresh.map((n) => <Note n={n} unread key={n.title} />)}</ul>
+      <ul className="m-notes__list">
+        {!read && fresh.map((n, i) => <Note n={n} unread key={i + n.href + n.title} />)}
+      </ul>
       <p className="m-notes__empty" hidden={!read}>
         Nothing new
       </p>
@@ -72,7 +79,7 @@ export function NoteLists({ notes }: { notes: ChromeNote[] }) {
           <Note
             n={n}
             unread={false}
-            key={n.title}
+            key={i + n.href + n.title}
             ref={
               i === 0
                 ? (el) => {

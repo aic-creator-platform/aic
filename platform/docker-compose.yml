@@ -1,0 +1,17 @@
+# Local development database only (staging and live use Supabase). Postgres 16 (the image on this machine; Supabase runs 15 or 17, and nothing here depends on the difference).
+# Start: docker compose up -d   Stop: docker compose down   (data stays in the aic-pg volume)
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: aic
+      POSTGRES_PASSWORD: ${LOCAL_DB_PASSWORD:?set LOCAL_DB_PASSWORD in .env.local}
+      POSTGRES_DB: aic_dev
+    ports:
+      - '127.0.0.1:54329:5432'
+    volumes:
+      - aic-pg:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+volumes:
+  aic-pg:

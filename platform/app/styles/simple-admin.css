@@ -10,7 +10,7 @@
   padding: 0.4rem 0.4rem 0.4rem 1.4rem;
   border: 0;
   border-radius: var(--r-pill);
-  background: color-mix(in srgb, var(--c-fail) 6%, var(--c-white));
+  background: color-mix(in srgb, var(--c-fail) 6%, var(--c-surface));
   box-shadow: none;
   font-size: var(--t-meta);
   line-height: 1.8rem;
@@ -26,7 +26,7 @@
 }
 .t-adminOverview .s-adminAlert .a-button {
   border-color: transparent;
-  background: var(--c-white);
+  background: var(--c-surface);
 }
 
 /* ==== Hero ==== */
@@ -43,20 +43,8 @@
   color: var(--c-text);
   font-weight: var(--w-mid);
 }
-/* the soft area stops just inside the page edge, so its end dot never pushes the page sideways */
-@media (max-width: 1024px) {
-  .s-adminHero .s-hero__spark {
-    right: -0.8rem;
-  }
-}
-/* on a phone the area sits in its own band under the line, so it never runs through the words */
+/* on a phone the line's two facts stack */
 @media (max-width: 640px) {
-  .s-adminHero {
-    padding-bottom: 6.4rem;
-  }
-  .s-adminHero .s-hero__spark {
-    height: 6.4rem;
-  }
   .s-adminHero .s-hero__line {
     flex-direction: column;
     align-items: flex-start;

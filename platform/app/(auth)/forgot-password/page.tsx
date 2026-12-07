@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
-import { AuthPanel } from '@/components/partials/AuthPanel';
 import { CheckedInput, FieldError } from '@/components/ui/Form';
 import { Icon } from '@/components/ui/Icon';
 import { StepForm, StepView, Steps } from '@/components/ui/Steps';
 import { requestPasswordReset } from '@/lib/actions/forms';
+import { AuthBackdrop } from '@/components/partials/AuthBackdrop';
 
 export const metadata: Metadata = {
   title: 'Reset your password: AIC Creator Platform',
@@ -17,7 +17,8 @@ export default function Page() {
   return (
     <main className="o-appMain -bare" id="main" tabIndex={-1}>
       <div className="t-auth u-onNavy">
-        <div className="o-auth">
+        <div className="o-auth -backdrop">
+          <AuthBackdrop />
           <div className="o-auth__form u-onLight">
             <Steps initial="form">
               <StepView step="form">
@@ -63,7 +64,6 @@ export default function Page() {
               </p>
             </div>
           </div>
-          <AuthPanel />
         </div>
       </div>
     </main>

@@ -29,3 +29,14 @@ test('an unknown route shows the 404 with no other console noise', async ({ page
   await page.waitForTimeout(400);
   expect(seen.filter((l) => !l.includes('status of 404'))).toEqual([]);
 });
+
+test('a statement page opens from the statements list', async ({ page }) => {
+  const seen = watchConsole(page);
+  await page.goto('/admin/statements');
+  const href = await page.locator('a[href^="/admin/statements/"]').first().getAttribute('href');
+  expect(href).toMatch(/^\/admin\/statements\/[0-9a-f-]{36}$/);
+  const res = await page.goto(href!, { waitUntil: 'load' });
+  expect(res?.status()).toBe(200);
+  await expect(page.locator('main#main')).toBeVisible();
+  expect(seen).toEqual([]);
+});

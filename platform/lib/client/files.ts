@@ -60,15 +60,25 @@ export function csvValue(v: string | number, year?: number): string | number {
   return t;
 }
 
-/** rows of cells as CSV: numbers bare, text quoted with quotes doubled, CRLF between lines. Text cells that hold
-    a formatted figure or date are cleaned first (csvValue), so every export opens summable in Excel or Sheets. */
+/** Text a spreadsheet would read as a formula (=, +, -, @, tab or carriage return first) gets a leading apostrophe,
+    so a creator named "=HYPERLINK(...)" can't run anything in the sheet an admin opens. Numbers stay numbers. */
+const FORMULA_START = new Set(['=', '+', '-', '@', '\t', '\r']);
+
+export function csvText(v: string): string {
+  const safe = FORMULA_START.has(v.charAt(0)) ? "'" + v : v;
+  return '"' + safe.replace(/"/g, '""') + '"';
+}
+
+/** rows of cells as CSV: numbers bare, text quoted with quotes doubled (and formula-safe), CRLF between lines. Text
+    cells that hold a formatted figure or date are cleaned first (csvValue), so every export opens summable in Excel
+    or Sheets. */
 export function toCsv(rows: (string | number)[][], year?: number): string {
   return rows
     .map((cells, r) =>
       cells
         .map((c) => {
           const v = r === 0 ? String(c) : csvValue(c, year);
-          return typeof v === 'number' ? String(v) : '"' + v.replace(/"/g, '""') + '"';
+          return typeof v === 'number' ? String(v) : csvText(v);
         })
         .join(','),
     )

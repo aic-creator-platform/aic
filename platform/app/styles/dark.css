@@ -1,0 +1,124 @@
+/* AIC Creator Platform: dark mode for the signed-in app (client ask, 5 Dec; Varun's ruling the same day: only the
+   admin, brand and creator screens go dark. Home, the public pages, sign in, the forms and the invite keep their own
+   navy and white design). <html data-theme="dark"> is set in the markup and the head script switches to light only
+   when the person chose light (cookie aic_theme); the app chromes are the only pages with the top bar (.o-bar), so
+   every rule here is scoped by it. Same brand colours: the light scope takes the values the navy scope already uses
+   (white and periwinkle text, the core blue for primary pills with night text, cyan for links and lines). Grounds are
+   one step lighter than the logo's near-black (Varun, 5 Dec: "a bit too dark"): the page, then the header, then cards
+   and menus, then table heads and quiet fills. Screen only, so printing and Save as PDF stay light. */
+@media screen {
+  /* Ink palette (7 Dec, Varun: the mid navy made every layer merge and every colour dull). The grounds are near
+     black with only a trace of the logo's blue, the way Home's night reads, and each layer steps up clearly: page and
+     top bar, then cards, then table heads and quiet fills. Hairlines are a cool white at alphas, so edges show without
+     tinting anything blue. The logo blue is kept for the one thing that should glow: primary actions and the chart.
+     Statuses are a step brighter, so Expired, Failed and Settling read at a glance. */
+  :root[data-theme='dark']:has(.o-bar) {
+    color-scheme: dark;
+    --c-night: #080b13;
+    --c-chrome: #080b13;
+    --c-night-2: #10141f;
+    --c-surface: #10141f;
+    --c-panel: #10141f;
+    --c-side: #171c2a;
+    --c-cream: #0c1019;
+    --c-dark: #05070d;
+    --c-accent: #2f9bff;
+    /* statuses: bright inks on a tint of their own colour */
+    --c-final: #3ddc97;
+    --c-final-tint: rgb(61 220 151 / 0.14);
+    --c-settle: #ffc247;
+    --c-settle-tint: rgb(255 194 71 / 0.14);
+    --c-locked: #b4a2ff;
+    --c-locked-tint: rgb(180 162 255 / 0.15);
+    --c-adjust: #ff9a6b;
+    --c-adjust-tint: rgb(255 154 107 / 0.14);
+    --c-fail: #ff6b85;
+    --c-fail-tint: rgb(255 107 133 / 0.14);
+    --c-form-up: #22a86b;
+    --c-form-flat: #5d6578;
+    --c-form-down: #e0573a;
+  }
+  :root[data-theme='dark']:has(.o-bar),
+  :root[data-theme='dark']:has(.o-bar) .u-onLight,
+  :root[data-theme='dark']:has(.o-bar) .o-appTop.u-onNavy {
+    --ink: 214 222 245;
+    --shade: 0 0 0;
+    --window: 47 155 255;
+    --c-text: #f4f6fb;
+    --c-text-2: #b9c0cf;
+    --c-text-3: #8d95a8;
+    --c-deep: #2f9bff;
+    --c-deep-hover: #55afff;
+    --c-on-deep: #050a17;
+    --c-accent-ink: #5cb3ff;
+    --c-focus: #5cb3ff;
+    --c-money: #3ddc97;
+    --c-settle-line: #ffc247;
+    --c-field: rgb(214 222 245 / 0.28);
+    --c-line: rgb(214 222 245 / 0.11);
+    --c-line-soft: rgb(214 222 245 / 0.08);
+    --c-wash: rgb(214 222 245 / 0.05);
+    --c-fill: rgb(214 222 245 / 0.08);
+    --c-fill-hover: rgb(214 222 245 / 0.13);
+    --sh-float: 0 0 0 1px rgb(214 222 245 / 0.09), 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 32px -20px rgb(0 0 0 / 0.7);
+    --sh-pop: 0 0 0 1px rgb(214 222 245 / 0.12), 0 10px 24px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.4);
+  }
+  /* cards lift off the page a touch, as Home's white cards lift off its night */
+  :root[data-theme='dark']:has(.o-bar) .s-kpis,
+  :root[data-theme='dark']:has(.o-bar) .s-list,
+  :root[data-theme='dark']:has(.o-bar) .m-tile,
+  :root[data-theme='dark']:has(.o-bar) .m-card {
+    box-shadow: inset 0 1px 0 rgb(214 222 245 / 0.04);
+  }
+  /* warnings and failures: a tint of their colour, an edge in it, and the icon in it, so they read as alerts */
+  :root[data-theme='dark']:has(.o-bar) .m-banner.-warn {
+    border-color: rgb(255 194 71 / 0.28);
+    background: rgb(255 194 71 / 0.09);
+    box-shadow: inset 3px 0 0 var(--c-settle);
+  }
+  :root[data-theme='dark']:has(.o-bar) .m-banner.-warn > .a-svg {
+    color: var(--c-settle);
+  }
+  :root[data-theme='dark']:has(.o-bar) .m-banner.-fail {
+    border-color: rgb(255 107 133 / 0.28);
+  }
+  :root[data-theme='dark']:has(.o-bar) body {
+    background: var(--c-night);
+  }
+
+  /* fills that turn the core blue (or a lightened status) in dark carry night text, as the navy scope's pills do */
+  :root[data-theme='dark']:has(.o-bar) .a-chip[aria-pressed='true'] .a-chip__count {
+    background: rgb(5 10 23 / 0.16);
+    color: var(--c-on-deep);
+  }
+  :root[data-theme='dark']:has(.o-bar) .m-adminView {
+    color: var(--c-on-deep);
+  }
+  :root[data-theme='dark']:has(.o-bar) .m-setup__steps .is-done .m-setup__dot {
+    color: var(--c-on-deep);
+  }
+  /* the slim failed-sync alert carries a tint of its red so it reads as an alert */
+  :root[data-theme='dark']:has(.o-bar) .t-adminOverview .s-adminAlert {
+    background: color-mix(in srgb, var(--c-fail) 10%, var(--c-surface));
+  }
+  /* on the green-tinted edge card the quiet comparison line steps up a tone to stay readable */
+  :root[data-theme='dark']:has(.o-bar) .m-mediaKpi.-edge .m-mediaKpi__delta,
+  :root[data-theme='dark']:has(.o-bar) .m-mediaKpi.-edge .m-mediaKpi__delta small {
+    color: var(--c-text-2);
+  }
+}
+
+/* the Dark mode switch in each account menu reads as a row, the words first and the switch at the end */
+.m-account__row.a-themeSwitch {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  cursor: pointer;
+}
+.m-account__row.a-themeSwitch .a-switch__label {
+  margin: 0;
+  color: var(--c-text-2);
+}
+.m-account__row.a-themeSwitch:hover {
+  background: var(--c-wash);
+}

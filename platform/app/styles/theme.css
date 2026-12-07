@@ -1,0 +1,369 @@
+/* AIC Creator Platform: the ink pass (7 Dec, Varun). The app's colour now follows Home, the part of the site the
+   client likes: near-black grounds, crisp hairlines, the logo blue only where something should glow. This file holds
+   what both themes share: the top bar, the hero chart, and the sign-in backdrop. Loaded last, after dark.css. */
+
+/* ---- the top bar: one ink ground in both themes, so the mark, the bar and the page read as one surface ---- */
+:root:has(.o-bar) .o-appTop.u-onNavy {
+  --ink: 214 222 245;
+  --c-text: #f4f6fb;
+  --c-text-2: #b9c0cf;
+  --c-text-3: #8d95a8;
+  --c-line: rgb(214 222 245 / 0.11);
+  --c-line-soft: rgb(214 222 245 / 0.08);
+  --c-wash: rgb(214 222 245 / 0.06);
+  --c-fill: rgb(214 222 245 / 0.08);
+  --c-fill-hover: rgb(214 222 245 / 0.13);
+  --c-deep: #2f9bff;
+  --c-deep-hover: #55afff;
+  --c-on-deep: #050a17;
+  --c-accent-ink: #5cb3ff;
+  --c-focus: #5cb3ff;
+  border-bottom-color: rgb(214 222 245 / 0.09);
+  background: #080b13;
+}
+
+/* the mark stands alone; a hairline divides it from the workspace */
+.o-bar__mark .a-wordmark__mark {
+  border-radius: 0;
+}
+.o-bar__sep {
+  width: 1px;
+  height: 2.4rem;
+  flex: none;
+  margin: 0 0.2rem 0 0.4rem;
+  background: var(--c-line);
+}
+/* the workspace tile: the logo's blue to violet at a low strength, never a white block on the bar */
+.o-bar__tile {
+  background: linear-gradient(135deg, rgb(47 155 255 / 0.3), rgb(103 88 229 / 0.3));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  color: #ffffff;
+}
+
+/* phones: brand and admin keep their workspace tile in place of the mark (shell.css); the creator's bar has no
+   workspace, so the mark stays and the divider goes */
+@media (max-width: 640px) {
+  .o-bar__mark:not(:has(+ .o-bar__sep)) {
+    display: inline-flex;
+  }
+  .o-bar__sep {
+    display: none;
+  }
+}
+
+/* the creator's account: name and role beside the photo, at the far right */
+.o-bar__me.-named {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  width: auto;
+  padding: 0.4rem 0.4rem 0.4rem 1.2rem;
+  border-radius: var(--r-pill);
+  transition: background-color var(--d-nav) var(--ease-nav);
+}
+.o-bar__me.-named:hover,
+.o-bar__me.-named[aria-expanded='true'] {
+  background: var(--c-wash);
+}
+.o-bar__meText {
+  display: grid;
+  text-align: right;
+}
+.o-bar__meName {
+  color: var(--c-text);
+  font-size: var(--t-small);
+  font-weight: var(--w-mid);
+  line-height: 1.8rem;
+  white-space: nowrap;
+}
+.o-bar__meRole {
+  color: var(--c-text-3);
+  font-size: var(--t-meta);
+  line-height: 1.4rem;
+}
+@media (max-width: 640px) {
+  .o-bar__meText {
+    display: none;
+  }
+  .o-bar__me.-named {
+    justify-content: center;
+    width: 4.4rem;
+    padding: 0;
+  }
+}
+
+/* ---- the hero chart (components/ui/HeroSpark.tsx): under the figure, with values, days and a readout ---- */
+.s-chart {
+  --h: 22rem;
+  --axis: 5.2rem;
+  position: relative;
+  margin: 2rem 0 0;
+}
+.s-chart__plot {
+  position: relative;
+  height: var(--h);
+  margin-right: var(--axis);
+  outline: none;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.s-chart__plot:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 0.8rem;
+  border-radius: var(--r-sm);
+}
+.s-chart__plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.s-chart__area {
+  fill: url(#s-chart-fill);
+}
+.s-chart__line {
+  fill: none;
+  stroke: var(--c-accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.s-chart__line.-dashed {
+  stroke-dasharray: 2 6;
+  stroke-width: 2.5;
+}
+/* gridlines run on under the values at the right */
+.s-chart__grid {
+  position: absolute;
+  left: 0;
+  right: calc(var(--axis) * -1);
+  height: 0;
+  border-top: 1px dashed var(--c-line);
+  pointer-events: none;
+}
+.s-chart__grid.-base {
+  border-top: 1px solid var(--c-line);
+}
+.s-chart__grid span {
+  position: absolute;
+  right: 0;
+  bottom: 0.4rem;
+  color: var(--c-text-3);
+  font-size: var(--t-meta);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.6rem;
+}
+/* the days that can still change: a hatched zone, named at its foot */
+.s-chart__zone {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  border-left: 1px dashed var(--c-line);
+  background: repeating-linear-gradient(135deg, rgb(var(--ink) / 0.05) 0 1px, transparent 1px 8px);
+  pointer-events: none;
+}
+.s-chart__zone span {
+  position: absolute;
+  bottom: 0.8rem;
+  left: 1rem;
+  color: var(--c-settle);
+  font-size: var(--t-micro);
+  font-weight: var(--w-strong);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.s-chart__cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgb(var(--ink) / 0.3);
+  opacity: 0;
+  pointer-events: none;
+}
+.s-chart__dot {
+  position: absolute;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: -0.6rem 0 0 -0.6rem;
+  border: 2px solid var(--c-night, #fff);
+  border-radius: 50%;
+  background: var(--c-accent);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--c-accent) 22%, transparent);
+  pointer-events: none;
+}
+:root:not([data-theme='dark']) .s-chart__dot,
+:root[data-theme='dark']:not(:has(.o-bar)) .s-chart__dot {
+  border-color: #ffffff;
+}
+.s-chart__tip {
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  gap: 0.2rem;
+  min-width: 12rem;
+  padding: 0.8rem 1.2rem;
+  border-radius: var(--r-sm);
+  background: var(--c-surface);
+  box-shadow: var(--sh-pop);
+  transform: translateX(1.2rem);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease-out;
+}
+.s-chart__tip.-left {
+  transform: translateX(calc(-100% - 1.2rem));
+}
+.s-chart__tip span {
+  color: var(--c-text-3);
+  font-size: var(--t-meta);
+  line-height: 1.6rem;
+}
+.s-chart__tip b {
+  color: var(--c-text);
+  font-size: 1.6rem;
+  font-weight: var(--w-figure);
+  font-variant-numeric: tabular-nums;
+  line-height: 2rem;
+}
+.s-chart__tip small {
+  color: var(--c-settle);
+  font-size: var(--t-micro);
+  font-weight: var(--w-strong);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.s-chart__plot.is-reading .s-chart__cursor,
+.s-chart__plot.is-reading .s-chart__tip {
+  opacity: 1;
+}
+.s-chart__x {
+  position: relative;
+  height: 2.8rem;
+  margin-right: var(--axis);
+}
+.s-chart__x span {
+  position: absolute;
+  top: 0.8rem;
+  color: var(--c-text-3);
+  font-size: var(--t-meta);
+  line-height: 1.6rem;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.s-chart__x .-first {
+  transform: none;
+}
+.s-chart__x .-last {
+  transform: translateX(-100%);
+}
+@media (max-width: 1024px) {
+  .s-chart {
+    --h: 18rem;
+  }
+}
+@media (max-width: 640px) {
+  .s-chart {
+    --h: 15rem;
+    --axis: 4.4rem;
+    margin-top: 1.2rem;
+  }
+  .s-chart__x span:not(.-first):not(.-last) {
+    display: none;
+  }
+}
+
+/* ---- sign in: the product, softly behind the form (the panel that used to stand at the right) ---- */
+.o-auth.-backdrop {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.o-authBackdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+/* a pool of the logo's blue under the form, as Home's hero glows */
+.o-authBackdrop::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(110rem, 140vw);
+  height: 70rem;
+  background:
+    radial-gradient(closest-side, rgb(16 147 255 / 0.22), transparent 70%),
+    radial-gradient(closest-side at 70% 60%, rgb(103 88 229 / 0.18), transparent 70%);
+  transform: translate(-50%, -50%);
+}
+.o-authBackdrop .m-authCard {
+  position: absolute;
+  width: 32rem;
+  max-width: none;
+  margin: 0;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.06),
+    0 30px 60px -20px rgb(0 0 0 / 0.6);
+}
+/* the creator card up and to the left of the form, the purchase window down and to the right */
+.o-authBackdrop .m-authCard.-creator {
+  top: 16%;
+  left: calc(50% - 58rem);
+  transform: rotate(-6deg);
+}
+.o-authBackdrop .m-authCard.-sale {
+  top: auto;
+  bottom: 14%;
+  left: calc(50% + 26rem);
+  transform: rotate(5deg);
+}
+/* a dim veil keeps the cards behind the form, never competing with it */
+.o-authBackdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 46rem 40rem at 50% 50%, rgb(6 10 31 / 0.55), rgb(6 10 31 / 0.15) 70%);
+}
+@media (max-width: 1024px) {
+  .o-authBackdrop .m-authCard.-creator {
+    top: 4%;
+    left: -6rem;
+  }
+  .o-authBackdrop .m-authCard.-sale {
+    bottom: 3%;
+    left: auto;
+    right: -8rem;
+  }
+}
+@media (max-width: 640px) {
+  .o-authBackdrop .m-authCard {
+    opacity: 0.5;
+  }
+  .o-authBackdrop .m-authCard.-creator {
+    top: 1.6rem;
+    left: -10rem;
+  }
+  .o-authBackdrop .m-authCard.-sale {
+    bottom: 1.6rem;
+    right: -12rem;
+  }
+}
+
+/* ---- the mark by ground (components/chrome/ChromeParts.tsx ThemedMark): glow on dark, crisp on white ---- */
+.a-markOnLight {
+  display: none;
+}
+@media screen {
+  :root[data-theme='light'] .a-markOnLight {
+    display: inline-block;
+  }
+  :root[data-theme='light'] .a-markOnDark {
+    display: none;
+  }
+}

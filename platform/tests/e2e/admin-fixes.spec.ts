@@ -30,16 +30,11 @@ test('Commission rules: any creator by 2 letters, one Save, history, unsaved war
   await expect(page.locator('.m-crTable__t').last().locator('tbody tr').first()).toContainText('12% to 14%');
 });
 
-test('API keys: Reveal asks for the password first', async ({ page }) => {
-  await page.goto('/brand/settings');
-  expect(await page.content()).not.toContain('K7mQ2xVb9TrN4wLp3f9a');
+test('API keys: only a prefix is ever shown (keys are shown once, at creation)', async ({ page }) => {
+  await page.goto('/admin/settings');
   await page.getByRole('tab', { name: 'API keys' }).click();
-  await page.getByRole('button', { name: 'Reveal Haverly Skin, Reporting key' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Enter your password' });
-  await expect(dialog).toBeVisible();
-  await dialog.locator('input[type="password"]').fill('a-password');
-  await dialog.getByRole('button', { name: 'Show key' }).click();
-  await expect(page.locator('.m-keyRow__val').first()).toHaveText('aic_live_K7mQ2xVb9TrN4wLp3f9a');
+  await expect(page.getByRole('button', { name: /^Reveal/ })).toHaveCount(0);
+  for (const v of await page.locator('.m-keyRow__val').allInnerTexts()) expect(v).toMatch(/^aic_live_.{4}•+$/);
 });
 
 test('Profile shows the signed-in email', async ({ page }) => {

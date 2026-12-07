@@ -59,28 +59,35 @@ test('a creator session never gets the users table, in the page or the response'
 test('signed out: any role area goes to sign in, which comes back to the page asked for', async ({ page }) => {
   await page.goto('/admin/users');
   await expect(page).toHaveURL(/\/sign-in\?next=%2Fadmin%2Fusers$/);
-  await page.locator('#si-email').fill('lee@aic.example');
-  await page.locator('#si-pw').fill('a-password');
+  await page.locator('#si-email').fill('talia@aic.example');
+  await page.locator('#si-pw').fill('aic-local-2026');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/users$/);
   const cookies = await page.context().cookies();
-  expect(cookies.find((c) => c.name === 'aic_role')?.value).toBe('admin');
-  expect(cookies.find((c) => c.name === 'aic_user')?.value).toBe(encodeURIComponent('lee@aic.example'));
+  // a real session: one httpOnly cookie the page can't read, and no role cookie anyone could set
+  expect(cookies.find((c) => c.name === 'aic.session_token')?.httpOnly).toBe(true);
+  expect(cookies.find((c) => c.name === 'aic_role')).toBeUndefined();
 });
 
 test('sign in ignores a ?next= the role may not open', async ({ page }) => {
   await page.goto('/sign-in?next=%2Fadmin%2Fusers');
-  await page.locator('#si-email').fill('imani@mail.example');
-  await page.locator('#si-pw').fill('a-password');
+  await page.locator('#si-email').fill('marcus.webb@mail.example');
+  await page.locator('#si-pw').fill('aic-local-2026');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page).toHaveURL(/\/creator$/);
 });
 
-test('sign out clears the session', async ({ page, context, baseURL }) => {
-  await signInAs(context, baseURL!, 'brand');
+test('sign out ends the session', async ({ page, context }) => {
+  // its own sign-in: signing out ends that session on the server, so it mustn't be the shared one
+  await page.goto('/sign-in');
+  await page.locator('#si-email').fill('joanna@haverlyskin.example');
+  await page.locator('#si-pw').fill('aic-local-2026');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page).toHaveURL(/\/brand$/);
   await page.goto('/sign-out');
   await expect(page).toHaveURL(/\/sign-in$/);
-  expect((await context.cookies()).filter((c) => c.name.startsWith('aic_'))).toHaveLength(0);
+  // the session is deleted on the server and its cookies emptied
+  expect((await context.cookies()).filter((c) => c.name.startsWith('aic.session') && c.value !== '')).toHaveLength(0);
   await page.goto('/brand');
   await expect(page).toHaveURL(/\/sign-in\?next=%2Fbrand$/);
 });

@@ -15,6 +15,7 @@ import { SearchHotkey, SectionTabs, SubTabs } from './SectionTabs';
 import { SpaceName } from './SpaceSwitcher';
 import { Sprite } from './Sprite';
 import { AdminViewBanner } from './Status';
+import { ThemeSwitch } from '@/components/ui/ThemeSwitch';
 
 const SEARCH = 'Search creators, campaigns and links';
 
@@ -36,6 +37,7 @@ export function BrandChrome({ search, chrome }: { search: SearchIndex; chrome: B
       <AppTop>
         <div className="o-bar">
           <Wordmark href={ROUTES.brand} className="o-bar__mark" full={false} />
+          <span className="o-bar__sep" aria-hidden="true" />
           <SpaceName initials={chrome.brand.initials} name={chrome.brand.name} role="Brand" href={ROUTES.brand} />
           <PanelTrigger panel="panel-search" className="o-bar__search">
             <Icon name="i-search" />
@@ -100,6 +102,8 @@ export function BrandChrome({ search, chrome }: { search: SearchIndex; chrome: B
               </a>
             </li>
           </ul>
+          <hr className="m-account__sep" />
+          <ThemeSwitch className="m-account__row" />
           <hr className="m-account__sep" />
           <a className="m-account__row" href="/sign-out">
             Sign out

@@ -314,6 +314,8 @@ export interface StatementDoc {
   brand: string;
   campaign: string;
   status: 'settling' | 'locked';
+  /** not locked yet, but every sale is in: AIC is checking it before it locks (the month is final or approved) */
+  inReview?: boolean;
   lockAfter?: string;
   approvedOn?: string;
   lockedOn?: string;
@@ -358,11 +360,13 @@ export interface BrandSummary extends Brand {
   linkCount: number;
 }
 
-/** An API key as its row shows it; the full key is only revealed on request. */
+/** An API key as its row shows it: its name and prefix (the full key is shown once, when it's created). */
 export interface ApiKey {
+  id: string;
   brandId: string;
   name: string;
-  key: string;
+  /** "aic_live_3kF9" */
+  prefix: string;
   createdOn: string;
   /** "2 days ago", "today"; missing when the key has not been used */
   lastUsed?: string;
@@ -404,12 +408,15 @@ export interface BrandInvite {
   marketplaces: string[];
 }
 
-/** The Invite creators dialog: the campaign, creators to pick from (some pre-picked) and the default rates. */
+/** The Invite creators dialog: the campaign, creators to pick from (some pre-picked) and the default rates. With
+    the database: the campaign's id, every open campaign to choose from, and each creator's id. */
 export interface InviteDraft {
+  campaignId?: string;
   campaign: string;
   endsOn: string;
   rates: Record<PlacementKind, number>;
-  candidates: { name: string; handle: string; photo?: string; campaigns: string[]; picked: boolean }[];
+  campaigns?: { id: string; name: string; brand: string; endsOn: string; rates: Record<PlacementKind, number> }[];
+  candidates: { id?: string; name: string; handle: string; photo?: string; campaigns: string[]; picked: boolean }[];
 }
 
 /** The admin overview: November's creator earnings across brands, the strip, sync health and what needs action. */
@@ -425,7 +432,8 @@ export interface AdminOverviewData {
   clicks: number;
   creatorsActive: number;
   creatorsAll: number;
-  failed: { brand: string; failedAt: string; lastGood: string };
+  /** the brand whose sync failed most recently, or null when none has */
+  failed: { brand: string; brandId: string; failedAt: string; lastGood: string } | null;
   synced: { brand: string; ago: string }[];
   syncedMore: number;
   action: { applications: number; toLock: number; toLockMonth: string; notConnected: number; failedSyncs: number };
@@ -435,7 +443,14 @@ export type StatementStatus = 'Settling' | 'Final' | 'Approved' | 'Locked' | 'Pa
 
 /** The months statements exist for, newest first, with counts by status where the screen filters them. */
 export interface StatementMonths {
-  months: { month: string; counts?: Record<StatementStatus, number>; settling: boolean }[];
+  months: {
+    month: string;
+    counts?: Record<StatementStatus, number>;
+    settling: boolean;
+    /** approved statements may lock now; otherwise from the day after lockAfter ("Dec 28") */
+    lockReady?: boolean;
+    lockAfter?: string;
+  }[];
   /** the month the screen opens on */
   current: string;
   lockAfter: string;

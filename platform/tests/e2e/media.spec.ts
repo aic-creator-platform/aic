@@ -1,12 +1,8 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { expect, signInAs, test } from './fixtures';
 
 async function signIn(page: Page, baseURL: string | undefined, role: 'brand' | 'admin') {
-  const email = role === 'brand' ? 'ana@haverly.example' : 'lee@aic.example';
-  await page.context().addCookies([
-    { name: 'aic_role', value: role, url: baseURL! },
-    { name: 'aic_user', value: encodeURIComponent(email), url: baseURL! },
-  ]);
+  await signInAs(page.context(), baseURL ?? '', role);
 }
 
 /** a compact count ("40.2K", "1.38M") as a number */
@@ -102,7 +98,7 @@ test('Brand > Campaigns: a campaign has a Media tab with its tiles, chart and mo
   await signIn(page, baseURL, 'brand');
   await page.goto('/brand/campaigns#winter-glow');
   await page.getByRole('tab', { name: 'Media' }).first().click();
-  const panel = page.locator('#p-wm');
+  const panel = page.locator('[id^="p-k"][id$="m"]:visible').first();
   await expect(panel.locator('.c-stat')).toHaveCount(3);
   await expect(panel.getByRole('heading', { name: 'Views per day' })).toBeVisible();
   await expect(panel.locator('.c-campMedia__grid .m-mediaCard')).toHaveCount(5);

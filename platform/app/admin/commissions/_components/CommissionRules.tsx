@@ -1,10 +1,12 @@
 'use client';
 /* AIC Creator Platform: commission rules (R07, R25).
-   - Pick any of the 214 creators: type 2 or more letters, or narrow by brand and campaign first (?creator= opens one).
+   - Pick any creator on a campaign (one entry per creator and campaign: rates are per campaign, Varun 7 Dec): type 2
+     or more letters, or narrow by brand and campaign first (?creator= opens one, by name or creator:campaign key).
    - A creator starts on their campaign's default rates (or the brand's, where the campaign has none). Changing a
      field makes it an override, marked as such; "Use defaults" puts the defaults back.
    - Campaign and brand defaults edit in the same form (Defaults table, Edit).
-   - One Save changes for the whole form, from an effective date; every changed field joins the history.
+   - One Save writes a rule from an effective date on the server (lib/server/commissions.ts); every changed field
+     joins the history, and the brand's open statements are worked out again with the new rates.
    - Unsaved edits: picking someone else asks first, and leaving the page gets the browser's warning. */
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useToast } from '@/components/providers/ToastProvider';
@@ -19,7 +21,7 @@ import { useSearchParam } from '@/lib/hooks/useUrl';
 
 type Key = keyof Rates;
 type Values = Record<Key, string>;
-type Target = { kind: 'creator'; name: string } | { kind: 'default'; id: string };
+type Target = { kind: 'creator'; key: string } | { kind: 'default'; id: string };
 
 const RATE_ERROR = 'Enter a percentage from 0 to 100.';
 const MONEY_ERROR = 'Enter an amount of $0 or more.';
@@ -31,7 +33,7 @@ const ROWS: { key: Key; icon: string; label: string }[] = [
 ];
 const MAX_RESULTS = 8;
 
-const defaultId = (d: CommissionDefault) => d.brand + (d.campaign ? ' / ' + d.campaign : '');
+const defaultId = (d: CommissionDefault) => d.campaignId ?? d.brandId;
 const defaultLabel = (d: CommissionDefault) => (d.campaign ? d.campaign + ' default' : d.brand + ' default');
 const valuesOf = (r: Rates): Values => ({
   mc: String(r.mc),
@@ -67,7 +69,7 @@ function dateText(iso: string): string {
   return isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-export function CommissionRules({ setup, initial }: { setup: CommissionSetup; initial: string }) {
+export function CommissionRules({ setup, initial, today }: { setup: CommissionSetup; initial: string; today: string }) {
   const toast = useToast();
   const me = useSession('admin');
   const param = useSearchParam('creator');
@@ -76,7 +78,7 @@ export function CommissionRules({ setup, initial }: { setup: CommissionSetup; in
   /* what is stored (this visit's saves on top of the stand-ins) */
   const [defaults, setDefaults] = useState<CommissionDefault[]>(setup.defaults);
   const [overrides, setOverrides] = useState<Record<string, { rates: Rates; effectiveFrom: string }>>(() =>
-    Object.fromEntries(setup.overrides.map((o) => [o.creator, { rates: o.rates, effectiveFrom: o.effectiveFrom }])),
+    Object.fromEntries(setup.overrides.map((o) => [o.key, { rates: o.rates, effectiveFrom: o.effectiveFrom }])),
   );
   const [history, setHistory] = useState<CommissionChange[]>(setup.history);
 
@@ -85,12 +87,12 @@ export function CommissionRules({ setup, initial }: { setup: CommissionSetup; in
   const [campaign, setCampaign] = useState('');
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState<Target | null>(null);
-  const fromParam = param && creators.some((c) => c.name === param) ? param : null;
-  const target: Target = picked ?? { kind: 'creator', name: fromParam ?? initial };
+  const fromParam = param ? (creators.find((c) => c.key === param || c.name === param)?.key ?? null) : null;
+  const target: Target = picked ?? { kind: 'creator', key: fromParam ?? initial };
 
   /* the form */
   const [edits, setEdits] = useState<Values | null>(null);
-  const [effective, setEffective] = useState('2027-01-01');
+  const [effective, setEffective] = useState(today);
   const [errors, setErrors] = useState<Partial<Record<Key, string>>>({});
   const [pending, setPending] = useState<Target | null>(null);
 
@@ -115,19 +117,19 @@ export function CommissionRules({ setup, initial }: { setup: CommissionSetup; in
   const listOpen = q.length >= 2 || narrowed;
 
   /* the default a creator inherits: their campaign's, else their brand's */
-  const inherited = (name: string): CommissionDefault | undefined => {
-    const c = creators.find((x) => x.name === name);
+  const inherited = (key: string): CommissionDefault | undefined => {
+    const c = creators.find((x) => x.key === key);
     if (!c) return undefined;
     return (
-      defaults.find((d) => d.kind === 'campaign' && d.campaign === c.campaign) ??
-      defaults.find((d) => d.kind === 'brand' && d.brand === c.brand)
+      defaults.find((d) => d.kind === 'campaign' && d.campaignId === c.campaignId) ??
+      defaults.find((d) => d.kind === 'brand' && d.brandId === c.brandId)
     );
   };
 
-  const creator = target.kind === 'creator' ? creators.find((c) => c.name === target.name) : undefined;
+  const creator = target.kind === 'creator' ? creators.find((c) => c.key === target.key) : undefined;
   const editingDefault = target.kind === 'default' ? defaults.find((d) => defaultId(d) === target.id) : undefined;
-  const base = creator ? inherited(creator.name) : undefined;
-  const override = creator ? overrides[creator.name] : undefined;
+  const base = creator ? inherited(creator.key) : undefined;
+  const override = creator ? overrides[creator.key] : undefined;
   const stored: Values = valuesOf(
     editingDefault?.rates ?? override?.rates ?? base?.rates ?? { mc: 10, lib: 8, fb: 8, ret: 0 },
   );
@@ -181,7 +183,21 @@ export function CommissionRules({ setup, initial }: { setup: CommissionSetup; in
       return;
     }
     if (!dirty) return;
-    if (!(await submit(saveCommissionRule))) return;
+    const fields: Record<string, string> = {
+      target: editingDefault ? editingDefault.kind : 'creator',
+      brand_id: editingDefault ? editingDefault.brandId : (creator?.brandId ?? ''),
+      rate_manychat: values.mc.trim(),
+      rate_link_in_bio: values.lib.trim(),
+      rate_facebook_bio_button: values.fb.trim(),
+      retainer: editingDefault ? '0' : values.ret.trim() || '0',
+      effective_from: effective,
+    };
+    if (editingDefault?.campaignId) fields.campaign_id = editingDefault.campaignId;
+    if (creator && !editingDefault) {
+      fields.creator_id = creator.creatorId;
+      fields.campaign_id = creator.campaignId;
+    }
+    if (!(await submit(saveCommissionRule, fields))) return;
     const from = dateText(effective);
     const changes: CommissionChange[] = ROWS.filter(({ key }) => values[key] !== stored[key]).map(({ key, label }) => ({
       when: 'Just now',
@@ -199,8 +215,8 @@ export function CommissionRules({ setup, initial }: { setup: CommissionSetup; in
       const same = base && ROWS.every(({ key }) => rates[key] === base.rates[key]);
       setOverrides((o) => {
         const next = { ...o };
-        if (same) delete next[creator.name];
-        else next[creator.name] = { rates, effectiveFrom: from };
+        if (same) delete next[creator.key];
+        else next[creator.key] = { rates, effectiveFrom: from };
         return next;
       });
     }
@@ -276,12 +292,12 @@ export function CommissionRules({ setup, initial }: { setup: CommissionSetup; in
               ) : (
                 <ul role="listbox" aria-label="Creators">
                   {matches.slice(0, MAX_RESULTS).map((c) => (
-                    <li key={c.name} role="option" aria-selected={creator?.name === c.name}>
-                      <button type="button" onClick={() => pick({ kind: 'creator', name: c.name })}>
+                    <li key={c.key} role="option" aria-selected={creator?.key === c.key}>
+                      <button type="button" onClick={() => pick({ kind: 'creator', key: c.key })}>
                         <span className="m-crPick__name">{c.name}</span>
                         <span className="m-crPick__meta">
                           {'@' + c.handle + ', ' + c.brand + ', ' + c.campaign}
-                          {overrides[c.name] ? ', custom rates' : ''}
+                          {overrides[c.key] ? ', custom rates' : ''}
                         </span>
                       </button>
                     </li>

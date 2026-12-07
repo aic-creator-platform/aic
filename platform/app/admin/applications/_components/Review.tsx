@@ -1,11 +1,15 @@
 'use client';
-/* AIC Creator Platform: reviewing an application. Review opens the panel filled from its row; Approve and Decline
-   (after its own confirm) change the row's pill, take the Review button away, and put focus on the row's name. */
-import { useState } from 'react';
+/* AIC Creator Platform: reviewing an application. Review opens the panel filled from its row (and marks a new
+   application Under review); Approve and Decline (after its own confirm) are saved on the server first (by the
+   row's hidden Id), then change the row's pill, take the Review button away, and put focus on the row's name.
+   Approving emails the creator a link to set up their account. */
+import { useEffect, useState } from 'react';
 import { useToast } from '@/components/providers/ToastProvider';
 import { placeNames } from '@/components/table/cells';
 import { useTableBox, type RowAction } from '@/components/table/TableBox';
 import { Dialog, DialogClose, DialogX } from '@/components/ui/Dialog';
+import { submit } from '@/lib/actions';
+import { approveApplication, declineApplication, reviewApplication } from '@/lib/actions/forms';
 
 export function Review({ first }: { first: string }) {
   const box = useTableBox()!;
@@ -15,9 +19,26 @@ export function Review({ first }: { first: string }) {
   const shown = reviewing ?? declining;
   const name = shown?.row.Creator ?? first;
 
-  function decide(a: RowAction, status: 'Approved' | 'Declined') {
+  const [busy, setBusy] = useState(false);
+
+  // opening a New application marks it Under review, here and on the server
+  useEffect(() => {
+    if (!reviewing || reviewing.row.Status !== 'New' || !reviewing.row.Id) return;
+    const key = reviewing.key;
+    void submit(reviewApplication, { id: reviewing.row.Id }).then((ok) => {
+      // only while it still says New: an Approve or Decline in the meantime wins
+      if (ok && box.statusOf(key) === 'New') box.patch([key], { Status: 'Under review' });
+    });
+  }, [reviewing, box]);
+
+  async function decide(a: RowAction, status: 'Approved' | 'Declined'): Promise<boolean> {
+    setBusy(true);
+    const ok = await submit(status === 'Approved' ? approveApplication : declineApplication, { id: a.row.Id ?? '' });
+    setBusy(false);
+    if (!ok) return false;
     box.patch([a.key], { Status: status, __noAction: '1', __decided: '1' });
     box.setFocusRow(a.key);
+    return true;
   }
 
   return (
@@ -64,11 +85,13 @@ export function Review({ first }: { first: string }) {
           <button
             className="a-button -primary"
             type="button"
-            onClick={() => {
+            disabled={busy}
+            onClick={async () => {
               if (!reviewing) return;
+              const a = reviewing;
+              if (!(await decide(a, 'Approved'))) return;
               box.setAction(null);
-              decide(reviewing, 'Approved');
-              toast(reviewing.row.Creator + ' is approved.');
+              toast(a.row.Creator + ' is approved. We emailed them a link to set up their account.');
             }}
           >
             Approve
@@ -95,10 +118,11 @@ export function Review({ first }: { first: string }) {
           <button
             className="a-button -danger"
             type="button"
-            onClick={() => {
+            disabled={busy}
+            onClick={async () => {
               if (!declining) return;
-              setDeclining(null);
-              decide(declining, 'Declined');
+              const a = declining;
+              if (await decide(a, 'Declined')) setDeclining(null);
             }}
           >
             Decline

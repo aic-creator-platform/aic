@@ -19,11 +19,12 @@ import {
 import { flushSync } from 'react-dom';
 import { usePathname } from 'next/navigation';
 import { Img } from '@/components/media/Img';
-import { useSyncRetry } from '@/components/providers/ChromeProvider';
 import { useToast } from '@/components/providers/ToastProvider';
 import { Icon } from '@/components/ui/Icon';
+import { send } from '@/lib/actions';
+import { retrySync } from '@/lib/actions/forms';
 import { cx } from '@/lib/cx';
-import { TODAY } from '@/lib/range';
+import { rangeToday } from '@/lib/range';
 import type { TableData } from '@/lib/types';
 import { csvValue } from '@/lib/client/files';
 import { useSearchParam } from '@/lib/hooks/useUrl';
@@ -105,7 +106,14 @@ export function DataTable(props: DataTableProps) {
   const spec = useMemo(() => readSpec(data, props), [data, props]);
   const box = useTableBox();
   const toast = useToast();
-  const { syncing, retry } = useSyncRetry();
+  /* Retry now on a row with a hidden Id (sync monitoring): queue that brand's sync and say what the server answered */
+  const [retrying, setRetrying] = useState<string | null>(null);
+  const retryBrand = async (key: string, brandId: string) => {
+    setRetrying(key);
+    const answer = await send(retrySync, { brand_id: brandId });
+    setRetrying(null);
+    toast(answer.ok ? 'Sync queued. Figures update in a few minutes.' : answer.error);
+  };
   const [sort, setSort] = useState<{ col: number; dir: 'ascending' | 'descending' } | null>(null);
   /* the row whose sheet is open, or was open last (a closed sheet keeps its row, so focus can go back to it) */
   const [sheetRow, setSheetRow] = useState<{ key: string; open: boolean; opener: HTMLElement | null } | null>(null);
@@ -219,7 +227,7 @@ export function DataTable(props: DataTableProps) {
     (selectedOnly: boolean) => {
       /* R26: one row per record (every page), raw numbers, ISO dates, the sub line (a handle) in its own column
          and Form as words ("up,flat,down") */
-      const year = +TODAY.slice(0, 4);
+      const year = +rangeToday().slice(0, 4);
       const subHead = spec.sub !== null ? head[spec.sub] : null;
       const splitSub = (c: Col) =>
         (c.type === 'person' || c.type === 'lead') && c === cols[0] && !!subHead && !cols.some((x) => x.i === spec.sub);
@@ -514,15 +522,20 @@ export function DataTable(props: DataTableProps) {
           {who}
         </a>
       );
-    if (a.label === 'Retry now')
+    if (a.label === 'Retry now') {
+      const idAt = head.indexOf('Id');
+      const brandId = idAt > -1 ? r[idAt] : '';
+      // a retry needs the brand: a row without one has nothing to retry (never a pretend attempt)
+      if (!brandId) return null;
+      const busy = retrying === row.key;
       return (
         <button
-          className={cx('a-button -secondary m-table__act', syncing && 'is-syncing')}
+          className={cx('a-button -secondary m-table__act', busy && 'is-syncing')}
           type="button"
-          disabled={syncing}
-          onClick={retry}
+          disabled={busy}
+          onClick={() => void retryBrand(row.key, brandId)}
         >
-          {syncing ? (
+          {busy ? (
             'Syncing'
           ) : (
             <>
@@ -532,6 +545,7 @@ export function DataTable(props: DataTableProps) {
           )}
         </button>
       );
+    }
     const rowRecord = Object.fromEntries(head.map((h, i) => [h, r[i]]));
     return (
       <button

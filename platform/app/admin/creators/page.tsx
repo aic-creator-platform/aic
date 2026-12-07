@@ -8,7 +8,6 @@ import { DialogOpen, Dialogs } from '@/components/ui/Dialogs';
 import { Icon } from '@/components/ui/Icon';
 import { CreatorsBulk } from './_components/CreatorsBulk';
 import {
-  getCreator,
   getCreatorCounts,
   listApplications,
   listBrands,
@@ -17,8 +16,9 @@ import {
   listExpiredConnectionHandles,
 } from '@/lib/data';
 import { pageLabel } from '@/lib/format';
-import { ROUTES, STANDIN } from '@/lib/routes';
-import { column, options } from '@/lib/tables';
+import { ROUTES } from '@/lib/routes';
+import { options } from '@/lib/tables';
+import { requireArea } from '@/lib/server/viewer';
 
 export const metadata: Metadata = {
   title: 'Creators: AIC Creator Platform',
@@ -27,32 +27,29 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  const [
-    creators,
-    invited,
-    counts,
-    brands,
-    campaignNames,
-    linked,
-    applications,
-    activeSheet,
-    invitedSheet,
-    appliedSheet,
-  ] = await Promise.all([
-    listCreators('all'),
-    listCreators('invited'),
-    getCreatorCounts(),
-    listBrands(),
-    listCampaignNamesWithCreators(),
-    getCreator(STANDIN.creatorId),
-    listApplications(),
-    adminCreatorSheet('active'),
-    adminCreatorSheet('invited', 'Invited'),
-    adminCreatorSheet('applied'),
-  ]);
+  await requireArea('admin');
+  const [creators, invited, counts, brands, campaignNames, applications, activeSheet, invitedSheet, appliedSheet] =
+    await Promise.all([
+      listCreators('all'),
+      listCreators('invited'),
+      getCreatorCounts(),
+      listBrands(),
+      listCampaignNamesWithCreators(),
+      listApplications(),
+      adminCreatorSheet('active'),
+      adminCreatorSheet('invited', 'Invited'),
+      adminCreatorSheet('applied'),
+    ]);
   /* Lens pass R13: a Connection value on each row (not a shown column) for the "Connection expired" filter */
   const expired = await listExpiredConnectionHandles();
   const hi = creators.head.indexOf('Handle');
+  /* each creator's name links to their page, by slug; the earned column is named for the month it reports */
+  const ni = creators.head.indexOf('Creator');
+  const si = creators.head.indexOf('Slug');
+  const links = creators.rows.map((r) => r[ni] + '>' + ROUTES.adminCreators + '/' + r[si]).join(';');
+  const earned = creators.head.find((h) => h.startsWith('Earned, ')) ?? 'Earned, November';
+  const ai = applications.head.indexOf('Creator');
+  const appLinks = applications.rows.map((r) => r[ai] + '>' + ROUTES.adminApplications).join(';');
   const creatorsConn = {
     head: [...creators.head, 'Connection'],
     rows: creators.rows.map((r) => [...r, expired.includes(r[hi]) ? 'Connection expired' : 'Connected']),
@@ -127,8 +124,12 @@ export default async function Page() {
                     sub="Handle"
                     avatar="portrait"
                     empty="No creators match that search."
-                    links={linked.name + '>' + ROUTES.adminCreator}
-                    cols="Creator:person|Brands:text|Campaigns:text|Placements:places|Clicks:num|Final sales:money|Earned, November:settle|Status:pill"
+                    links={links}
+                    cols={
+                      'Creator:person|Brands:text|Campaigns:text|Placements:places|Clicks:num|Final sales:money|' +
+                      earned +
+                      ':settle|Status:pill'
+                    }
                   />
                 </ViewPanel>
                 <ViewPanel id="cr-invited">
@@ -151,7 +152,7 @@ export default async function Page() {
                     sub="Handle"
                     avatar="portrait"
                     empty="No creators match that search."
-                    links={column(applications, 'Creator')[0] + '>' + ROUTES.adminApplications}
+                    links={appLinks}
                     cols="Creator:person|Social accounts:text|Placements:places|Applied:meta"
                   />
                 </ViewPanel>

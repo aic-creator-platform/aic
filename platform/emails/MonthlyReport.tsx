@@ -6,7 +6,7 @@ import { PLACEMENT_NAME } from '@/lib/placements';
 import { ROUTES } from '@/lib/routes';
 import type { MonthlyReportData } from '@/lib/types';
 
-/* Step 8: the figures come from getMonthlyReport (lib/data/brand.ts). */
+/* The figures come from getMonthlyReport (lib/data/reports.ts); the sent email is lib/server/reports/email.ts. */
 export function MonthlyReport({ r }: { r: MonthlyReportData }) {
   return (
     <>

@@ -6,11 +6,12 @@ import { DialogOpen, Dialogs } from '@/components/ui/Dialogs';
 import { Icon } from '@/components/ui/Icon';
 import { SavedSwitch } from '@/components/ui/SavedSwitch';
 import { getBrand, listReportRecipients } from '@/lib/data';
-import { ROUTES, STANDIN } from '@/lib/routes';
+import { ROUTES } from '@/lib/routes';
 import { Recipients } from './_components/Recipients';
+import { pageBrand } from '../_components/pageBrand';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const brand = await getBrand(STANDIN.brandId);
+  const brand = await getBrand(await pageBrand());
   return {
     title: 'Reports, ' + brand.name + ': AIC Creator Platform',
     description: 'Email reports and CSV exports for ' + brand.name + '.',
@@ -19,7 +20,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Page() {
-  const recipients = await listReportRecipients(STANDIN.brandId);
+  const brandId = await pageBrand('/brand/reports');
+  const recipients = await listReportRecipients(brandId);
   return (
     <main className="o-appMain" id="main" tabIndex={-1}>
       <Dialogs ids={['email-preview']}>
@@ -48,10 +50,10 @@ export default async function Page() {
               </div>
               <Recipients data={recipients} />
             </section>
-            <ReportHistory brandId={STANDIN.brandId} printHref={ROUTES.brandReports + '/print'} />
-            <CsvExport />
+            <ReportHistory brandId={brandId} printHref={ROUTES.brandReports + '/print'} />
+            <CsvExport brandId={brandId} />
           </div>
-          <DialogEmailPreview brandId={STANDIN.brandId} />
+          <DialogEmailPreview brandId={brandId} />
         </div>
       </Dialogs>
     </main>

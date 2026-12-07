@@ -9,14 +9,16 @@ import {
 import { STANDIN } from '@/lib/routes';
 import { CsvExportCard } from './CsvExportCard';
 
-export async function CsvExport({ admin = false }: { admin?: boolean }) {
+/** `brandId`: the brand the brand screens show (the viewer's own); the admin card still reads the stand-in brand */
+export async function CsvExport({ admin = false, brandId = STANDIN.brandId }: { admin?: boolean; brandId?: string }) {
   const [creators, rest, placements, links, statements, series] = await Promise.all([
-    listBrandCreators(STANDIN.brandId),
-    listBrandCreators(STANDIN.brandId, 2),
-    listPlacementTotals(STANDIN.brandId),
-    listBrandTrackingLinks(STANDIN.brandId),
-    listStatements('2026-10'),
-    getDailySeries(STANDIN.brandId),
+    listBrandCreators(brandId),
+    listBrandCreators(brandId, 2),
+    listPlacementTotals(brandId),
+    listBrandTrackingLinks(brandId),
+    // statements are admin-only data: the brand card never reads them
+    admin ? listStatements('2026-10') : Promise.resolve({ head: [], rows: [] }),
+    getDailySeries(brandId),
   ]);
   return (
     <CsvExportCard

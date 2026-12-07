@@ -41,7 +41,7 @@
   max-width: calc(100vw - 3.2rem);
   padding: 1.6rem;
   border-radius: var(--r-md);
-  background: var(--c-white);
+  background: var(--c-surface);
   box-shadow: var(--sh-pop);
   color: var(--c-text);
   text-align: left;
@@ -575,7 +575,7 @@
   position: sticky;
   z-index: 1;
   left: 0;
-  background: var(--c-white);
+  background: var(--c-surface);
 }
 .m-table__t th.-stick {
   background: var(--c-side);
@@ -584,7 +584,7 @@
   position: sticky;
   z-index: 2;
   left: 0;
-  background: var(--c-white);
+  background: var(--c-surface);
 }
 .m-table__t th.-stickCheck {
   background: var(--c-side);

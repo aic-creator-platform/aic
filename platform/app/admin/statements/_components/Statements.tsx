@@ -1,8 +1,10 @@
 'use client';
 /* AIC Creator Platform: statements and payouts, month by month. The month select switches the table, its status
-   chips and the pager (?month= opens on one); picked rows can be approved, and approved ones locked, from the bulk
-   bar (the month still settling cannot be locked yet). */
-import { useEffect, useState, type ReactNode } from 'react';
+   chips and the pager (?month= opens on one); picked rows can be approved, approved ones locked once their month is
+   ready, and locked ones marked paid, from the bulk bar. Each goes through its server action (lib/actions/money.ts),
+   the toast says what changed or why not, and the page reloads its figures. */
+import { useState, type ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   BulkCount,
   ClearSelection,
@@ -13,19 +15,20 @@ import {
 } from '@/components/table/TableBox';
 import { Icon } from '@/components/ui/Icon';
 import { useToast } from '@/components/providers/ToastProvider';
-import { PayDialog, recKey, shortDate, usePayouts } from './Payouts';
+import { PayDialog, usePay } from './Payouts';
+import { send } from '@/lib/actions';
+import { approveStatements, lockStatements } from '@/lib/actions/forms';
 import { useSearchParam } from '@/lib/hooks/useUrl';
 import type { StatementStatus } from '@/lib/types';
 
 export const STATUSES: StatementStatus[] = ['Settling', 'Final', 'Approved', 'Locked', 'Paid'];
 
-type Month = { month: string; label: string };
+type Month = { month: string; label: string; lockReady?: boolean; lockAfter?: string };
 type Table = { month: string; pager: string; node: ReactNode };
 
 export function Statements({
   months,
   current,
-  settling,
   lockAfter,
   chips,
   tables,
@@ -33,6 +36,7 @@ export function Statements({
 }: {
   months: Month[];
   current: string;
+  /** the month still settling, if any */
   settling: string;
   lockAfter: string;
   chips: { month: string; counts: Record<StatementStatus, number> }[];
@@ -46,43 +50,29 @@ export function Statements({
   const shown = tables.find((t) => t.month === month);
   const mine = [...box.selected].filter((k) => k.startsWith(month + ':'));
 
-  const payouts = usePayouts();
   const toast = useToast();
+  const router = useRouter();
+  const pay = usePay();
   const [paying, setPaying] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const idOf = (k: string) => box.rowOf(k)?.Id ?? '';
   /* only locked statements can be paid */
   const payable = mine.filter((k) => box.statusOf(k) === 'Locked');
   const payTotal = payable.reduce((a, k) => a + Number((box.rowOf(k)?.Total ?? '0').replace(/[^\d.]/g, '')), 0);
+  const info = months.find((m) => m.month === month);
+  const lockReady = !!info?.lockReady;
 
-  /* statements paid from the Reconciliation drill-down show as Paid here too, with their batch's details */
-  const { paidIds, batches } = payouts;
-  useEffect(() => {
-    if (!paidIds.size) return;
-    for (const t of tables) {
-      const hits: string[] = [];
-      for (let i = 0; ; i++) {
-        const k = t.month + ':' + i;
-        const r = box.rowOf(k);
-        if (!r) break;
-        if (r.Status !== 'Paid' && paidIds.has(recKey(t.month, r.Creator ?? '', r.Brand ?? ''))) hits.push(k);
-      }
-      if (!hits.length) continue;
-      const b = batches.find((x) => x.month === t.month);
-      box.patch(
-        hits,
-        b ? { Status: 'Paid', 'Paid on': b.date, Method: b.method, Reference: b.reference } : { Status: 'Paid' },
-      );
-    }
-  }, [paidIds, batches, tables, box]);
-
-  /* Approve, or Lock: a row is locked only once it is approved; rows that change leave the selection */
-  function bulk(status: 'Approved' | 'Locked') {
-    const done = mine.filter((k) => {
-      if (status === 'Approved') return true;
-      const now = box.statusOf(k);
-      return now === 'Approved' || now === 'Locked';
-    });
-    box.patch(done, { Status: status });
-    box.setSelected(done, false);
+  /* Approve, or Lock: the server checks each statement and changes all or none, saying why when it refuses */
+  async function bulk(kind: 'approve' | 'lock') {
+    const ids = mine.map(idOf).filter(Boolean);
+    if (!ids.length || busy) return;
+    setBusy(true);
+    const answer = await send(kind === 'approve' ? approveStatements : lockStatements, { ids });
+    setBusy(false);
+    toast(answer.ok ? answer.message : answer.error);
+    if (!answer.ok) return;
+    box.setSelected(mine, false);
+    router.refresh();
   }
 
   return (
@@ -150,14 +140,14 @@ export function Statements({
       </div>
       <div className="m-bulk" hidden={mine.length === 0} role="region" aria-label="Selected statements">
         <BulkCount count={mine.length} />
-        <button className="a-button -onDark -sm" type="button" onClick={() => bulk('Approved')}>
+        <button className="a-button -onDark -sm" type="button" disabled={busy} onClick={() => bulk('approve')}>
           Approve selected
         </button>
         <button
           className="a-button -secondary -sm"
           type="button"
-          disabled={month === settling}
-          onClick={() => bulk('Locked')}
+          disabled={busy || !lockReady}
+          onClick={() => bulk('lock')}
         >
           Lock selected
         </button>
@@ -169,8 +159,8 @@ export function Statements({
         >
           Mark as paid
         </button>
-        <span className="m-bulk__note" hidden={month !== settling}>
-          {'Ready to lock after ' + lockAfter}
+        <span className="m-bulk__note" hidden={lockReady}>
+          {'Ready to lock after ' + (info?.lockAfter ?? lockAfter)}
         </span>
         <ClearSelection />
       </div>
@@ -179,26 +169,11 @@ export function Statements({
         onClose={() => setPaying(false)}
         count={payable.length}
         total={payTotal}
-        onPaid={(f) => {
-          const when = shortDate(f.date);
-          box.patch(payable, { Status: 'Paid', 'Paid on': when, Method: f.method, Reference: f.reference });
-          payouts.addBatch(
-            {
-              date: when,
-              month,
-              statements: payable.length,
-              total: Math.round(payTotal * 100) / 100,
-              method: f.method,
-              reference: f.reference,
-            },
-            payable.map((k) => {
-              const r = box.rowOf(k);
-              return recKey(month, r?.Creator ?? '', r?.Brand ?? '');
-            }),
-          );
-          box.setSelected(payable, false);
-          setPaying(false);
-          toast(payable.length + (payable.length === 1 ? ' statement' : ' statements') + ' marked as paid.');
+        onPaid={async (f) => {
+          if (await pay(payable.map(idOf).filter(Boolean), f)) {
+            box.setSelected(payable, false);
+            setPaying(false);
+          }
         }}
       />
     </>

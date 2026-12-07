@@ -107,6 +107,7 @@ export function RowSheet({ config, open, onClose, opener, record, extra, picture
   } else if (config.kind === 'adminCreator') {
     const v = config.variant;
     pillSlot = true;
+    const earnedCol = Object.keys(c).find((k) => k.startsWith('Earned, ')) ?? 'Earned';
     lines = [
       field('Social accounts', 'Social accounts', v === 'applied'),
       field('Email', 'Email'),
@@ -119,7 +120,8 @@ export function RowSheet({ config, open, onClose, opener, record, extra, picture
       field('Placements', 'Applied with', v === 'applied'),
       field('Clicks', 'Clicks, 30 days'),
       field('Final sales', 'Final sales, 30 days'),
-      field('Earned, November', 'Earned, November'),
+      // the month column is named for the current month ("Earned, December")
+      field(earnedCol, earnedCol),
     ];
     if (v === 'active')
       notes = [

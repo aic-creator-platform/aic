@@ -6,13 +6,19 @@ import { DialogClose, DialogX } from '@/components/ui/Dialog';
 import { DialogConfirm, DialogOpen, Dialogs, ModalDialog } from '@/components/ui/Dialogs';
 import { Tab, TabPanel, Tabs } from '@/components/ui/Tabs';
 import { disconnectAmazonAds } from '@/lib/actions/forms';
-import { ConnectionPill } from './_components/ConnectionPill';
-import { getBrand, listBrandActivity, listBrandTeam } from '@/lib/data';
+import { AmazonConnection, type ProfileOption } from './_components/AmazonConnection';
+import { TeamInvite } from './_components/TeamInvite';
+import { CreateKeyDialog } from '@/components/partials/CreateKeyDialog';
+import { Icon } from '@/components/ui/Icon';
+import { listProfilesFor } from '@/lib/server/amazon/connect';
+import { syncPending } from '@/lib/server/amazon/jobs';
+import { requireArea } from '@/lib/server/viewer';
+import { getAmazonConnection, getBrand, listBrandActivity, listBrandTeam } from '@/lib/data';
 import { AuditTable } from '@/components/partials/AuditTable';
-import { STANDIN } from '@/lib/routes';
+import { pageBrand } from '../_components/pageBrand';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const brand = await getBrand(STANDIN.brandId);
+  const brand = await getBrand(await pageBrand());
   return {
     title: 'Settings, ' + brand.name + ': AIC Creator Platform',
     description: 'Amazon Ads connection, API keys and team for ' + brand.name + '.',
@@ -20,15 +26,38 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function Page() {
-  const [team, brand, activity] = await Promise.all([
-    listBrandTeam(STANDIN.brandId),
-    getBrand(STANDIN.brandId),
-    listBrandActivity(STANDIN.brandId),
+/** the ?amazon= answers the Amazon callback sends back (amazon.md); anything else is ignored */
+const AMAZON_RESULTS = ['connected', 'choose-profile', 'no-profile', 'denied', 'expired', 'failed', 'error', 'busy'];
+
+export default async function Page({ searchParams }: { searchParams: Promise<{ amazon?: string | string[] }> }) {
+  const brandId = await pageBrand('/brand/settings');
+  const v = await requireArea('brand');
+  const sp = await searchParams;
+  const result = typeof sp.amazon === 'string' && AMAZON_RESULTS.includes(sp.amazon) ? sp.amazon : null;
+  const [team, brand, activity, conn, queued] = await Promise.all([
+    listBrandTeam(brandId),
+    getBrand(brandId),
+    listBrandActivity(brandId),
+    getAmazonConnection(brandId),
+    syncPending(brandId),
   ]);
+  /* the profile picker: Amazon's live list, only while a connected brand has none chosen */
+  let profiles: ProfileOption[] | null = null;
+  if (conn.needsProfile) {
+    try {
+      profiles = (await listProfilesFor(v, brandId)).map((p) => ({
+        id: p.profileId,
+        name: p.name,
+        countryCode: p.countryCode,
+        advertisers: p.advertisers,
+      }));
+    } catch {
+      profiles = [];
+    }
+  }
   return (
     <main className="o-appMain" id="main" tabIndex={-1}>
-      <Dialogs ids={['disconnect', 'revoke-key']}>
+      <Dialogs ids={['disconnect', 'revoke-key', 'create-key', 'invite-teammate']}>
         <div className="t-app t-brandSettings">
           <div className="o-appCol">
             <div className="o-pageHead">
@@ -51,33 +80,29 @@ export default async function Page() {
                   </Tab>
                 </div>
                 <TabPanel className="o-settings__panel" id="sp-amz" tab="amazon" tabIndex={0}>
-                  <div className="m-card o-connCard">
-                    <dl className="m-kv">
-                      <div className="m-kv__row">
-                        <dt>Amazon Ads</dt>
-                        <dd>
-                          <ConnectionPill />
-                        </dd>
-                      </div>
-                      <div className="m-kv__row">
-                        <dt>{brand.name + ', ' + brand.accountType + ', ' + brand.marketplaceLabel}</dt>
-                        <dd className="u-meta">{'Last sync ' + brand.lastSyncAgo}</dd>
-                      </div>
-                    </dl>
-                    <div className="m-card__actions">
-                      <a className="a-button -secondary" href="/onboarding/brand?step=2">
-                        Reconnect
-                      </a>
-                      <DialogOpen dialog="disconnect" className="a-button -secondary">
-                        Disconnect
-                      </DialogOpen>
-                    </div>
-                  </div>
+                  <AmazonConnection
+                    status={conn.status}
+                    needsProfile={conn.needsProfile}
+                    account={[brand.name, brand.accountType, brand.marketplaceLabel].join(', ')}
+                    lastSync={conn.lastSyncAgo}
+                    lastError={conn.lastError}
+                    result={result}
+                    profiles={profiles}
+                    syncQueued={queued}
+                    brand={brand.name}
+                    brandId={brandId}
+                  />
                 </TabPanel>
                 <TabPanel className="o-settings__panel" id="sp-key" tab="api-keys" tabIndex={0}>
-                  <p className="o-settings__body -first">{'Keys for ' + brand.name + ' only.'}</p>
+                  <div className="o-settings__head">
+                    <p className="o-settings__body -first">{'Keys for ' + brand.name + ' only.'}</p>
+                    <DialogOpen dialog="create-key" className="a-button -primary">
+                      <Icon name="i-plus" />
+                      Create key
+                    </DialogOpen>
+                  </div>
                   <div className="m-card o-settings__section">
-                    <ApiKeys brandId={STANDIN.brandId} />
+                    <ApiKeys brandId={brandId} />
                   </div>
                 </TabPanel>
                 <TabPanel className="o-settings__panel" id="sp-team" tab="team" tabIndex={0}>
@@ -90,7 +115,13 @@ export default async function Page() {
                       cols="Name:person|Email:meta|Last active:meta"
                     />
                   </div>
-                  <p className="u-note m-team__foot">To add or remove someone, contact the AIC team.</p>
+                  <div className="m-card__actions">
+                    <DialogOpen dialog="invite-teammate" className="a-button -secondary">
+                      <Icon name="i-plus" />
+                      Invite a teammate
+                    </DialogOpen>
+                  </div>
+                  <p className="u-note m-team__foot">To remove someone, contact the AIC team.</p>
                 </TabPanel>
                 <TabPanel className="o-settings__panel" id="sp-act" tab="activity" tabIndex={0}>
                   <p className="o-settings__body -first">
@@ -103,6 +134,8 @@ export default async function Page() {
             </Tabs>
           </div>
           <DialogRevoke />
+          <CreateKeyDialog brands={[brand.name]} brand={brand.name} />
+          <TeamInvite brand={brand.name} />
           <ModalDialog className="m-dialog" id="disconnect" aria-labelledby="dc-title">
             <div className="m-dialog__head">
               <h2 className="m-dialog__title" id="dc-title">
@@ -115,7 +148,12 @@ export default async function Page() {
             </div>
             <div className="m-dialog__foot">
               <DialogClose className="a-button -secondary">Cancel</DialogClose>
-              <DialogConfirm className="a-button -danger" dialog="disconnect" action={disconnectAmazonAds}>
+              <DialogConfirm
+                className="a-button -danger"
+                dialog="disconnect"
+                action={disconnectAmazonAds}
+                fields={{ brand_id: brandId }}
+              >
                 Disconnect
               </DialogConfirm>
             </div>

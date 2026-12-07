@@ -1,14 +1,13 @@
 /* AIC Creator Platform: the brand overview crop (request access, brand onboarding): final sales, what is
-   settling, sales by placement. The figures come from the stand-in brand's overview (getBrandOverview). */
+   settling, sales by placement. The figures are the fixed illustration (getShowcaseOverview), never a real brand's. */
 import { DaysAged } from '@/components/partials/DaysAged';
 import { PlacementBars } from '@/components/partials/PlacementBars';
 import { Money } from '@/components/ui/Money';
-import { getBrandOverview } from '@/lib/data';
+import { getShowcaseOverview } from '@/lib/data';
 import { totals } from '@/lib/overview';
-import { STANDIN } from '@/lib/routes';
 
 export async function BrandCrop({ capclass = 'u-caps', cap = 'Overview' }: { capclass?: string; cap?: string }) {
-  const d = await getBrandOverview(STANDIN.brandId);
+  const d = await getShowcaseOverview();
   return (
     <div className="m-cropWin u-onLight" aria-hidden="true">
       <p className={'m-heroWin__cap ' + capclass}>{cap}</p>

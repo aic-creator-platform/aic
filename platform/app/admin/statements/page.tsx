@@ -8,18 +8,13 @@ import { Icon } from '@/components/ui/Icon';
 import { Tab, TabPanel, Tabs } from '@/components/ui/Tabs';
 import { FinanceExport } from './_components/FinanceExport';
 import { PayoutBatches, PayoutsProvider, Reconciliation } from './_components/Payouts';
+import { Recompute } from './_components/Recompute';
 import { STATUSES, Statements } from './_components/Statements';
-import {
-  getCreator,
-  getStatementMonths,
-  listBrands,
-  listPayoutBatches,
-  listReconMonths,
-  listStatements,
-} from '@/lib/data';
+import { getStatementMonths, listBrands, listPayoutBatches, listReconMonths, listStatements } from '@/lib/data';
 import { monthName, pageLabel } from '@/lib/format';
-import { ROUTES, STANDIN } from '@/lib/routes';
+import { ROUTES } from '@/lib/routes';
 import { options } from '@/lib/tables';
+import { requireArea } from '@/lib/server/viewer';
 
 export const metadata: Metadata = {
   title: 'Statements and payouts: AIC Creator Platform',
@@ -28,26 +23,37 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  const [sm, brands, linked, recon, batches] = await Promise.all([
+  await requireArea('admin');
+  const [sm, brands, recon, batches] = await Promise.all([
     getStatementMonths(),
     listBrands(),
-    getCreator(STANDIN.creatorId),
     listReconMonths(),
     listPayoutBatches(),
   ]);
-  const oct = sm.current;
-  const nov = sm.months.find((x) => x.settling)!.month;
-  const [octRows, novRows, octSheet, novSheet] = await Promise.all([
-    listStatements(oct as '2026-10'),
-    listStatements(nov as '2026-11'),
-    adminStatementSheet(monthName(oct)),
-    adminStatementSheet(monthName(nov)),
-  ]);
-  const byMonth = (m: string) => sm.months.find((x) => x.month === m)!;
-  const total = (m: string) => Object.values(byMonth(m).counts!).reduce((a, b) => a + b, 0);
+  const settling = sm.months.find((x) => x.settling)?.month ?? '';
+  const tablesData = await Promise.all(
+    sm.months.map(async (m) => ({
+      m,
+      data: await listStatements(m.month),
+      sheet: await adminStatementSheet(monthName(m.month)),
+    })),
+  );
+  const total = (m: { counts?: Record<string, number> }) => Object.values(m.counts ?? {}).reduce((a, b) => a + b, 0);
+  const ZERO = { Settling: 0, Final: 0, Approved: 0, Locked: 0, Paid: 0 };
   /* the month the screen opens on first, then the other months with counts */
   const chipMonths = [sm.current, ...sm.months.filter((x) => x.counts && x.month !== sm.current).map((x) => x.month)];
+  const byMonth = (m: string) => sm.months.find((x) => x.month === m);
   const cards = 'Creator|Brand|Total|Status';
+  /* each creator's name opens their statement for that month */
+  const linksFor = (t: { head: string[]; rows: string[][] }) =>
+    t.rows
+      .map((r) => r[t.head.indexOf('Creator')] + '>' + ROUTES.adminStatements + '/' + r[t.head.indexOf('Id')])
+      .reverse()
+      .join(';');
+  /* the months the daily job works out: last month and this one */
+  const now = new Date();
+  const thisMonth = now.toISOString().slice(0, 7);
+  const lastMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1)).toISOString().slice(0, 7);
   return (
     <main className="o-appMain" id="main" tabIndex={-1}>
       <Dialogs ids={['export-finance']}>
@@ -58,6 +64,7 @@ export default async function Page() {
                 <div className="o-pageHead">
                   <h1 className="u-title">Statements and payouts</h1>
                   <div className="o-pageHead__actions">
+                    <Recompute months={[lastMonth, thisMonth]} />
                     <DialogOpen dialog="export-finance" className="a-button -ghost">
                       <Icon name="i-download" />
                       Export for finance
@@ -78,49 +85,41 @@ export default async function Page() {
                   </div>
                   <TabPanel className="m-tabPanel" id="p-st" tab="statements">
                     <Statements
-                      months={sm.months.map((x) => ({ month: x.month, label: monthName(x.month) }))}
+                      months={sm.months.map((x) => ({
+                        month: x.month,
+                        label: monthName(x.month),
+                        lockReady: x.lockReady,
+                        lockAfter: x.lockAfter,
+                      }))}
                       current={sm.current}
-                      settling={nov}
+                      settling={settling}
                       lockAfter={sm.lockAfter}
                       brands={options(brands, 'Brand')}
-                      chips={chipMonths.map((m) => ({ month: m, counts: byMonth(m).counts! }))}
-                      tables={[
-                        {
-                          month: oct,
-                          pager: pageLabel(total(oct)),
-                          node: (
-                            <QuietTable
-                              data={octRows}
-                              tableKey={oct}
-                              label={monthName(oct) + ' statements'}
-                              select
-                              sheet={octSheet}
-                              cards={cards}
-                              avatar="portrait"
-                              filter="Status"
-                              links={linked.name + '>' + ROUTES.adminStatement}
-                              cols="Creator:person|Brand:text|Commission:money|Retainer:money|Adjustments:money|Total:money|Status:pill|Paid on:meta|Method:meta|Reference:meta"
-                            />
-                          ),
-                        },
-                        {
-                          month: nov,
-                          pager: pageLabel(total(nov)),
-                          node: (
-                            <QuietTable
-                              data={novRows}
-                              tableKey={nov}
-                              label={monthName(nov) + ' statements'}
-                              select
-                              sheet={novSheet}
-                              cards={cards}
-                              avatar="portrait"
-                              extra="Status:Settling"
-                              cols="Creator:person|Brand:text|Commission:settle|Retainer:money|Adjustments:money|Total:settle"
-                            />
-                          ),
-                        },
-                      ]}
+                      chips={chipMonths.map((m) => ({ month: m, counts: byMonth(m)?.counts ?? ZERO }))}
+                      tables={tablesData.map(({ m, data, sheet }) => ({
+                        month: m.month,
+                        pager: pageLabel(total(m)),
+                        node: (
+                          <QuietTable
+                            data={data}
+                            tableKey={m.month}
+                            label={monthName(m.month) + ' statements'}
+                            select
+                            sheet={sheet}
+                            cards={cards}
+                            avatar="portrait"
+                            filter="Status"
+                            settlerow="Status"
+                            empty="No statements this month yet."
+                            links={linksFor(data)}
+                            cols={
+                              m.settling
+                                ? 'Creator:person|Brand:text|Commission:settle|Retainer:money|Adjustments:money|Total:settle|Status:pill'
+                                : 'Creator:person|Brand:text|Commission:money|Retainer:money|Adjustments:money|Total:money|Status:pill|Paid on:meta|Method:meta|Reference:meta'
+                            }
+                          />
+                        ),
+                      }))}
                     />
                   </TabPanel>
                   <TabPanel className="m-tabPanel" id="p-re" tab="reconciliation">
@@ -165,7 +164,9 @@ export default async function Page() {
                         {sm.months
                           .filter((x) => !x.settling)
                           .map((x) => (
-                            <option key={x.month}>{monthName(x.month)}</option>
+                            <option key={x.month} value={x.month}>
+                              {monthName(x.month)}
+                            </option>
                           ))}
                       </select>
                       <Icon name="i-chev" />
@@ -173,7 +174,7 @@ export default async function Page() {
                   </div>
                 </div>
                 <div className="m-dialog__foot">
-                  <FinanceExport />
+                  <FinanceExport select="ef-month" />
                 </div>
               </ModalDialog>
             </div>

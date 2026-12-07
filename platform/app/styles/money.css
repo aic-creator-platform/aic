@@ -261,7 +261,7 @@
   padding: 4rem 4.4rem 3.2rem;
   border: 1px solid var(--c-line);
   border-radius: var(--r-sm);
-  background: var(--c-white);
+  background: var(--c-surface);
   box-shadow: var(--sh-float);
   color: var(--c-text);
   font-variant-numeric: tabular-nums;
@@ -536,7 +536,7 @@
   container-type: inline-size;
   border: 1px solid var(--c-line);
   border-radius: var(--r-md);
-  background: var(--c-white);
+  background: var(--c-surface);
   overflow: hidden;
 }
 .m-audit__t {

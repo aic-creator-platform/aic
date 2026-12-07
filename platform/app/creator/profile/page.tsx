@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import { PlaceTiles } from '@/components/partials/PlaceTiles';
 import { getCreator, listCreatorConnections } from '@/lib/data';
-import { STANDIN } from '@/lib/routes';
 import { ProfileForm } from './_components/ProfileForm';
+import { requireArea } from '@/lib/server/viewer';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const me = await getCreator(STANDIN.creatorId);
+  const v = await requireArea('creator');
+  const me = await getCreator(v.creatorId ?? '');
   return {
     title: 'Profile, ' + me.name + ': AIC Creator Platform',
     description: 'Your details, social accounts, placements and payout email.',
@@ -14,10 +15,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Page() {
-  const [me, connections] = await Promise.all([
-    getCreator(STANDIN.creatorId),
-    listCreatorConnections(STANDIN.creatorId),
-  ]);
+  const id = (await requireArea('creator')).creatorId ?? '';
+  const [me, connections] = await Promise.all([getCreator(id), listCreatorConnections(id)]);
   return (
     <main className="o-appMain" id="main" tabIndex={-1}>
       <div className="t-app t-creator t-creatorProfile">

@@ -1,7 +1,7 @@
 /* AIC Creator Platform: the client side of form submits.
    A screen calls its form's server action (lib/actions/forms.ts) with the form's fields and moves to its next
    state only when the answer is OK. */
-import type { Answer, Fields } from './forms';
+import type { Answer, Fields } from './types';
 
 export * as forms from './forms';
 
@@ -17,11 +17,24 @@ export function fieldsOf(form: HTMLFormElement | null): Fields {
   return out;
 }
 
-/** send fields through an action; true when it answered OK (a failed request counts as not OK) */
-export async function submit(action: (f: Fields) => Promise<Answer>, fields: Fields = {}): Promise<boolean> {
+/** send fields through an action and get its answer; a request that never arrives answers with a connection error */
+export async function send<A extends Answer>(
+  action: (f: Fields) => Promise<A>,
+  fields: Fields = {},
+): Promise<A | { ok: false; error: string }> {
   try {
-    return (await action(fields)).ok;
+    return await action(fields);
   } catch {
-    return false;
+    return { ok: false, error: "We couldn't reach the server. Check your connection and try again." };
   }
+}
+
+/** send fields through an action; true when it answered OK. A failure shows its message in the toast
+    (components/providers/ToastProvider.tsx listens for it), so every form tells the person why. */
+export async function submit(action: (f: Fields) => Promise<Answer>, fields: Fields = {}): Promise<boolean> {
+  const answer = await send(action, fields);
+  if (!answer.ok && typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('aic:action-error', { detail: answer.error }));
+  }
+  return answer.ok;
 }

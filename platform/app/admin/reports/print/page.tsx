@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { ReportDoc } from '@/components/partials/ReportDoc';
 import { getBrandReport, getPlatformSettings } from '@/lib/data';
 import { ROUTES, STANDIN } from '@/lib/routes';
+import { requireArea } from '@/lib/server/viewer';
 
 export const metadata: Metadata = {
   title: 'Report: AIC Creator Platform',
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ period?: string; brand?: string }> }) {
+  await requireArea('admin');
   const { period, brand } = await searchParams;
   const [report, settings] = await Promise.all([
     getBrandReport(brand ?? STANDIN.brandId, period ?? '2026-11'),

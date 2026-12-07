@@ -1,36 +1,52 @@
 'use client';
 /* AIC Creator Platform: reusable invite links in the Invite creators dialog (Lens pass R14). One link lets many
    creators join on the same terms until its usage cap or expiry; the list shows "4 of 25 used", the expiry, Copy
-   and Revoke. Sits inside the dialog's form, so its controls are plain buttons, never a nested form. Stage 13: create
-   and revoke call the backend; today the list keeps the change on the client. */
-import { useId, useState, useSyncExternalStore } from 'react';
+   and Revoke. Sits inside the dialog's form, so its controls are plain buttons, never a nested form. The list is the
+   chosen campaign's links from the server; Create and Revoke are saved there (lib/server/invite-links.ts). */
+import { useEffect, useId, useMemo, useState, useSyncExternalStore } from 'react';
 import { useToast } from '@/components/providers/ToastProvider';
 import { CopyButton } from '@/components/ui/CopyButton';
 import { Icon } from '@/components/ui/Icon';
+import { send, submit } from '@/lib/actions';
+import { createInviteLink, listInviteLinksFor, revokeInviteLink } from '@/lib/actions/forms';
+import { MONTHS } from '@/lib/format';
 import type { InviteLink, PlacementKind } from '@/lib/types';
 
 const noop = () => () => {};
 
-const EXPIRY: [string, string][] = [
-  ['Dec 11', 'In 7 days, Dec 11'],
-  ['Dec 18', 'In 14 days, Dec 18'],
-  ['Dec 31', 'When the campaign ends, Dec 31'],
-];
+/** "in N days" as YYYY-MM-DD and "Dec 18" */
+function daysAhead(n: number): [string, string] {
+  const d = new Date(Date.now() + n * 86_400_000);
+  return [d.toISOString().slice(0, 10), MONTHS[d.getUTCMonth()] + ' ' + d.getUTCDate()];
+}
 
 export function InviteLinks({
   links: initial,
   campaign,
+  campaignId,
   rates,
 }: {
   links: InviteLink[];
   campaign: string;
+  campaignId?: string;
   rates: Record<PlacementKind, number>;
 }) {
   const toast = useToast();
   const uid = useId();
   const [links, setLinks] = useState(initial);
   const [cap, setCap] = useState('25');
-  const [expires, setExpires] = useState('Dec 18');
+  const expiry = useMemo(() => [7, 14, 30].map((n) => [n, ...daysAhead(n)] as const), []);
+  const [expires, setExpires] = useState(expiry[1][1]);
+
+  // the chosen campaign's links, from the server
+  useEffect(() => {
+    if (!campaignId) return;
+    let live = true;
+    void send(listInviteLinksFor, { campaign: campaignId }).then((a) => live && a.ok && setLinks(a.links));
+    return () => {
+      live = false;
+    };
+  }, [campaignId]);
   const base = rates.manychat + '%, ' + rates['link-in-bio'] + '%, ' + rates['facebook-bio-button'] + '%';
   const templates: [string, number | undefined][] = [
     ['Standard: ' + base, undefined],
@@ -43,22 +59,23 @@ export function InviteLinks({
     () => '',
   );
 
-  const create = () => {
-    const n = Math.max(1, Math.min(500, Math.round(Number(cap) || 0)));
-    const code = 'wg-' + Math.random().toString(36).slice(2, 6);
-    setLinks((ls) => [
-      {
-        id: code,
-        url: '/invite?link=' + code,
-        used: 0,
-        cap: n,
-        expiresOn: expires,
-        template: templates[tpl][0],
-        rates,
-        retainer: templates[tpl][1],
-      },
-      ...ls,
-    ]);
+  const create = async () => {
+    if (!campaignId) return;
+    const a = await send(createInviteLink, {
+      campaign: campaignId,
+      cap: String(Math.max(1, Math.min(500, Math.round(Number(cap) || 0)))),
+      expires,
+      template: templates[tpl][0],
+      rate_manychat: String(rates.manychat),
+      rate_link_in_bio: String(rates['link-in-bio']),
+      rate_facebook_bio_button: String(rates['facebook-bio-button']),
+      retainer: templates[tpl][1] ? String(templates[tpl][1]) : '',
+    });
+    if (!a.ok) {
+      toast(a.error);
+      return;
+    }
+    setLinks((ls) => [a.link, ...ls]);
     toast('Invite link created');
   };
 
@@ -89,9 +106,9 @@ export function InviteLinks({
           </label>
           <span className="a-select -field">
             <select id={uid + 'exp'} value={expires} onChange={(e) => setExpires(e.target.value)}>
-              {EXPIRY.map(([v, l]) => (
-                <option key={v} value={v}>
-                  {l}
+              {expiry.map(([n, iso, label]) => (
+                <option key={iso} value={iso}>
+                  {'In ' + n + ' days, ' + label}
                 </option>
               ))}
             </select>
@@ -156,7 +173,8 @@ export function InviteLinks({
                   <button
                     type="button"
                     className="a-button -secondary -sm m-inviteLinks__revoke"
-                    onClick={() => {
+                    onClick={async () => {
+                      if (!(await submit(revokeInviteLink, { id: l.id }))) return;
                       setLinks((ls) => ls.map((x) => (x.id === l.id ? { ...x, revoked: true } : x)));
                       toast('Invite link revoked');
                     }}

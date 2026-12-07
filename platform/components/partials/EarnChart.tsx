@@ -11,12 +11,24 @@ import { stepFor, useRovingFocus } from '@/lib/hooks/useFocus';
 import { windowTone } from '@/lib/tones';
 import type { EarningsSeries } from '@/lib/types';
 
-export function EarnChart({ earnings, figure }: { earnings: EarningsSeries; figure: ReactNode }) {
+export function EarnChart({
+  earnings,
+  figure,
+  start,
+}: {
+  earnings: EarningsSeries;
+  figure: ReactNode;
+  /** the first day of the series, "2026-11-07" */
+  start?: string;
+}) {
   const C = earnings.commission;
   const P = earnings.commissionProjected;
   const FIN = earnings.finalDays;
   const N = C.length;
-  const names = dayNames(N);
+  const names = dayNames(
+    N,
+    start ? new Date(+start.slice(0, 4), +start.slice(5, 7) - 1, +start.slice(8, 10)) : undefined,
+  );
   const windowDays = names.map((_d, i) => i).slice(FIN);
   const svg = useRef<SVGSVGElement>(null);
   const [day, setDay] = useState<number | null>(null);

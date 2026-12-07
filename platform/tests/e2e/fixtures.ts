@@ -1,9 +1,10 @@
 /* The suite's `test` and `expect`. Every page.goto also waits until React has hydrated the page, so a click can
    never land before its handler exists. A full parallel run can click sooner than any person would.
 
-   Every page.goto to /admin, /brand or /creator first signs in as that area's stand-in account (the aic_role and
-   aic_user cookies proxy.ts reads), so each spec opens its screen as the right role. A spec that sets its own
-   session (access.spec.ts) turns that off with test.use({ autoSession: false }). */
+   Every page.goto to /admin, /brand or /creator first loads that area's signed-in session (made once by
+   auth.setup.ts through the real sign-in form), so each spec opens its screen as the right role. A spec that signs
+   in itself (access.spec.ts) turns that off with test.use({ autoSession: false }). */
+import { readFileSync } from 'node:fs';
 import { test as base, expect, type BrowserContext } from '@playwright/test';
 
 type Role = 'admin' | 'brand' | 'creator';
@@ -14,12 +15,19 @@ export const SESSIONS: Record<Role, string> = {
   creator: 'imani@mail.example',
 };
 
-/** put a signed-in session for a role on the context (the same cookies the sign-in form sets) */
-export async function signInAs(context: BrowserContext, baseURL: string, role: Role, email = SESSIONS[role]) {
-  await context.addCookies([
-    { name: 'aic_role', value: role, url: baseURL, sameSite: 'Lax' },
-    { name: 'aic_user', value: encodeURIComponent(email), url: baseURL, sameSite: 'Lax' },
-  ]);
+const STATE: Record<Role, string> = {
+  admin: 'tests/e2e/.auth/admin.json',
+  brand: 'tests/e2e/.auth/brand.json',
+  creator: 'tests/e2e/.auth/creator.json',
+};
+
+/** put a role's signed-in session on the context (the cookies the real sign-in set in auth.setup.ts) */
+export async function signInAs(context: BrowserContext, _baseURL: string, role: Role) {
+  const state = JSON.parse(readFileSync(STATE[role], 'utf8')) as {
+    cookies: Parameters<BrowserContext['addCookies']>[0];
+  };
+  await context.clearCookies();
+  await context.addCookies(state.cookies);
 }
 
 function areaOf(url: string): Role | null {

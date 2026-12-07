@@ -7,6 +7,7 @@ import { DialogOpen, Dialogs } from '@/components/ui/Dialogs';
 import { Icon } from '@/components/ui/Icon';
 import { listReportSettings } from '@/lib/data';
 import { ROUTES, STANDIN } from '@/lib/routes';
+import { requireArea } from '@/lib/server/viewer';
 
 export const metadata: Metadata = {
   title: 'Reports: AIC Creator Platform',
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
+  await requireArea('admin');
   const reportSettings = await listReportSettings();
   return (
     <main className="o-appMain" id="main" tabIndex={-1}>

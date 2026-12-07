@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import { getCommissionSetup, getCreator } from '@/lib/data';
-import { STANDIN } from '@/lib/routes';
+import { getCommissionSetup } from '@/lib/data';
 import { CommissionRules } from './_components/CommissionRules';
+import { requireArea } from '@/lib/server/viewer';
 
 export const metadata: Metadata = {
   title: 'Commission rules: AIC Creator Platform',
@@ -10,7 +10,9 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  const [setup, me] = await Promise.all([getCommissionSetup(), getCreator(STANDIN.creatorId)]);
+  await requireArea('admin');
+  const setup = await getCommissionSetup();
+  const today = new Date().toISOString().slice(0, 10);
   return (
     <main className="o-appMain" id="main" tabIndex={-1}>
       <div className="t-app t-adminCommissions">
@@ -22,7 +24,7 @@ export default async function Page() {
             Set what each creator earns: a percentage of sales for each placement, a flat monthly retainer, or both.
             Creators start on their campaign&apos;s default rates; anything you change for one creator is an override.
           </p>
-          <CommissionRules setup={setup} initial={me.name} />
+          <CommissionRules setup={setup} initial={setup.creators[0]?.key ?? ''} today={today} />
         </div>
       </div>
     </main>

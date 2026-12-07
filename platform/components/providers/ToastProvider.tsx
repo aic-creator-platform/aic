@@ -9,7 +9,12 @@ import { DeniedToast } from '@/components/session/DeniedToast';
 import { cx } from '@/lib/cx';
 
 const SHOWN_MS = 2400;
+/* a failure stays up longer, so there's time to read why */
+const ERROR_MS = 5200;
 const FADE_MS = 300;
+
+/** the event submit() (lib/actions) fires when a server action answers with an error, so every form shows it */
+export const ACTION_ERROR_EVENT = 'aic:action-error';
 
 type ToastState = { text: string; on: boolean };
 const ToastStateContext = createContext<ToastState>({ text: '', on: false });
@@ -27,7 +32,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const toast = useCallback(
-    (message: string) => {
+    (message: string, shownMs: number = SHOWN_MS) => {
       cancel();
       const t = timers.current;
       /* the text first, then is-on a frame later, so the pill fades in from its resting place */
@@ -36,12 +41,21 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       t.hide = window.setTimeout(() => {
         setState({ text: message, on: false });
         t.clear = window.setTimeout(() => setState({ text: '', on: false }), FADE_MS);
-      }, SHOWN_MS);
+      }, shownMs);
     },
     [cancel],
   );
 
   useEffect(() => cancel, [cancel]);
+
+  useEffect(() => {
+    const onError = (e: Event) => {
+      const message = (e as CustomEvent<string>).detail;
+      if (message) toast(message, ERROR_MS);
+    };
+    window.addEventListener(ACTION_ERROR_EVENT, onError);
+    return () => window.removeEventListener(ACTION_ERROR_EVENT, onError);
+  }, [toast]);
 
   return (
     <ToastContext.Provider value={toast}>

@@ -6,9 +6,12 @@ import { PLACEMENT_NAME } from '@/lib/placements';
 import { ROUTES } from '@/lib/routes';
 import type { WeeklyReportData } from '@/lib/types';
 
-/* Step 8: the figures come from getWeeklyReport (lib/data/brand.ts). */
+/* The figures come from getWeeklyReport (lib/data/reports.ts); the sent email is lib/server/reports/email.ts. */
 export function WeeklyReport({ r }: { r: WeeklyReportData }) {
   const week = r.week.from + ' to ' + r.week.to;
+  // the days turned final since the week: one, two, or a run (none when the report goes out on its Monday)
+  const d = r.sinceDays;
+  const since = d.length > 2 ? d[0] + ' to ' + d[d.length - 1] : d.join(' and ');
   return (
     <>
       {/* ===== Weekly report email (spec 2b: 600px single column, figure and window bar as an image-free table) ===== */}
@@ -40,11 +43,13 @@ export function WeeklyReport({ r }: { r: WeeklyReportData }) {
           </p>
           <p className="m-email__note">The latest full week in which every click&apos;s 14 day window has closed.</p>
           <p className="m-email__more">
-            {'Since ' + r.week.to + ': '}
-            <span className="a-amount">
-              <Money v={r.sinceFinal} />
-            </span>
-            {' more is final, from ' + r.sinceDays.join(' and ') + ', and '}
+            {since && 'Since ' + r.week.to + ': '}
+            {since && (
+              <span className="a-amount">
+                <Money v={r.sinceFinal} />
+              </span>
+            )}
+            {since && ' more is final, from ' + since + ', and '}
             <span className="a-amount -settling">
               <Money v={r.settling} />
             </span>
@@ -76,7 +81,9 @@ export function WeeklyReport({ r }: { r: WeeklyReportData }) {
             </tbody>
           </table>
           <p className="m-email__sub">Top creator this week</p>
-          <p className="m-email__top">{r.top.name + ', ' + moneyText(r.top.sales)}</p>
+          <p className="m-email__top">
+            {r.top.name ? r.top.name + ', ' + moneyText(r.top.sales) : 'No creator sales this week.'}
+          </p>
           <p className="m-email__cta">
             <a className="a-button -primary" href={ROUTES.brand}>
               Open your dashboard

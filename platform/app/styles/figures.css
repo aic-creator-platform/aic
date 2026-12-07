@@ -1,0 +1,49 @@
+/* AIC Creator Platform: bold figures (client ask, 5 Dec: "the numbers should be bold, like Lens"). Lens sets every
+   figure heavy and tight: tile values at 700 with -0.02em tracking, the overview figure at 800 (simple.css). One rule
+   here for every figure the signed-in app shows, so they all read the same; labels stay light and quiet. Home and the
+   public pages keep their own figures (Varun's ruling, 5 Dec), so every rule is scoped to the app's main. */
+:where(.o-appMain:not(.-bare)) .s-kpi__value,
+:where(.o-appMain:not(.-bare)) .m-kpi__value,
+:where(.o-appMain:not(.-bare)) .c-stat__value,
+:where(.o-appMain:not(.-bare)) .m-figure__value,
+:where(.o-appMain:not(.-bare)) .m-chartTile__value,
+:where(.o-appMain:not(.-bare)) .m-earn__value,
+:where(.o-appMain:not(.-bare)) .m-mediaKpi__value,
+:where(.o-appMain:not(.-bare)) .m-rangeKpi__value,
+:where(.o-appMain:not(.-bare)) .m-statStrip__value,
+:where(.o-appMain:not(.-bare)) .m-placeCard__fig,
+:where(.o-appMain:not(.-bare)) .m-sheet__total .a-amount,
+:where(.o-appMain:not(.-bare)) .m-heroStmt__total .a-amount,
+:where(.o-appMain:not(.-bare)) .m-email__fig,
+:where(.o-appMain:not(.-bare)) .o-wl__fig {
+  font-weight: var(--w-figure);
+  letter-spacing: -0.02em;
+}
+/* the hero keeps its own heavier weight and tighter tracking */
+.s-hero__value,
+.s-hero__value.m-figure__value {
+  font-weight: var(--w-hero);
+  letter-spacing: -0.05em;
+}
+:where(.o-appMain:not(.-bare)) .s-kpi__value,
+:where(.o-appMain:not(.-bare)) .m-kpi__value,
+:where(.o-appMain:not(.-bare)) .c-stat__value {
+  font-size: 2.2rem;
+  line-height: 1.15;
+}
+@media (max-width: 640px) {
+  :where(.o-appMain:not(.-bare)) .s-kpi__value,
+  :where(.o-appMain:not(.-bare)) .m-kpi__value,
+  :where(.o-appMain:not(.-bare)) .c-stat__value {
+    font-size: 2rem;
+  }
+}
+/* cents in a bold figure stay a step lighter, as Lens's do */
+:where(.o-appMain:not(.-bare)) .s-kpi__value .a-amount__cents,
+:where(.o-appMain:not(.-bare)) .m-kpi__value .a-amount__cents,
+:where(.o-appMain:not(.-bare)) .c-stat__value .a-amount__cents,
+:where(.o-appMain:not(.-bare)) .m-figure__value .a-amount__cents,
+:where(.o-appMain:not(.-bare)) .m-mediaKpi__value .a-amount__cents,
+:where(.o-appMain:not(.-bare)) .m-statStrip__value .a-amount__cents {
+  font-weight: var(--w-mid);
+}

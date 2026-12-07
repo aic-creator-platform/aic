@@ -1,46 +1,27 @@
 'use client';
-/* AIC Creator Platform: the payout workflow (Lens pass R08, R27). One provider holds the payout batches; the
-   Statements tab's bulk "Mark as paid", the Reconciliation drill-down and the Payouts tab all read and add to it.
+/* AIC Creator Platform: the payout workflow (Lens pass R08, R27). The provider holds the payout batches from the
+   server; the Statements tab's bulk "Mark as paid" and the Reconciliation drill-down record a payout through the
+   markStatementsPaid action (no money moves: AIC pays outside the platform), then the page reloads its figures.
    The dialog asks for the paid date, the method and a reference. */
 import { createContext, useContext, useId, useState, type ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
 import { useToast } from '@/components/providers/ToastProvider';
 import { Dialog } from '@/components/ui/Dialog';
 import { Icon } from '@/components/ui/Icon';
+import { send } from '@/lib/actions';
+import { markStatementsPaid } from '@/lib/actions/forms';
 import type { PayoutBatch, ReconMonth } from '@/lib/data/admin';
-import { moneyText } from '@/lib/format';
+import { monthOnly, moneyText } from '@/lib/format';
 
-export type PaidFields = { date: string; method: 'Bank transfer' | 'PayPal'; reference: string };
+export type PaidFields = { date: string; method: 'Bank transfer' | 'PayPal' | 'Wise'; reference: string };
 
-type Ctx = {
-  batches: PayoutBatch[];
-  /** statement ids paid in this session, from the drill-down or the Statements tab */
-  paidIds: Set<string>;
-  addBatch: (b: PayoutBatch, ids: string[]) => void;
-};
+const METHOD_KEY: Record<PaidFields['method'], string> = { 'Bank transfer': 'bank', PayPal: 'paypal', Wise: 'wise' };
+
+type Ctx = { batches: PayoutBatch[] };
 const PayoutsContext = createContext<Ctx | null>(null);
 
 export function PayoutsProvider({ initial, children }: { initial: PayoutBatch[]; children: ReactNode }) {
-  const [batches, setBatches] = useState(initial);
-  const [paidIds, setPaidIds] = useState<Set<string>>(new Set());
-  return (
-    <PayoutsContext.Provider
-      value={{
-        batches,
-        paidIds,
-        addBatch: (b, ids) => {
-          setBatches((s) => [b, ...s]);
-          setPaidIds((s) => new Set([...s, ...ids]));
-        },
-      }}
-    >
-      {children}
-    </PayoutsContext.Provider>
-  );
-}
-
-/** the key a paid statement is known by across the tabs: month, creator and brand */
-export function recKey(month: string, creator: string, brand: string): string {
-  return month + ':' + creator + '|' + brand;
+  return <PayoutsContext.Provider value={{ batches: initial }}>{children}</PayoutsContext.Provider>;
 }
 
 export function usePayouts(): Ctx {
@@ -49,14 +30,32 @@ export function usePayouts(): Ctx {
   return c;
 }
 
-/** "2026-12-04" to "Dec 4" */
-export function shortDate(iso: string): string {
-  const d = new Date(iso + 'T12:00:00');
-  return (
-    ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()] +
-    ' ' +
-    d.getDate()
-  );
+/** record a payout for these statements; true when the server took it (the toast says what it did, or why not) */
+export function usePay() {
+  const toast = useToast();
+  const router = useRouter();
+  return async (ids: string[], f: PaidFields): Promise<boolean> => {
+    const answer = await send(markStatementsPaid, {
+      ids,
+      paid_on: f.date,
+      method: METHOD_KEY[f.method],
+      reference: f.reference,
+    });
+    toast(answer.ok ? answer.message : answer.error);
+    if (answer.ok) router.refresh();
+    return answer.ok;
+  };
+}
+
+/** today as YYYY-MM-DD on this computer */
+function todayIso(): string {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+/** "AIC-PAY-2612-B": year, month and method */
+function defaultRef(date: string, method: PaidFields['method']): string {
+  return 'AIC-PAY-' + date.slice(2, 4) + date.slice(5, 7) + '-' + method.charAt(0);
 }
 
 /** Mark as paid: the paid date, the method and a reference, for `count` statements totalling `total` */
@@ -71,11 +70,11 @@ export function PayDialog({
   onClose: () => void;
   count: number;
   total: number | null;
-  onPaid: (f: PaidFields) => void;
+  onPaid: (f: PaidFields) => void | Promise<void>;
 }) {
-  const [date, setDate] = useState('2026-12-04');
+  const [date, setDate] = useState(todayIso);
   const [method, setMethod] = useState<PaidFields['method']>('Bank transfer');
-  const [reference, setReference] = useState('AIC-PAY-2612-B');
+  const [reference, setReference] = useState(() => defaultRef(todayIso(), 'Bank transfer'));
   /* the Statements tab and Reconciliation each hold a PayDialog, so the ids are per dialog */
   const uid = useId();
   return (
@@ -123,11 +122,12 @@ export function PayDialog({
                 onChange={(e) => {
                   const m = e.target.value as PaidFields['method'];
                   setMethod(m);
-                  setReference('AIC-PAY-2612-' + (m === 'PayPal' ? 'P' : 'B'));
+                  setReference(defaultRef(date, m));
                 }}
               >
                 <option>Bank transfer</option>
                 <option>PayPal</option>
+                <option>Wise</option>
               </select>
               <Icon name="i-chev" />
             </span>
@@ -160,18 +160,10 @@ export function PayDialog({
 
 /** Reconciliation by month: a month opens the statements behind its difference, which can be paid from there */
 export function Reconciliation({ months }: { months: ReconMonth[] }) {
-  const { paidIds, addBatch } = usePayouts();
-  const toast = useToast();
+  const pay = usePay();
   const [open, setOpen] = useState<string | null>(null);
   const [paying, setPaying] = useState<string | null>(null);
-  const rows = months.map((m) => {
-    const unpaid = m.unpaid.filter((u) => !paidIds.has(recKey(m.month, u.creator, u.brand)));
-    const extra = m.unpaid
-      .filter((u) => paidIds.has(recKey(m.month, u.creator, u.brand)))
-      .reduce((a, u) => a + u.total, 0);
-    const paid = m.paid + extra;
-    return { ...m, unpaid, paidNow: paid, diff: Math.round((m.locked - paid) * 100) / 100 };
-  });
+  const rows = months.map((m) => ({ ...m, paidNow: m.paid, diff: Math.round((m.locked - m.paid) * 100) / 100 }));
   const payMonth = rows.find((r) => r.month === paying);
   return (
     <div className="m-recon" role="table" aria-label="Reconciliation">
@@ -182,6 +174,9 @@ export function Reconciliation({ months }: { months: ReconMonth[] }) {
         <span role="columnheader">Paid out</span>
         <span role="columnheader">Difference</span>
       </div>
+      {rows.length === 0 ? (
+        <p className="m-recon__lead">No locked statements yet. Months appear here once they lock.</p>
+      ) : null}
       {rows.map((r) => (
         <div className="m-recon__group" key={r.month} data-recon-month={r.month}>
           <div className="m-recon__row" role="row">
@@ -262,22 +257,15 @@ export function Reconciliation({ months }: { months: ReconMonth[] }) {
         onClose={() => setPaying(null)}
         count={payMonth?.unpaid.length ?? 0}
         total={payMonth ? payMonth.unpaid.reduce((a, u) => a + u.total, 0) : null}
-        onPaid={(f) => {
+        onPaid={async (f) => {
           if (!payMonth) return;
-          const total = payMonth.unpaid.reduce((a, u) => a + u.total, 0);
-          addBatch(
-            {
-              date: shortDate(f.date),
-              month: payMonth.month,
-              statements: payMonth.unpaid.length,
-              total: Math.round(total * 100) / 100,
-              method: f.method,
-              reference: f.reference,
-            },
-            payMonth.unpaid.map((u) => recKey(payMonth.month, u.creator, u.brand)),
-          );
-          setPaying(null);
-          toast(payMonth.unpaid.length + ' statements marked as paid.');
+          if (
+            await pay(
+              payMonth.unpaid.map((u) => u.id),
+              f,
+            )
+          )
+            setPaying(null);
         }}
       />
     </div>
@@ -296,15 +284,12 @@ export function PayoutBatches() {
         <span role="columnheader">Method</span>
         <span role="columnheader">Reference</span>
       </div>
+      {batches.length === 0 ? <p className="m-recon__lead">No payouts recorded yet.</p> : null}
       {batches.map((b) => (
-        <div className="m-recon__row" role="row" key={b.reference + b.date}>
+        <div className="m-recon__row" role="row" key={b.id ?? b.reference + b.date}>
           <span role="cell" className="m-recon__month">
             {b.date}
-            <small>
-              {'For ' +
-                ['August', 'September', 'October', 'November', 'December'][Number(b.month.slice(5)) - 8] +
-                ' statements'}
-            </small>
+            <small>{'For ' + monthOnly(b.month) + ' statements'}</small>
           </span>
           <span role="cell" data-label="Statements">
             {b.statements}

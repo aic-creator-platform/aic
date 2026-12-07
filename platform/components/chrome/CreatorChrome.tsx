@@ -1,5 +1,5 @@
-/* AIC Creator Platform: the creator chrome (Lens pass, 4 Dec). One navy bar with the creator's name, sync state,
-   notifications and account; the section tabs under it on wider screens. Phones keep the bottom tab bar, the
+/* AIC Creator Platform: the creator chrome (Lens pass, 4 Dec). One bar: the mark alone at the left, then sync state,
+   notifications and the account, which carries the creator's name and photo (7 Dec: the name sat too close to the mark); the section tabs under it on wider screens. Phones keep the bottom tab bar, the
    audit's favourite mobile pattern. */
 import { MeAvatar, MeName, MeSub } from '@/components/session/Me';
 import { ROUTES } from '@/lib/routes';
@@ -9,8 +9,8 @@ import { CREATOR_TABS } from './nav';
 import { Bell, NoteLists } from './Notifications';
 import { AppTop, Panel, PanelScrim, PanelTrigger } from './Panels';
 import { BottomTabs, SectionTabs } from './SectionTabs';
-import { SpaceName } from './SpaceSwitcher';
 import { Sprite } from './Sprite';
+import { ThemeSwitch } from '@/components/ui/ThemeSwitch';
 
 export function CreatorChrome({ chrome }: { chrome: CreatorChromeData }) {
   return (
@@ -22,14 +22,17 @@ export function CreatorChrome({ chrome }: { chrome: CreatorChromeData }) {
       <AppTop>
         <div className="o-bar">
           <Wordmark href={ROUTES.creator} className="o-bar__mark" full={false} />
-          <SpaceName initials={chrome.me.initials} name={chrome.me.name} role="Creator" href={ROUTES.creator} />
           <div className="o-bar__end">
             <span className="o-bar__sync">
               <i className="a-live" aria-hidden="true" />
               <span className="o-bar__syncText">{'Links live, synced ' + chrome.syncedAgo}</span>
             </span>
             <Bell notes={chrome.notes} />
-            <PanelTrigger panel="panel-account" className="o-bar__me" aria-label="Your account">
+            <PanelTrigger panel="panel-account" className="o-bar__me -named" aria-label="Your account">
+              <span className="o-bar__meText" aria-hidden="true">
+                <span className="o-bar__meName">{chrome.me.name}</span>
+                <span className="o-bar__meRole">Creator</span>
+              </span>
               <MeAvatar
                 role="creator"
                 photoClass="a-avatar"
@@ -69,6 +72,8 @@ export function CreatorChrome({ chrome }: { chrome: CreatorChromeData }) {
               </a>
             </li>
           </ul>
+          <hr className="m-account__sep" />
+          <ThemeSwitch className="m-account__row" />
           <hr className="m-account__sep" />
           <a className="m-account__row" href="/sign-out">
             Sign out

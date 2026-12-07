@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import { QuietTable } from '@/components/table/QuietTable';
 import { PlacementBars } from '@/components/partials/PlacementBars';
-import { getBrand, getBrandOverview, getReportingPeriod, listPlacementTotals } from '@/lib/data';
+import { getBrand, getBrandOverview, getBrandPeriod, listPlacementTotals } from '@/lib/data';
 import { rangeLabel } from '@/lib/format';
-import { STANDIN } from '@/lib/routes';
+import { pageBrand } from '../_components/pageBrand';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const brand = await getBrand(STANDIN.brandId);
+  const brand = await getBrand(await pageBrand());
   return {
     title: 'Placements, ' + brand.name + ': AIC Creator Platform',
     description: 'ManyChat, Facebook bio button and link-in-bio, compared.',
@@ -15,9 +15,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Page() {
-  const placementTotals = await listPlacementTotals(STANDIN.brandId);
-  const overview = await getBrandOverview(STANDIN.brandId);
-  const period = await getReportingPeriod();
+  const brandId = await pageBrand('/brand/placements');
+  const [placementTotals, overview, period] = await Promise.all([
+    listPlacementTotals(brandId),
+    getBrandOverview(brandId),
+    getBrandPeriod(),
+  ]);
   return (
     <main className="o-appMain" id="main" tabIndex={-1}>
       <div className="t-app t-brandPlacements">

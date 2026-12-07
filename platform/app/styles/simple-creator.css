@@ -28,7 +28,7 @@
   margin: 0;
   padding: 0.6rem 1.6rem 0.6rem 1.4rem;
   border-radius: var(--r-pill);
-  background: var(--c-white);
+  background: var(--c-surface);
   box-shadow: inset 0 0 0 1px var(--c-line-soft);
 }
 .c-home__setup .m-setup__head {
@@ -40,12 +40,6 @@
 }
 
 /* ==== Hero ==== */
-/* this figure is wide (four digits and cents): the period's area starts after it */
-@media (min-width: 1025px) {
-  .c-home .s-hero__spark {
-    left: 38%;
-  }
-}
 .c-home .s-hero__tools {
   margin-top: 0;
 }
@@ -110,17 +104,6 @@
 @media (max-width: 1024px) {
   .c-home__head {
     padding-top: 2.4rem;
-  }
-  .c-home .s-hero__tools {
-    margin-bottom: 1.2rem;
-  }
-  /* the period's shape sits as a band under the quiet line, clear of the figures */
-  .c-home .s-hero {
-    padding-bottom: 7.2rem;
-  }
-  .c-home .s-hero__spark {
-    bottom: 0.4rem;
-    height: 6.4rem;
   }
 }
 @media (max-width: 640px) {

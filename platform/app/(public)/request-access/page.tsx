@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { BrandCrop } from '@/components/partials/BrandCrop';
 import { CheckedInput, FieldError } from '@/components/ui/Form';
 import { Icon } from '@/components/ui/Icon';
 import { StepForm, StepView, Steps } from '@/components/ui/Steps';
@@ -28,21 +27,29 @@ const RULES = {
 };
 
 const YOU_ARE: [string, string][] = [
-  ['brand', 'A brand selling on Amazon'],
-  ['agency', 'An agency running creator programs for brands'],
+  ['brand', 'A brand'],
+  ['agency', 'An agency'],
 ];
+
 const REGISTRY: [string, string][] = [
-  ['enrolled', 'Enrolled in Brand Registry'],
+  ['enrolled', 'Enrolled'],
   ['vendor', "We're a vendor"],
   ['not-yet', 'Not yet'],
   ['not-sure', 'Not sure'],
 ];
 
-function Choices({ name, options, className }: { name: string; options: [string, string][]; className: string }) {
+/* what happens after a request, in the order it happens */
+const NEXT: [string, string][] = [
+  ['i-check', 'The AIC team checks that your brand qualifies'],
+  ['i-mail', 'They set up your account and email you an invite'],
+  ['i-amazon', 'You connect Amazon Ads and see what each creator sells'],
+];
+
+function Picks({ name, options }: { name: string; options: [string, string][] }) {
   return (
-    <div className={className}>
+    <div className="m-picks">
       {options.map(([value, label]) => (
-        <label key={value} className="m-choice">
+        <label key={value} className="m-pick">
           <input type="radio" name={name} value={value} />
           {label}
         </label>
@@ -55,24 +62,28 @@ export default function Page() {
   return (
     <main id="main" tabIndex={-1}>
       <div className="t-public u-onNavy">
-        <div className="u-container o-formPage">
-          <div className="o-formPage__form">
-            <Steps initial="form">
-              <StepView step="form">
-                <h1 className="o-formPage__title">Request access to AIC</h1>
-                <p className="u-lead o-formPage__lead">
-                  AIC tracks what each creator sells for your brand on Amazon, link by link, and turns it into
-                  commissions and monthly statements. Tell us about your brand or agency, and the AIC team will set up
-                  your account.
+        <div className="u-container o-joinPage">
+          <Steps initial="form">
+            {/* Varun, 5 Dec: one composed screen, the pitch on the left and a short form on the right */}
+            <StepView step="form" className="o-join">
+              <div className="o-join__intro">
+                <h1 className="o-join__title">Request access to AIC</h1>
+                <p className="o-join__lead">
+                  For Amazon brands and agencies. Tell us about your brand, and the AIC team will set up your account.
                 </p>
-                <div className="m-banner u-onLight">
-                  <Icon name="i-info" />
-                  <p className="m-banner__text">
-                    Amazon Attribution is only available to sellers enrolled in Brand Registry and to vendors, in
-                    supported marketplaces, so each brand must qualify.
-                  </p>
-                </div>
-                <StepForm className="o-formPage__fields u-onLight" next="sent" rules={RULES} action={requestAccess}>
+              </div>
+              <ol className="o-join__next" aria-label="What happens next">
+                {NEXT.map(([icon, text]) => (
+                  <li key={text}>
+                    <span className="a-iconTile">
+                      <Icon name={icon} />
+                    </span>
+                    {text}
+                  </li>
+                ))}
+              </ol>
+              <StepForm className="o-join__card u-onLight" next="sent" rules={RULES} action={requestAccess}>
+                <div className="m-fieldRow">
                   <div className="a-field">
                     <label className="a-field__label" htmlFor="ra-name">
                       Your name
@@ -101,77 +112,46 @@ export default function Page() {
                     />
                     <FieldError name="work_email" id="ra-email-err" />
                   </div>
-                  <div className="a-field">
-                    <label className="a-field__label" htmlFor="ra-co">
-                      Company name
-                    </label>
-                    <input className="a-input" id="ra-co" name="company_name" type="text" autoComplete="organization" />
-                  </div>
-                  <fieldset className="a-field" aria-describedby="ra-type-err">
-                    <legend className="a-field__label">You are</legend>
-                    <Choices name="you_are" options={YOU_ARE} className="m-choices" />
-                    <FieldError name="you_are" id="ra-type-err" />
-                  </fieldset>
-                  <div className="a-field">
-                    <label className="a-field__label" htmlFor="ra-mkt">
-                      Amazon marketplaces
-                    </label>
-                    <input
-                      className="a-input"
-                      id="ra-mkt"
-                      name="amazon_marketplaces"
-                      type="text"
-                      aria-describedby="ra-mkt-help"
-                    />
-                    <p className="a-field__help" id="ra-mkt-help">
-                      Where your products sell, for example Amazon.com.
-                    </p>
-                  </div>
-                  <fieldset className="a-field" aria-describedby="ra-br-err">
-                    <legend className="a-field__label">Brand Registry</legend>
-                    <Choices name="brand_registry" options={REGISTRY} className="m-choices -two" />
-                    <FieldError name="brand_registry" id="ra-br-err" />
-                  </fieldset>
-                  <div className="a-field">
-                    <label className="a-field__label" htmlFor="ra-cr">
-                      Roughly how many creators do you work with? <span className="a-field__tag">Optional</span>
-                    </label>
-                    <input className="a-input" id="ra-cr" name="creator_count" type="text" inputMode="numeric" />
-                  </div>
-                  <div className="a-field">
-                    <label className="a-field__label" htmlFor="ra-else">
-                      Anything else we should know? <span className="a-field__tag">Optional</span>
-                    </label>
-                    <textarea className="a-input" id="ra-else" name="anything_else" />
-                  </div>
-                  <button className="a-button -primary o-formPage__submit" type="submit">
-                    Send request
-                    <Icon name="i-arrow" className="a-svg a-button__arrow" />
-                  </button>
-                </StepForm>
-              </StepView>
-              <StepView step="sent">
-                <h2 className="o-formPage__title" tabIndex={-1}>
-                  Thanks, your request is in
-                </h2>
-                <p className="u-lead o-formPage__lead">
-                  The AIC team will reply by email. If your brand qualifies, they&apos;ll set up your account and send
-                  you an invite to set your password.
-                </p>
-                {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- plain anchor on purpose: every route loads in full (Home's load sequence runs from the head script) */}
-                <a className="a-button -primary" href="/">
-                  Back to home
-                </a>
-              </StepView>
-            </Steps>
-          </div>
-          {/* the brand overview crop is aria-hidden, with its own screen-reader line */}
-          <div className="o-formPage__side">
-            <p className="sr-only">
-              A brand&apos;s overview in AIC: final sales from creators, what is still settling, and sales by placement.
-            </p>
-            <BrandCrop />
-          </div>
+                </div>
+                <div className="a-field">
+                  <label className="a-field__label" htmlFor="ra-co">
+                    Company name
+                  </label>
+                  <input className="a-input" id="ra-co" name="company_name" type="text" autoComplete="organization" />
+                </div>
+                <fieldset className="a-field" aria-describedby="ra-type-err">
+                  <legend className="a-field__label">You are</legend>
+                  <Picks name="you_are" options={YOU_ARE} />
+                  <FieldError name="you_are" id="ra-type-err" />
+                </fieldset>
+                <fieldset className="a-field" aria-describedby="ra-br-help ra-br-err">
+                  <legend className="a-field__label">Brand Registry</legend>
+                  <Picks name="brand_registry" options={REGISTRY} />
+                  <p className="a-field__help" id="ra-br-help">
+                    Amazon Attribution works for brands enrolled in Brand Registry and for vendors.
+                  </p>
+                  <FieldError name="brand_registry" id="ra-br-err" />
+                </fieldset>
+                <button className="a-button -primary -block o-join__submit" type="submit">
+                  Send request
+                  <Icon name="i-arrow" className="a-svg a-button__arrow" />
+                </button>
+              </StepForm>
+            </StepView>
+            <StepView step="sent" className="o-joinDone">
+              <h2 className="o-join__title" tabIndex={-1}>
+                Thanks, your request is in
+              </h2>
+              <p className="o-join__lead">
+                The AIC team will reply by email. If your brand qualifies, they&apos;ll set up your account and send you
+                an invite to set your password.
+              </p>
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- plain anchor on purpose: every route loads in full (Home's load sequence runs from the head script) */}
+              <a className="a-button -primary o-joinDone__home" href="/">
+                Back to home
+              </a>
+            </StepView>
+          </Steps>
         </div>
       </div>
     </main>

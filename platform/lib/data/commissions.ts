@@ -1,8 +1,11 @@
-/* AIC Creator Platform: commission rules (R07, R25): every creator for the picker, the default rates per brand and
-   per campaign, each creator's own overrides, and the change history. Returns stand-in data that agrees with the
-   creators, campaigns and brands tables (214 creators; Haverly Skin's 38 by name). Stage 13 swaps the bodies for
-   database calls and keeps the shapes. */
-import { listCommissionRules } from './admin';
+/* AIC Creator Platform: commission rules (R07, R25): every creator for the picker (one entry per creator and
+   campaign they're on: rates are per campaign, Varun 7 Dec), the default rates per brand and per campaign, each creator's own rates per brand, and the change
+   history (from the audit log). Admins only. Rules are effective-dated rows in commission_rules; the newest row of
+   each scope is what the screen shows and edits, and saving adds a row from the chosen date (lib/server/commissions). */
+import { sql } from 'drizzle-orm';
+import { db } from '@/lib/server/db';
+import { ago, longDate } from '@/lib/server/display';
+import { requireActor } from '@/lib/server/viewer';
 
 export interface Rates {
   mc: number;
@@ -13,6 +16,11 @@ export interface Rates {
 }
 
 export interface CommissionCreator {
+  /** creator id and campaign id: a creator's rates are per campaign */
+  key: string;
+  creatorId: string;
+  brandId: string;
+  campaignId: string;
   name: string;
   handle: string;
   brand: string;
@@ -22,6 +30,8 @@ export interface CommissionCreator {
 export interface CommissionDefault {
   /** "brand" rows apply to every campaign of the brand without its own row */
   kind: 'brand' | 'campaign';
+  brandId: string;
+  campaignId?: string;
   brand: string;
   campaign?: string;
   rates: Rates;
@@ -29,6 +39,7 @@ export interface CommissionDefault {
 }
 
 export interface CommissionOverride {
+  key: string;
   creator: string;
   rates: Rates;
   effectiveFrom: string;
@@ -52,346 +63,157 @@ export interface CommissionSetup {
   history: CommissionChange[];
 }
 
-/* Haverly Skin's 38, as the brand's creators table lists them */
-const HAVERLY: [string, string, string][] = [
-  ['Imani Brooks', 'imanimakes', 'Winter glow'],
-  ['Sadie Quinn', 'sadiequinn', 'Winter glow'],
-  ['Marcus Webb', 'marcuswebb', 'Winter glow'],
-  ['Ana Ferreira', 'ana.ferreira', 'Winter glow'],
-  ['Theo Lindqvist', 'theo.lindq', 'Holiday sets'],
-  ['Priya Raman', 'priyaraman', 'Winter glow'],
-  ['Jade Okafor', 'jadeokafor', 'Holiday sets'],
-  ['Lena Morales', 'lenamorales', 'Holiday sets'],
-  ['Grace Mwangi', 'gracemwangi', 'Holiday sets'],
-  ['Hollis Grant', 'hollisgrant', 'Winter glow'],
-  ['Iris Fenn', 'irisfenn', 'Holiday sets'],
-  ['Mei Tanaka', 'meitanaka', 'Winter glow'],
-  ['Femi Lawal', 'femilawal', 'Holiday sets'],
-  ['Callie Ross', 'callieross', 'Winter glow'],
-  ['Sienna Doyle', 'siennadoyle', 'Holiday sets'],
-  ['Dev Malhotra', 'devmakesup', 'Winter glow'],
-  ['Rosa Nguyen', 'rosanguyen', 'Holiday sets'],
-  ['Esme Calder', 'esme.calder', 'Winter glow'],
-  ['Tobi Adebayo', 'tobiadebayo', 'Winter glow'],
-  ['Hattie Lowe', 'hattielowe', 'Holiday sets'],
-  ['Wren Hadley', 'wrenhadley', 'Winter glow'],
-  ['Mara Quill', 'maraquill', 'Holiday sets'],
-  ['Louisa Park', 'louisapark', 'Winter glow'],
-  ['Yara Haddad', 'yarahaddad', 'Retinol launch'],
-  ['Farah Siddiqui', 'farahskin', 'Winter glow'],
-  ['Ines Duarte', 'ines.duarte', 'Holiday sets'],
-  ['June Okoro', 'juneokoro', 'Winter glow'],
-  ['Clara Voss', 'claravoss', 'Retinol launch'],
-  ['Poppy Hart', 'poppyhart', 'Holiday sets'],
-  ['Amara Eze', 'amaraeze', 'Retinol launch'],
-  ['Bea Lindholm', 'bealindholm', 'Winter glow'],
-  ['Lucy Penhall', 'lucypenhall', 'Retinol launch'],
-  ['Carmen Vidal', 'carmen.vidal', 'Winter glow'],
-  ['Noor Saleh', 'noorsaleh', 'Retinol launch'],
-  ['Nell Ashby', 'nellashby', 'Winter glow'],
-  ['Kit Marsden', 'kitmarsden', 'Retinol launch'],
-  ['Tess Galloway', 'tessgalloway', 'Retinol launch'],
-  ['Abby Shaw', 'abbyshaw', 'Retinol launch'],
-];
+type RuleRow = { mc: number; lib: number; fb: number; ret: number; effective_from: string };
+const ratesOf = (r: { mc: number; lib: number; fb: number; ret?: number }): Rates => ({
+  mc: r.mc / 100,
+  lib: r.lib / 100,
+  fb: r.fb / 100,
+  ret: (r.ret ?? 0) / 100,
+});
 
-/* the other brands: named creators from the admin creators table first, then the rest of each brand's roster */
-const OTHERS: { brand: string; campaigns: string[]; count: number; named: [string, string, string][] }[] = [
-  {
-    brand: 'Northfield Naturals',
-    campaigns: ['Morning routine', 'Spring reset'],
-    count: 40,
-    named: [
-      ['Rafe Donnelly', 'rafedonnelly', 'Morning routine'],
-      ['Niamh Corrigan', 'niamhcorrigan', 'Morning routine'],
-    ],
-  },
-  {
-    brand: 'Copperleaf Kitchen',
-    campaigns: ['Holiday baking', 'Cast iron basics'],
-    count: 30,
-    named: [
-      ['Arjun Mehta', 'arjuncooks', 'Holiday baking'],
-      ['Lottie Fraser', 'lottiebakes', 'Holiday baking'],
-    ],
-  },
-  {
-    brand: 'Fernway Home',
-    campaigns: ['Cozy corners'],
-    count: 26,
-    named: [
-      ['Hugo Bellamy', 'hugobellamy', 'Cozy corners'],
-      ['Daisy Pemberton', 'daisypemberton', 'Cozy corners'],
-    ],
-  },
-  {
-    brand: 'Hollow Creek Pets',
-    campaigns: ['Calm paws'],
-    count: 26,
-    named: [
-      ['Sam Whitlock', 'samandmilo', 'Calm paws'],
-      ['Maya Lund', 'mayalund', 'Calm paws'],
-    ],
-  },
-  {
-    brand: 'Juniper Row Hair',
-    campaigns: ['Curl care', 'Summer shine'],
-    count: 22,
-    named: [
-      ['Zuri Banks', 'zuricurls', 'Curl care'],
-      ['Celeste Marin', 'celestemarin', 'Curl care'],
-    ],
-  },
-  {
-    brand: 'Pipwell Baby',
-    campaigns: ['First foods'],
-    count: 22,
-    named: [
-      ['Beth Calloway', 'bethcalloway', 'First foods'],
-      ['Leah Sandoval', 'leahsandoval', 'First foods'],
-    ],
-  },
-  { brand: 'Tidewell Fitness', campaigns: ['Fresh start'], count: 10, named: [] },
-];
-
-const FIRST = [
-  'Aaliyah',
-  'Ben',
-  'Cora',
-  'Dylan',
-  'Elena',
-  'Finn',
-  'Gemma',
-  'Harper',
-  'Isaac',
-  'Jonah',
-  'Keira',
-  'Liam',
-  'Mila',
-  'Nadia',
-  'Oscar',
-  'Paige',
-  'Quinn',
-  'Rhea',
-  'Silas',
-  'Talia',
-  'Uma',
-  'Victor',
-  'Willa',
-  'Xavi',
-  'Yusuf',
-  'Zara',
-  'Ada',
-  'Bram',
-  'Chloe',
-  'Dante',
-  'Eve',
-  'Felix',
-  'Greta',
-  'Hana',
-  'Ivo',
-  'Jules',
-  'Kofi',
-  'Lila',
-  'Milo',
-  'Nina',
-];
-const LAST = [
-  'Abbott',
-  'Barlow',
-  'Castillo',
-  'Dunn',
-  'Ellison',
-  'Foley',
-  'Garner',
-  'Hale',
-  'Ibarra',
-  'Jensen',
-  'Kerr',
-  'Lowry',
-  'Mercer',
-  'Nakamura',
-  'Osei',
-  'Pryce',
-  'Rowe',
-  'Santos',
-  'Thorne',
-  'Underwood',
-  'Vance',
-  'Whitaker',
-  'Yates',
-  'Zeller',
-  'Ashford',
-  'Brennan',
-  'Coates',
-  'Delaney',
-  'Everett',
-  'Fairbank',
-  'Gill',
-  'Holloway',
-  'Iqbal',
-  'Joyce',
-];
-
-function roster(): CommissionCreator[] {
-  const out: CommissionCreator[] = HAVERLY.map(([name, handle, campaign]) => ({
-    name,
-    handle,
-    brand: 'Haverly Skin',
-    campaign,
-  }));
-  const taken = new Set(out.map((c) => c.name));
-  let n = 0;
-  for (const b of OTHERS) {
-    const mine: CommissionCreator[] = b.named.map(([name, handle, campaign]) => ({
-      name,
-      handle,
-      brand: b.brand,
-      campaign,
-    }));
-    mine.forEach((c) => taken.add(c.name));
-    while (mine.length < b.count) {
-      const name = FIRST[n % FIRST.length] + ' ' + LAST[(n * 7 + Math.floor(n / FIRST.length)) % LAST.length];
-      n++;
-      if (taken.has(name)) continue;
-      taken.add(name);
-      mine.push({
-        name,
-        handle: name.toLowerCase().replace(/[^a-z]+/g, ''),
-        brand: b.brand,
-        campaign: b.campaigns[mine.length % 5 === 4 && b.campaigns[1] ? 1 : 0],
-      });
-    }
-    out.push(...mine);
-  }
-  return out.sort((a, b) => a.name.localeCompare(b.name));
-}
-
-const r = (mc: number, lib: number, fb: number, ret = 0): Rates => ({ mc, lib, fb, ret });
-
-/** Everything the commission rules screen needs. Returns stand-in data. */
 export async function getCommissionSetup(): Promise<CommissionSetup> {
-  const rules = await listCommissionRules();
+  await requireActor('admin');
+  const d = db();
+  const [creators, brandRules, campaignRows, creatorRules, history] = await Promise.all([
+    d.execute(sql`
+      select cr.id as creator_id, ca.brand_id, ca.id as campaign_id,
+        cr.name, coalesce(cr.handle, '') as handle, b.name as brand, ca.name as campaign
+      from campaign_creators cc
+      join creators cr on cr.id = cc.creator_id
+      join campaigns ca on ca.id = cc.campaign_id
+      join brands b on b.id = ca.brand_id
+      where cc.status in ('active', 'invited') and cr.status <> 'inactive' and ca.status <> 'archived'`),
+    d.execute(sql`
+      select distinct on (r.brand_id) r.brand_id, b.name as brand, r.rate_manychat_bps as mc,
+        r.rate_link_in_bio_bps as lib, r.rate_fb_bio_bps as fb, r.retainer_cents as ret, r.effective_from
+      from commission_rules r join brands b on b.id = r.brand_id
+      where r.creator_id is null and r.campaign_id is null
+      order by r.brand_id, r.effective_from desc`),
+    d.execute(sql`
+      select c.id as campaign_id, c.brand_id, b.name as brand, c.name as campaign, c.starts_on,
+        c.rate_manychat_bps, c.rate_link_in_bio_bps, c.rate_fb_bio_bps,
+        cr.rate_manychat_bps as rule_mc, cr.rate_link_in_bio_bps as rule_lib, cr.rate_fb_bio_bps as rule_fb,
+        cr.effective_from as rule_from
+      from campaigns c join brands b on b.id = c.brand_id
+      left join lateral (
+        select * from commission_rules r where r.campaign_id = c.id order by r.effective_from desc limit 1
+      ) cr on true
+      where c.status <> 'archived'`),
+    d.execute(sql`
+      select distinct on (r.creator_id, r.brand_id, r.campaign_id) r.creator_id, r.brand_id, r.campaign_id, cr.name,
+        r.rate_manychat_bps as mc, r.rate_link_in_bio_bps as lib, r.rate_fb_bio_bps as fb, r.retainer_cents as ret,
+        r.effective_from
+      from commission_rules r join creators cr on cr.id = r.creator_id
+      where r.creator_id is not null
+      order by r.creator_id, r.brand_id, r.campaign_id, r.effective_from desc`),
+    d.execute(sql`
+      select a.at, a.after, coalesce(u.name, 'AIC') as who
+      from audit_log a left join users u on u.id = a.actor_user_id
+      where a.action = 'commission_rule.save'
+      order by a.at desc limit 200`),
+  ]);
+
+  const defaults: CommissionDefault[] = [];
+  for (const r of brandRules as unknown as (RuleRow & { brand_id: string; brand: string })[])
+    defaults.push({
+      kind: 'brand',
+      brandId: r.brand_id,
+      brand: r.brand,
+      rates: ratesOf({ ...r, ret: 0 }),
+      effectiveFrom: longDate(r.effective_from),
+    });
+  for (const c of campaignRows as unknown as {
+    campaign_id: string;
+    brand_id: string;
+    brand: string;
+    campaign: string;
+    starts_on: string;
+    rate_manychat_bps: number | null;
+    rate_link_in_bio_bps: number | null;
+    rate_fb_bio_bps: number | null;
+    rule_mc: number | null;
+    rule_lib: number | null;
+    rule_fb: number | null;
+    rule_from: string | null;
+  }[]) {
+    // a campaign with neither a rule nor rates of its own follows its brand: no row of its own
+    if (c.rule_from !== null)
+      defaults.push({
+        kind: 'campaign',
+        brandId: c.brand_id,
+        campaignId: c.campaign_id,
+        brand: c.brand,
+        campaign: c.campaign,
+        rates: ratesOf({ mc: c.rule_mc!, lib: c.rule_lib!, fb: c.rule_fb! }),
+        effectiveFrom: longDate(c.rule_from),
+      });
+    else if (c.rate_manychat_bps !== null)
+      defaults.push({
+        kind: 'campaign',
+        brandId: c.brand_id,
+        campaignId: c.campaign_id,
+        brand: c.brand,
+        campaign: c.campaign,
+        rates: ratesOf({ mc: c.rate_manychat_bps, lib: c.rate_link_in_bio_bps!, fb: c.rate_fb_bio_bps! }),
+        effectiveFrom: longDate(c.starts_on),
+      });
+  }
+  defaults.sort((a, b) => a.brand.localeCompare(b.brand) || (a.campaign ?? '').localeCompare(b.campaign ?? ''));
+
+  type CreatorRow = {
+    creator_id: string;
+    brand_id: string;
+    campaign_id: string;
+    name: string;
+    handle: string;
+    brand: string;
+    campaign: string;
+  };
+  type OwnRule = RuleRow & { creator_id: string; brand_id: string; campaign_id: string | null; name: string };
+  const entries = (creators as unknown as CreatorRow[])
+    .map((c) => ({
+      key: c.creator_id + ':' + c.campaign_id,
+      creatorId: c.creator_id,
+      brandId: c.brand_id,
+      campaignId: c.campaign_id,
+      name: c.name,
+      handle: c.handle,
+      brand: c.brand,
+      campaign: c.campaign,
+    }))
+    .sort(
+      (a, b) => a.name.localeCompare(b.name) || a.brand.localeCompare(b.brand) || a.campaign.localeCompare(b.campaign),
+    );
+  // a creator's own rates on a campaign: their rule for that campaign, else their older rule for the whole brand
+  const own = new Map<string, OwnRule>();
+  for (const r of creatorRules as unknown as OwnRule[])
+    own.set(r.creator_id + ':' + (r.campaign_id ?? 'brand:' + r.brand_id), r);
+  const overrides: CommissionOverride[] = [];
+  for (const e of entries) {
+    const r = own.get(e.creatorId + ':' + e.campaignId) ?? own.get(e.creatorId + ':brand:' + e.brandId);
+    if (r)
+      overrides.push({ key: e.key, creator: e.name, rates: ratesOf(r), effectiveFrom: longDate(r.effective_from) });
+  }
   return {
-    creators: roster(),
-    defaults: [
-      { kind: 'brand', brand: 'Haverly Skin', rates: r(10, 8, 8), effectiveFrom: 'Oct 1, 2026' },
-      {
-        kind: 'campaign',
-        brand: 'Haverly Skin',
-        campaign: 'Winter glow',
-        rates: r(12, 10, 8),
-        effectiveFrom: 'Oct 6, 2026',
-      },
-      {
-        kind: 'campaign',
-        brand: 'Haverly Skin',
-        campaign: 'Holiday sets',
-        rates: r(10, 8, 8),
-        effectiveFrom: 'Oct 20, 2026',
-      },
-      {
-        kind: 'campaign',
-        brand: 'Haverly Skin',
-        campaign: 'Retinol launch',
-        rates: r(12, 10, 8),
-        effectiveFrom: 'Nov 17, 2026',
-      },
-      { kind: 'brand', brand: 'Northfield Naturals', rates: r(10, 8, 6), effectiveFrom: 'Sep 1, 2026' },
-      {
-        kind: 'campaign',
-        brand: 'Northfield Naturals',
-        campaign: 'Morning routine',
-        rates: r(10, 10, 8),
-        effectiveFrom: 'Oct 13, 2026',
-      },
-      {
-        kind: 'campaign',
-        brand: 'Northfield Naturals',
-        campaign: 'Spring reset',
-        rates: r(10, 8, 6),
-        effectiveFrom: 'Mar 2, 2027',
-      },
-      { kind: 'brand', brand: 'Copperleaf Kitchen', rates: r(8, 10, 8), effectiveFrom: 'Sep 1, 2026' },
-      {
-        kind: 'campaign',
-        brand: 'Copperleaf Kitchen',
-        campaign: 'Holiday baking',
-        rates: r(10, 10, 8),
-        effectiveFrom: 'Nov 6, 2026',
-      },
-      { kind: 'brand', brand: 'Fernway Home', rates: r(8, 10, 8), effectiveFrom: 'Oct 1, 2026' },
-      { kind: 'brand', brand: 'Hollow Creek Pets', rates: r(8, 10, 8), effectiveFrom: 'Oct 1, 2026' },
-      { kind: 'brand', brand: 'Juniper Row Hair', rates: r(10, 10, 8), effectiveFrom: 'Aug 1, 2026' },
-      {
-        kind: 'campaign',
-        brand: 'Juniper Row Hair',
-        campaign: 'Curl care',
-        rates: r(12, 10, 8),
-        effectiveFrom: 'Nov 3, 2026',
-      },
-      { kind: 'brand', brand: 'Pipwell Baby', rates: r(10, 8, 8), effectiveFrom: 'Oct 1, 2026' },
-      { kind: 'brand', brand: 'Tidewell Fitness', rates: r(10, 8, 6), effectiveFrom: 'Jan 4, 2027' },
-    ],
-    overrides: rules.map((x) => ({
-      creator: x.creator,
-      rates: r(x.rates.mc, x.rates.lib, x.rates.fb, x.retainer),
-      effectiveFrom: x.creator === 'Imani Brooks' ? 'Nov 1, 2026' : 'Oct 1, 2026',
-    })),
-    history: [
-      {
-        when: 'Nov 28, 4:12 pm',
-        who: 'Talia Brennan',
-        subject: 'Marcus Webb',
-        field: 'Monthly retainer',
-        from: '$0.00',
-        to: '$250.00',
-        effectiveFrom: 'Dec 1, 2026',
-      },
-      {
-        when: 'Nov 21, 10:05 am',
-        who: 'Owen Marchetti',
-        subject: 'Retinol launch default',
-        field: 'ManyChat',
-        from: '10%',
-        to: '12%',
-        effectiveFrom: 'Nov 17, 2026',
-      },
-      {
-        when: 'Nov 14, 2:47 pm',
-        who: 'Talia Brennan',
-        subject: 'Sadie Quinn',
-        field: 'Facebook bio button',
-        from: '8%',
-        to: '10%',
-        effectiveFrom: 'Nov 15, 2026',
-      },
-      {
-        when: 'Oct 30, 9:31 am',
-        who: 'Lydia Sato',
-        subject: 'Imani Brooks',
-        field: 'Monthly retainer',
-        from: '$400.00',
-        to: '$500.00',
-        effectiveFrom: 'Nov 1, 2026',
-      },
-      {
-        when: 'Oct 29, 11:18 am',
-        who: 'Talia Brennan',
-        subject: 'Curl care default',
-        field: 'ManyChat',
-        from: '10%',
-        to: '12%',
-        effectiveFrom: 'Nov 3, 2026',
-      },
-      {
-        when: 'Oct 2, 3:56 pm',
-        who: 'Owen Marchetti',
-        subject: 'Rafe Donnelly',
-        field: 'Monthly retainer',
-        from: '$250.00',
-        to: '$400.00',
-        effectiveFrom: 'Oct 1, 2026',
-      },
-    ],
+    creators: entries,
+    defaults,
+    overrides,
+    history: (
+      history as unknown as {
+        at: Date;
+        who: string;
+        after: { subject?: string; effectiveFrom?: string; changes?: { field: string; from: string; to: string }[] };
+      }[]
+    ).flatMap((h) =>
+      (h.after?.changes ?? []).map((c) => ({
+        when: ago(new Date(h.at)),
+        who: h.who,
+        subject: h.after?.subject ?? '',
+        field: c.field,
+        from: c.from,
+        to: c.to,
+        effectiveFrom: h.after?.effectiveFrom ? longDate(h.after.effectiveFrom) : '',
+      })),
+    ),
   };
 }

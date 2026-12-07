@@ -1,15 +1,11 @@
 import type { Metadata } from 'next';
-import type { ReactNode } from 'react';
 import { CampaignMedia } from '@/components/media/CampaignMedia';
 import { CampaignHead } from '@/components/partials/CampaignHead';
-import { PageOf, Paged, Pager } from '@/components/table/Paged';
 import { QuietTable } from '@/components/table/QuietTable';
-import { StaticPager } from '@/components/table/StaticPager';
 import { brandCreatorSheet } from '@/components/table/sheets';
 import { HashView, HashViews } from '@/components/ui/HashViews';
 import { Tab, TabPanel, Tabs } from '@/components/ui/Tabs';
 import type { MediaData } from '@/lib/media';
-import type { CampaignDetail, TableData } from '@/lib/types';
 import {
   getBrand,
   getMediaData,
@@ -20,11 +16,11 @@ import {
   listCampaignProducts,
   listCampaigns,
 } from '@/lib/data';
-import type { CampaignId } from '@/lib/data/brand';
-import { STANDIN } from '@/lib/routes';
+import type { BrandCampaignDetail } from '@/lib/data/brand';
+import { pageBrand } from '../_components/pageBrand';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const brand = await getBrand(STANDIN.brandId);
+  const brand = await getBrand(await pageBrand());
   return {
     title: 'Campaigns, ' + brand.name + ': AIC Creator Platform',
     description: brand.name + "'s campaigns, creators and sales.",
@@ -32,37 +28,24 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** "1 to 20 of 54": the first page of a campaign's links */
-const firstPage = (total: number) => '1 to ' + Math.min(20, total) + ' of ' + total;
-
 const PLACEMENT_COLS =
   'Placement:lead|Clicks:num|Purchases:num|Final sales:money|Settling:settle|Sales per click:money';
-const SUFFIX_COLS = 'Creator:lead|Placement:text|Suffix=Link:suffix|Clicks:num|Purchases:num|Final sales:money';
+const CREATOR_COLS =
+  'Creator:person|Placements:places|Clicks:num|Purchases:num|Final sales:money|Settling:settle|Form:form';
+const LINK_COLS = 'Creator:lead|Placement:text|Link:link|Clicks:num|Purchases:num|Final sales:money';
 
-/** one campaign's detail: its head, then Creators, Placements and Tracking links tabs. `p` names the ids (w, h, r). */
-async function CampaignView({
-  c,
-  p,
-  avatar,
-  creatorsCols,
-  allplaces,
-  links,
-  caption,
-  media,
-}: {
-  media: MediaData;
-  c: CampaignDetail;
-  p: string;
-  avatar: 'portrait' | 'initials';
-  creatorsCols: string;
-  allplaces?: string;
-  links: ReactNode;
-  caption?: string;
-}) {
-  const id = c.id as CampaignId;
-  const [creators, placements, sheet] = await Promise.all([
-    listCampaignCreators(id),
-    listCampaignPlacements(id),
+/** the placements tab's note while a campaign is younger than the 14-day window */
+function finalNote(c: BrandCampaignDetail): string | undefined {
+  if (!c.finalSoFar) return undefined;
+  return 'Sales per click counts final sales only, and only ' + c.finalSoFar.join(' and ') + ' are final so far.';
+}
+
+/** one campaign's detail: its head, then Creators, Media, Placements and Tracking links tabs. `p` names the ids. */
+async function CampaignView({ c, p, media }: { media: MediaData; c: BrandCampaignDetail; p: string }) {
+  const [creators, placements, links, sheet] = await Promise.all([
+    listCampaignCreators(c.campaignId),
+    listCampaignPlacements(c.campaignId),
+    listCampaignLinks(c.campaignId),
     brandCreatorSheet(c.name),
   ]);
   const t = (k: string) => 't-' + p + k;
@@ -89,21 +72,36 @@ async function CampaignView({
             data={creators}
             label={c.name + ' creators'}
             sub="Handle"
-            avatar={avatar}
+            avatar="portrait"
             sheet={sheet}
             cards="Creator|Final sales|Settling"
-            allplaces={allplaces}
-            cols={creatorsCols}
+            cols={CREATOR_COLS}
+            caption={creators.rows.length ? undefined : 'No creators have joined ' + c.name + ' yet.'}
           />
         </TabPanel>
         <TabPanel className="m-tabPanel" id={'p-' + p + 'm'} tab={t('m')}>
           <CampaignMedia data={media} campaign={c.name} />
         </TabPanel>
         <TabPanel className="m-tabPanel" id={'p-' + p + 'p'} tab={t('p')}>
-          <QuietTable data={placements} label={c.name + ' placements'} caption={caption} cols={PLACEMENT_COLS} />
+          <QuietTable
+            data={placements}
+            label={c.name + ' placements'}
+            caption={
+              placements.rows.length ? finalNote(c) : 'Placements show here once creators share their tracking links.'
+            }
+            cols={PLACEMENT_COLS}
+          />
         </TabPanel>
         <TabPanel className="m-tabPanel" id={'p-' + p + 'l'} tab={t('l')}>
-          {links}
+          <QuietTable
+            data={links}
+            label={c.name + ' tracking links'}
+            pageSize={20}
+            cols={LINK_COLS}
+            caption={
+              links.rows.length ? undefined : 'Tracking links are made when creators join and Amazon Ads is connected.'
+            }
+          />
         </TabPanel>
       </Tabs>
     </HashView>
@@ -111,24 +109,18 @@ async function CampaignView({
 }
 
 export default async function Page() {
-  const [campaigns, products, [wg, hs, rl], media] = await Promise.all([
-    listCampaigns(STANDIN.brandId),
-    listCampaignProducts(STANDIN.brandId),
-    listCampaignDetails(STANDIN.brandId),
-    getMediaData(STANDIN.brandId),
+  const brandId = await pageBrand('/brand/campaigns');
+  const [campaigns, products, details, media] = await Promise.all([
+    listCampaigns(brandId),
+    listCampaignProducts(brandId),
+    listCampaignDetails(brandId),
+    getMediaData(brandId),
   ]);
-  const [wgLinks, hsLinks1, hsLinks2, rlLinks]: TableData[] = await Promise.all([
-    listCampaignLinks(wg.id as CampaignId),
-    listCampaignLinks(hs.id as CampaignId, 1),
-    listCampaignLinks(hs.id as CampaignId, 2),
-    listCampaignLinks(rl.id as CampaignId),
-  ]);
-  const hsPages = [firstPage(hs.links), '21 to ' + hs.links + ' of ' + hs.links];
   return (
     <main className="o-appMain" id="main" tabIndex={-1}>
       <div className="t-app t-brandCampaigns">
         <div className="o-appCol">
-          <HashViews names={[wg.id, hs.id, rl.id]}>
+          <HashViews names={details.map((c) => c.id)}>
             <HashView name="list" fallback>
               <div className="o-pageHead">
                 <h1 className="u-title">Campaigns</h1>
@@ -142,87 +134,21 @@ export default async function Page() {
                   rowid="1"
                   hash
                   join={{ data: products, match: 'Campaign', photo: 'Photo', line: 'Product line' }}
-                  photos={hs.name + '>' + hs.product.src.replace(/\.jpg$/, '')}
-                  photocls={wg.name + '>-top'}
                   thumbsizes="(max-width: 640px) 40px, (max-width: 1024px) 44px, 380px"
                   unit="Creators> creators"
                   arialabel="[Campaign], [Status], [Creators] creators, [Dates], final sales [Final sales], [Settling] settling"
                   cols="Campaign:lead|Creators:num|Dates:meta|Final sales:money|Settling:settle|Status:pill"
+                  caption={
+                    campaigns.rows.length
+                      ? undefined
+                      : 'No campaigns yet. The AIC team sets up your first campaign with you.'
+                  }
                 />
               </div>
             </HashView>
-            <CampaignView
-              media={media}
-              c={wg}
-              p="w"
-              avatar="portrait"
-              creatorsCols="Creator:person|Placements:places|Clicks:num|Purchases:num|Final sales:money|Settling:settle|Form:form"
-              links={
-                <>
-                  <QuietTable
-                    data={wgLinks}
-                    label={wg.name + ' tracking links'}
-                    cols="Creator:lead|Placement:text|Link:link|Clicks:num|Purchases:num|Final sales:money"
-                  />
-                  <StaticPager label={firstPage(wg.links)} />
-                </>
-              }
-            />
-            <CampaignView
-              media={media}
-              c={hs}
-              p="h"
-              avatar="portrait"
-              allplaces="Placements@1"
-              creatorsCols="Creator:person|Clicks:num|Purchases:num|Final sales:money|Settling:settle|Form:form"
-              links={
-                <Paged count={2}>
-                  <div>
-                    <PageOf index={0}>
-                      <QuietTable
-                        data={hsLinks1}
-                        label={hs.name + ' tracking links, ' + hsPages[0]}
-                        linkbase={hs.linkBase}
-                        cols={SUFFIX_COLS}
-                      />
-                    </PageOf>
-                    <PageOf index={1}>
-                      <QuietTable
-                        data={hsLinks2}
-                        label={hs.name + ' tracking links, ' + hsPages[1]}
-                        linkbase={hs.linkBase}
-                        cols={SUFFIX_COLS}
-                      />
-                    </PageOf>
-                    <Pager labels={hsPages} />
-                  </div>
-                </Paged>
-              }
-            />
-            <CampaignView
-              media={media}
-              c={rl}
-              p="r"
-              avatar="initials"
-              allplaces="Placements@1"
-              creatorsCols="Creator:person|Clicks:num|Purchases:num|Final sales:money|Settling:settle|Form:form"
-              caption={
-                'Sales per click counts final sales only, and only ' +
-                rl.finalSoFar!.join(' and ') +
-                ' are final so far.'
-              }
-              links={
-                <>
-                  <QuietTable
-                    data={rlLinks}
-                    label={rl.name + ' tracking links'}
-                    linkbase={rl.linkBase}
-                    cols={SUFFIX_COLS}
-                  />
-                  <StaticPager label={firstPage(rl.links)} />
-                </>
-              }
-            />
+            {details.map((c, i) => (
+              <CampaignView key={c.campaignId} media={media} c={c} p={'k' + i} />
+            ))}
           </HashViews>
         </div>
       </div>

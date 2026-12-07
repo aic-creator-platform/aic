@@ -1,25 +1,24 @@
 import type { Metadata } from 'next';
+import { AmazonProfileFields, type ProfileOption } from '@/components/partials/AmazonProfileFields';
 import { BrandCrop } from '@/components/partials/BrandCrop';
 import { Icon } from '@/components/ui/Icon';
 import { ConnectStep, StepForm, StepItem, StepSr, StepView, Steps } from '@/components/ui/Steps';
 import { connectAmazonAds, createBrandAccount, saveAdvertiserProfile } from '@/lib/actions/forms';
-import { getBrandInvite } from '@/lib/data';
+import { getAmazonConnection } from '@/lib/data/brand';
+import { getBrandOnboarding, getBrandOnboardingForViewer } from '@/lib/data/invites';
+import { listProfilesFor } from '@/lib/server/amazon/connect';
+import { activeBrandId, getViewer } from '@/lib/server/viewer';
 import { ROUTES } from '@/lib/routes';
 
-/* the static front end showed one stand-in invite; stage 13 reads the invite token from the URL */
-const TOKEN = 'haverly-skin';
-
-export async function generateMetadata(): Promise<Metadata> {
-  const inv = await getBrandInvite(TOKEN);
-  return {
-    title: 'Set up ' + inv.brand + ': AIC Creator Platform',
-    description:
-      'Set a password, connect ' +
-      inv.brand +
-      "'s Amazon Ads account, and choose its advertiser profile and marketplace.",
-    robots: { index: false },
-  };
-}
+/* The invite email's link carries ?t=<token>. Without a valid one the page says the link has expired. The account
+   step sends the token back (hidden field), creates the account and signs the person in; the page then carries on
+   from their session (connecting Amazon Ads leaves the site and comes back here signed in). */
+export const metadata: Metadata = {
+  title: 'Set up your brand: AIC Creator Platform',
+  description:
+    "Set a password, connect your brand's Amazon Ads account, and choose its advertiser profile and marketplace.",
+  robots: { index: false },
+};
 
 const STEPS: [string, string][] = [
   ['account', 'Account'],
@@ -27,11 +26,26 @@ const STEPS: [string, string][] = [
   ['profile', 'Choose profile and marketplace'],
 ];
 
-export default async function Page() {
-  const inv = await getBrandInvite(TOKEN);
+export default async function Page({ searchParams }: { searchParams: Promise<{ t?: string }> }) {
+  const inv = (await getBrandOnboarding((await searchParams).t)) ?? (await getBrandOnboardingForViewer());
+  if (!inv) return <ExpiredLink />;
+  const profiles = await profileChoices();
   return (
     <main className="o-appMain -bare" id="main" tabIndex={-1}>
-      <Steps initial="account" order={STEPS.map(([k]) => k)} fromUrl={[{ param: 'step', value: '2', step: 'connect' }]}>
+      <Steps
+        initial="account"
+        order={STEPS.map(([k]) => k)}
+        fromUrl={[
+          { param: 'step', value: '2', step: 'connect' },
+          { param: 'amazon', value: 'choose-profile', step: 'profile' },
+          { param: 'amazon', value: 'connected', step: 'connected' },
+          ...['no-profile', 'denied', 'expired', 'failed', 'error', 'busy'].map((value) => ({
+            param: 'amazon',
+            value,
+            step: 'connect',
+          })),
+        ]}
+      >
         <div className="t-onboard">
           <div className="o-onboard -withSide">
             {/* checklist rail (Worth's inverse card; a progress row at 390) */}
@@ -64,6 +78,7 @@ export default async function Page() {
                     "'s creator sales. Set a password, then connect your brand's Amazon Ads account."}
                 </p>
                 <StepForm className="o-auth__fields" next="connect" action={createBrandAccount}>
+                  {inv.token && <input type="hidden" name="t" value={inv.token} />}
                   <div className="a-field">
                     <label className="a-field__label" htmlFor="ba-name">
                       Your name
@@ -118,7 +133,12 @@ export default async function Page() {
                     supported marketplaces, so each brand must qualify.
                   </p>
                 </div>
-                <ConnectStep next="profile" action={connectAmazonAds} laterHref={ROUTES.brand} />
+                <ConnectStep
+                  next="profile"
+                  action={connectAmazonAds}
+                  fields={{ return_to: 'onboarding' }}
+                  laterHref={ROUTES.brand}
+                />
               </StepView>
               <StepView as="section" step="profile" aria-labelledby="h-profile">
                 <h2 className="o-auth__title" id="h-profile" tabIndex={-1}>
@@ -130,19 +150,23 @@ export default async function Page() {
                     ', and the marketplace where its products sell.'}
                 </p>
                 <StepForm className="o-auth__fields" next="connected" action={saveAdvertiserProfile}>
-                  <div className="a-field">
-                    <label className="a-field__label" htmlFor="bp-prof">
-                      Advertiser profile
-                    </label>
-                    <span className="a-select -field">
-                      <select id="bp-prof" name="advertiser_profile">
-                        {inv.profiles.map((o) => (
-                          <option key={o}>{o}</option>
-                        ))}
-                      </select>
-                      <Icon name="i-chev" />
-                    </span>
-                  </div>
+                  {profiles.length > 0 ? (
+                    <AmazonProfileFields profiles={profiles} idPrefix="bp" />
+                  ) : (
+                    <div className="a-field">
+                      <label className="a-field__label" htmlFor="bp-prof">
+                        Advertiser profile
+                      </label>
+                      <span className="a-select -field">
+                        <select id="bp-prof" name="advertiser_profile">
+                          {inv.profiles.map((o) => (
+                            <option key={o}>{o}</option>
+                          ))}
+                        </select>
+                        <Icon name="i-chev" />
+                      </span>
+                    </div>
+                  )}
                   <div className="a-field">
                     <label className="a-field__label" htmlFor="bp-mkt">
                       Marketplace
@@ -183,6 +207,47 @@ export default async function Page() {
           </div>
         </div>
       </Steps>
+    </main>
+  );
+}
+
+/** a signed-in brand user's Amazon Ads profiles (and advertisers), by id, while their brand still needs one
+    chosen; empty otherwise */
+async function profileChoices(): Promise<ProfileOption[]> {
+  const v = await getViewer();
+  if (!v || v.role !== 'brand') return [];
+  const brandId = await activeBrandId(v);
+  if (!brandId) return [];
+  try {
+    if (!(await getAmazonConnection(brandId)).needsProfile) return [];
+    return (await listProfilesFor(v, brandId)).map((p) => ({
+      id: p.profileId,
+      name: p.name,
+      countryCode: p.countryCode,
+      advertisers: p.advertisers,
+    }));
+  } catch {
+    return [];
+  }
+}
+
+function ExpiredLink() {
+  return (
+    <main className="o-appMain -bare" id="main" tabIndex={-1}>
+      <div className="t-auth u-onNavy">
+        <div className="o-auth">
+          <div className="o-auth__form u-onLight">
+            <h1 className="o-auth__title">This link has expired</h1>
+            <p className="o-auth__lead">
+              It may have been used already, or it&apos;s more than 7 days old. Ask whoever invited you for a new one,
+              or sign in if you already have an account.
+            </p>
+            <a className="a-button -primary -block" href={ROUTES.signIn}>
+              Sign in
+            </a>
+          </div>
+        </div>
+      </div>
     </main>
   );
 }

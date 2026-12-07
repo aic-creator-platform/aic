@@ -96,14 +96,19 @@ export function OverviewFigure({
         </InfoTip>
       </div>
       <p className={cx('m-figure__value s-hero__value a-amount', shownView === 'projected' && '-projected')}>
-        {shownView === 'projected' ? <Estimate v={v} /> : <Money v={v} />}
+        {shownView === 'projected' ? <Estimate v={v} /> : <Money v={v} sym />}
       </p>
       <p className="m-figure__more s-hero__line">
         <span>
           <More o={o} view={shownView} />
         </span>
       </p>
-      <HeroSpark values={daily.slice(o.from)} />
+      <HeroSpark
+        values={daily.slice(o.from)}
+        labels={o.days.slice(o.from)}
+        split={Math.max(0, o.finalDays - o.from)}
+        name="Sales by day"
+      />
     </section>
   );
 }

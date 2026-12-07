@@ -1,14 +1,12 @@
 import type { Metadata } from 'next';
 import { QuietTable } from '@/components/table/QuietTable';
-import { StaticPager } from '@/components/table/StaticPager';
 import { TableBox, TableSelect } from '@/components/table/TableBox';
 import { Icon } from '@/components/ui/Icon';
 import { getBrand, listBrandTrackingLinks, listCampaignDetails } from '@/lib/data';
-import { pageLabel } from '@/lib/format';
-import { STANDIN } from '@/lib/routes';
+import { pageBrand } from '../_components/pageBrand';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const brand = await getBrand(STANDIN.brandId);
+  const brand = await getBrand(await pageBrand());
   return {
     title: 'Tracking links, ' + brand.name + ': AIC Creator Platform',
     description: 'Every tracking link for ' + brand.name + "'s creators.",
@@ -17,11 +15,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Page() {
-  const [links, brand, campaigns] = await Promise.all([
-    listBrandTrackingLinks(STANDIN.brandId),
-    getBrand(STANDIN.brandId),
-    listCampaignDetails(STANDIN.brandId),
-  ]);
+  const brandId = await pageBrand('/brand/links');
+  const [links, campaigns] = await Promise.all([listBrandTrackingLinks(brandId), listCampaignDetails(brandId)]);
   return (
     <main className="o-appMain" id="main" tabIndex={-1}>
       <div className="t-app t-brandLinks">
@@ -68,9 +63,14 @@ export default async function Page() {
             <QuietTable
               data={links}
               label="Tracking links"
+              pageSize={20}
               cols="Creator:lead|Campaign:text|Placement:text|Link:link|Clicks:num|Purchases:num|Final sales:money"
+              caption={
+                links.rows.length
+                  ? undefined
+                  : 'Tracking links are made when creators join a campaign and Amazon Ads is connected.'
+              }
             />
-            <StaticPager label={pageLabel(brand.linkCount)} />
           </div>
         </TableBox>
       </div>

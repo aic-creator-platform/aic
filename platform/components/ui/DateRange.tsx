@@ -12,8 +12,9 @@ import { cx } from '@/lib/cx';
 import { MONTHS_LONG } from '@/lib/format';
 import {
   COMPARE_LABEL,
-  PRESETS,
-  TODAY,
+  calendarToday,
+  rangePresets,
+  rangeToday,
   addDays,
   compareText,
   customRange,
@@ -91,7 +92,7 @@ function Month({
             <tr key={i}>
               {wk.map((iso, j) => {
                 if (!iso) return <td key={j} />;
-                const future = iso > TODAY;
+                const future = iso > rangeToday();
                 const inRange = iso >= start && iso <= hi;
                 const edge = iso === start || iso === end;
                 return (
@@ -104,12 +105,12 @@ function Month({
                         inRange && 'is-in',
                         iso === start && 'is-start',
                         iso === hi && 'is-end',
-                        iso === TODAY && 'is-today',
+                        iso === calendarToday() && 'is-today',
                       )}
                       tabIndex={iso === focus ? 0 : -1}
                       disabled={future}
                       aria-pressed={edge ? 'true' : 'false'}
-                      aria-label={longDate(iso) + (iso === TODAY ? ', today' : '')}
+                      aria-label={longDate(iso) + (iso === calendarToday() ? ', today' : '')}
                       onClick={() => onPick(iso)}
                       onKeyDown={(e) => onKey(e, iso)}
                     >
@@ -192,7 +193,7 @@ export function RangePicker({
     }
     if (to === null) return;
     e.preventDefault();
-    if (to > TODAY) to = TODAY;
+    if (to > rangeToday()) to = rangeToday();
     if (!shown(to)) setView(to < isoOf(left[0], left[1], 1) ? monthOf(addDays(to, 31)) : monthOf(to));
     moveFocus.current = true;
     setFocus(to);
@@ -206,7 +207,7 @@ export function RangePicker({
   return (
     <div className="m-picker__body">
       <div className="m-picker__presets" role="group" aria-label="Presets">
-        {PRESETS.map((p) => (
+        {rangePresets().map((p) => (
           <button
             key={p.key}
             type="button"
@@ -256,7 +257,7 @@ export function RangePicker({
             type="button"
             className="a-iconButton m-picker__step"
             aria-label="Later months"
-            disabled={view[0] * 12 + view[1] >= monthOf(TODAY)[0] * 12 + monthOf(TODAY)[1]}
+            disabled={view[0] * 12 + view[1] >= monthOf(rangeToday())[0] * 12 + monthOf(rangeToday())[1]}
             onClick={() => setView(shiftMonth(view, 1))}
           >
             <svg className="a-svg -fwd" aria-hidden="true">

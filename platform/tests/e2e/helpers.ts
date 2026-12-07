@@ -23,7 +23,6 @@ export const ROUTES = [
   '/admin/links',
   '/admin/commissions',
   '/admin/statements',
-  '/admin/statements/imani-brooks-2026-10',
   '/admin/reports',
   '/admin/analytics',
   '/admin/users',
@@ -65,4 +64,11 @@ export function money(text: string): number {
 /** every amount in a piece of text, in order */
 export function amounts(text: string): number[] {
   return [...text.replace(/\s+/g, ' ').matchAll(/\$[\d,]+(?:\.\d+)?/g)].map((m) => money(m[0]));
+}
+
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** "Dec 6": `back` days before yesterday, the newest day every range reaches (lib/range rangeToday) */
+export function rangeDay(back = 0): string {
+  const d = new Date(Date.now() - (1 + back) * 864e5);
+  return MONTH_NAMES[d.getUTCMonth()] + ' ' + d.getUTCDate();
 }

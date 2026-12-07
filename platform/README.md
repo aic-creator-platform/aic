@@ -1,32 +1,42 @@
 # AIC Creator Platform
 
-The AIC Creator Platform app: public pages, sign in and onboarding, and the admin, brand and creator screens. A Next.js
-(App Router) and TypeScript project. Stage 12 ported the approved static front end (site/) here unchanged; every figure,
-name and link string is still a stand-in, served by the data layer below. The backend (database, roles, Amazon Ads
-API) plugs in at stage 13 without touching the pages.
+The AIC Creator Platform: public pages, sign in and onboarding, the admin, brand and creator screens, and the
+backend behind them (Postgres, sign-in and roles, Amazon Attribution, commissions and statements, reports, a
+read-only brand API and signed webhooks). One Next.js (App Router) and TypeScript project. Hosting, accounts and every
+setting are in docs/deploy.md.
 
 ## Quick start
 
-From this folder:
+From this folder, with Node 22+ and Docker:
 
 ```
-npm run dev                  # development server on http://localhost:3000
-npm run build                # production build
-npm run start -- -p 8796     # serve the production build
+npm install
+docker compose up -d         # Postgres 16 on 127.0.0.1:54329 (aic_dev, plus aic_test for the unit tests)
+                             # then put the settings in .env.local (docs/deploy.md, section 1)
+npm run db:migrate           # create the tables, triggers and indexes
+npm run db:seed              # a local world: brands, campaigns, creators, 90 days of figures (local databases only)
+npm run dev                  # http://localhost:3000; seeded accounts sign in with the password in db/seed/index.ts
 ```
+
+Amazon runs in mock mode on a local machine (no Amazon account needed); emails are written to `.outbox/`.
 
 ## Scripts
 
 | Script                                    | What it does                                                                                  |
 | ----------------------------------------- | --------------------------------------------------------------------------------------------- |
 | `npm run typecheck`                       | `tsc --noEmit`                                                                                |
-| `npm run lint`                            | ESLint (Next core-web-vitals and TypeScript rules); zero errors and zero warnings             |
+| `npm run lint`                            | ESLint (Next core-web-vitals and TypeScript rules)                                            |
 | `npm run format` / `npm run format:check` | Prettier (`.prettierrc`: printWidth 120, single quotes, semicolons)                           |
+| `npm run test:unit`                       | Vitest (tests/unit) against the aic_test database: money, Amazon, access, reports, API        |
 | `npm run test:e2e`                        | Playwright Test (tests/e2e) against `npm run start` on a free port; run `npm run build` first |
-| `npm run check`                           | typecheck, lint, format:check, then build                                                     |
+| `npm run check`                           | typecheck, lint, format:check, unit tests, then build                                         |
+| `npm run db:migrate`                      | apply db/migrations (uses `DIRECT_DATABASE_URL` when set)                                     |
+| `npm run db:generate`                     | write a migration after a change in db/schema                                                 |
+| `npm run db:seed`, `npm run db:reset`     | the local world; reset empties the local database (both refuse anything but localhost)        |
 
-Packages: next, react, react-dom and typescript, with the React and Node type packages; dev tools: eslint,
-eslint-config-next, prettier and @playwright/test. Nothing else is installed.
+Packages: next, react, react-dom, better-auth (sessions and passwords), drizzle-orm and postgres (database), zod
+(input checks). Dev tools: typescript, eslint, prettier, vitest, @playwright/test, drizzle-kit, tsx. Email (Resend),
+Discord and Amazon are called with plain `fetch`, no SDKs.
 
 ## Folder structure
 
@@ -53,19 +63,25 @@ platform/
     partials/              pieces several screens share: earnings tile, link rows and sheet, dialogs, CSV export,
                            API keys, social accounts, statements, campaign head
     media/Img.tsx          picture and srcset markup from the image manifest
+  app/api/                 auth, amazon (connect, callback), cron/jobs (the job runner), v1 (the brand API)
+  db/                      schema/ (Drizzle tables), migrations/ (SQL, with the money and audit triggers), seed/
+  netlify/functions/       cron.mts: calls /api/cron/jobs every 5 minutes on Netlify
   emails/                  WeeklyReport, MonthlyReport (shown in the Send a test dialog)
   lib/
     types.ts               one type per entity, plus the display shapes the screens render
-    data/                  every stand-in, behind async query functions (see Stage 13)
-    actions/               one server action per form (forms.ts); fieldsOf and submit (index.ts)
+    data/                  the query functions pages await: each checks who is asking, then reads the database
+    server/                server-only: env, db, auth and viewer (access checks), crypto, jobs, email, Discord,
+                           audit, invites, amazon/, money/, reports/, webhooks, api keys, rate limits
+    actions/               the server actions every form calls (forms.ts), one module per area; fieldsOf and submit
     hooks/                 useUrl, useMedia, useFocus, useFormCheck, useCopyToClipboard, useScrollLock,
                            useViewSwap, useInView
     client/files.ts        the clipboard and file downloads
-    auth.ts, routes.ts     roleForEmail and each role's home; every route and the stand-in ids
+    auth.ts, routes.ts     each role's home and safe redirects; every route
     overview.ts            every brand overview figure for a view and a date range
     format.ts, tones.ts    money, counts, dates, labels; the 14-day bar's tones and day labels
     tables.ts, placements.ts, cx.ts
   docs/                    architecture.md (where state lives, the component map), before-launch.md, image-sources.md
+  tests/unit/              Vitest: money engine, Amazon client and sync, triggers, access, reports, API, webhooks
   tests/e2e/               Playwright tests: every route, the brand overview, tables, sheets, dialogs, flows
 ```
 
@@ -82,21 +98,22 @@ hash views such as `#winter-glow`, query flags such as `?as=admin`). Moving to `
 Metadata (title, description, robots, theme colour, Open Graph on public pages) uses the Next metadata API. There is
 no `metadataBase` because the domain is not known yet; Home writes its og:image tags directly for the same reason.
 
-## Stage 13: where the backend plugs in
+## The backend
 
-| Part                     | File                                                                                  | What to do                                                                                                                                                                                                                                                                                                             |
-| ------------------------ | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Data                     | `lib/data/public.ts`, `brand.ts`, `creator.ts`, `admin.ts`, `chrome.ts`               | replace each function's body with database or Amazon Ads calls; keep the signature and the return shape (`lib/types.ts`). Every function is marked "Returns stand-in data". Then delete `lib/data/standins.ts` and `lib/data/source/copy-tables.json`.                                                                 |
-| Forms                    | `lib/actions/forms.ts`                                                                | each form, dialog confirm and Save calls its server action through `submit()`; today each answers OK. Write to the database there; the screen moves on only when the answer is OK. Each screen passes its action straight to the component that sends it (for example `<DialogConfirm action={disconnectAmazonAds}>`). |
-| Sign in                  | `lib/auth.ts` `roleForEmail`, `lib/actions/forms.ts` `signIn`                         | real authentication and the account's role instead of the email domain                                                                                                                                                                                                                                                 |
-| Who is signed in         | `lib/routes.ts` `STANDIN`                                                             | the brand and creator screens use the stand-in ids; read them from the session instead                                                                                                                                                                                                                                 |
-| Detail ids               | `generateStaticParams` in `app/admin/brands/[id]`, `creators/[id]`, `statements/[id]` | list real ids, or drop `dynamicParams = false` and render on request                                                                                                                                                                                                                                                   |
-| Pagers                   | the pager markup on list screens                                                      | pages past 1 need the backend                                                                                                                                                                                                                                                                                          |
-| Switches                 | components/ui/SavedSwitch.tsx                                                         | report, alert and Discord switches only show "Saved" today; give them an action when their settings are stored                                                                                                                                                                                                         |
-| State kept on the client | `Dialogs`, `TableBox` patches, brand report recipients, notifications read            | they hold what this front end changes today; after an action succeeds, refresh from the server instead (docs/architecture.md)                                                                                                                                                                                          |
-| Sync retry               | `useSyncRetry` in components/providers/ChromeProvider.tsx                             | shows Syncing then Sync failed; call the real retry there                                                                                                                                                                                                                                                              |
-| Discord webhook          | /admin/settings, Discord tab                                                          | the field has no Save in the approved design; the test button only shows its toast                                                                                                                                                                                                                                     |
-| Domain                   | `SITE_URL` is not set anywhere yet                                                    | add `metadataBase` in `app/layout.tsx`, then move Home's og:image into its metadata                                                                                                                                                                                                                                    |
+| Part                | Where                                     | How it works                                                                                                                                                                        |
+| ------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Who is asking       | `lib/server/viewer.ts`                    | every page calls `requireArea`, every data function and action `requireActor`, and brand data is checked again with `assertBrand`; nothing trusts an id sent by the browser         |
+| Sign in             | `lib/server/auth.ts` (Better Auth)        | email and password (scrypt), database sessions, rate limits per IP and per email, Google and Discord for existing accounts when their keys are set; no open sign-up                 |
+| Forms               | `lib/actions/*`, `lib/server/action.ts`   | each action checks its fields with Zod, does its write and its audit row in one transaction, and answers OK or a message the screen shows                                           |
+| Money               | `lib/server/money/`, db/migrations        | statements per creator, brand and month in integer cents; rule precedence, approve, lock, pay, adjustments, carry-forward; database triggers keep locked and paid statements frozen |
+| Amazon              | `lib/server/amazon/`                      | Login with Amazon, Attribution tags per creator and placement, a 30-day sync with restatements, CSV import as a fallback; `AMAZON_MODE=mock` locally                                |
+| Jobs                | `lib/server/jobs.ts`, `app/api/cron/jobs` | a Postgres queue (emails, Discord, syncs, recomputes, reports, webhooks) run by the scheduler with the `CRON_SECRET` bearer token                                                   |
+| Brand API, webhooks | `app/api/v1`, `lib/server/webhooks.ts`    | read-only REST with `aic_live_` keys (hashed, shown once); signed POSTs for brand, creator and statement events                                                                     |
+| Secrets             | `lib/server/crypto.ts`                    | Amazon tokens, webhook URLs and secrets are sealed with AES-256-GCM (`ENCRYPTION_KEY`); tokens and API keys are stored only as hashes                                               |
+
+Still stand-in until their accounts exist: the Instagram and Facebook figures on the Media screens and Accounts
+(`lib/data/media.ts`, `journey.ts`; they need the Meta app), the Home page's example figures (fixed on purpose), and
+Amazon itself until AIC's Attribution API access is approved (mock mode).
 
 ## To change X, edit Y
 
@@ -114,7 +131,7 @@ no `metadataBase` because the domain is not known yet; Home writes its og:image 
 | Icons                                                                                         | components/chrome/Sprite.tsx (`i-<name>` symbols), used through components/ui/Icon.tsx                                                                                                  |
 | A screen's copy                                                                               | its page.tsx under app/                                                                                                                                                                 |
 | A side sheet's labels                                                                         | components/partials/Sheet*.tsx (values come from the row)                                                                                                                               |
-| A table's rows                                                                                | the query function it calls in lib/data (stand-ins come from copy.md's tables in lib/data/source/copy-tables.json)                                                                      |
+| A table's rows                                                                                | the query function it calls in lib/data                                                                                                                                                 |
 | A table's columns or look                                                                     | the `cols` and other props where the page renders `QuietTable` (props documented in components/table/QuietTable.tsx; cells in cells.tsx)                                                |
 | Brand overview figures, charts, top creators                                                  | `getBrandOverview` in lib/data/brand.ts (series in lib/data/standins.ts); every figure for a view and range is worked out in lib/overview.ts; the sections are in app/brand/_components |
 | Creator earnings chart and tile                                                               | `getCreatorEarnings` and `getCreatorEarningsSummary` in lib/data/creator.ts                                                                                                             |
@@ -157,11 +174,8 @@ Field names are unchanged from the static front end.
 
 ## Checks
 
-`npm run check` and `npm run test:e2e` (after a build) are the gate. Stage 12 matched every route to the static front
-end (build/port/parity-report.md); stage 12b refactored the app to idiomatic React and matched every route, the key
-interaction states and Home's motion to the pre-refactor app pixel for pixel (build/refactor/report.md, with the
-capture scripts in build/refactor). For a quick check of a running app, `python ../build/port/smoke.py <port>`
-visits every route at 1440 and 390 for console errors, failed requests, broken images and internal links.
+`npm run check` and `npm run test:e2e` (after a build) are the gate. The unit tests need the local Postgres
+(`docker compose up -d`); each run resets the test database first.
 
 ## Before launch
 

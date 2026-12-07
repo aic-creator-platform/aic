@@ -17,7 +17,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from 'react';
-import { fieldsOf, submit } from '@/lib/actions';
+import { fieldsOf, send, submit } from '@/lib/actions';
 import type { Answer, Fields } from '@/lib/actions/forms';
 import { cx } from '@/lib/cx';
 import { useFormCheck, type Rule } from '@/lib/hooks/useFormCheck';
@@ -41,7 +41,7 @@ type Ctx = {
 
 const StepsContext = createContext<Ctx | null>(null);
 
-function useSteps(): Ctx {
+export function useSteps(): Ctx {
   const c = useContext(StepsContext);
   if (!c) throw new Error('step parts go inside <Steps>');
   return c;
@@ -154,19 +154,21 @@ export function StepForm({
   );
 }
 
-/** a button that sends an action and moves on (Accept invite) */
+/** a button that sends an action (with fixed `fields`, such as an invite token) and moves on (Accept invite) */
 export function StepButton({
   next,
   action,
+  fields,
   children,
   ...rest
 }: Omit<ComponentPropsWithoutRef<'button'>, 'onClick'> & {
   next: string;
   action?: (f: Fields) => Promise<Answer>;
+  fields?: Fields;
 }) {
   const s = useSteps();
   return (
-    <button type="button" {...rest} onClick={async () => (!action || (await submit(action))) && s.go(next)}>
+    <button type="button" {...rest} onClick={async () => (!action || (await submit(action, fields))) && s.go(next)}>
       {children}
     </button>
   );
@@ -177,10 +179,13 @@ export function StepButton({
 export function ConnectStep({
   next,
   action,
+  fields = {},
   laterHref,
 }: {
   next: string;
+  /** answers { ok, url } when connecting starts: the browser goes to url (Amazon's consent page) */
   action?: (f: Fields) => Promise<Answer>;
+  fields?: Fields;
   laterHref: string;
 }) {
   const s = useSteps();
@@ -189,13 +194,24 @@ export function ConnectStep({
   useEffect(() => () => window.clearTimeout(timer.current), []);
   const connect = async () => {
     setWaiting(true);
+    if (action) {
+      const a = await send(action, fields);
+      if (a.ok && 'url' in a && typeof a.url === 'string') {
+        window.location.assign(a.url);
+        return;
+      }
+      if (!a.ok) {
+        setWaiting(false);
+        window.dispatchEvent(new CustomEvent('aic:action-error', { detail: a.error }));
+        return;
+      }
+    }
     const started = Date.now();
     const wait = prefersReducedMotion() ? 300 : 1600;
-    const ok = !action || (await submit(action));
     timer.current = window.setTimeout(
       () => {
         setWaiting(false);
-        if (ok) s.go(next);
+        s.go(next);
       },
       Math.max(0, wait - (Date.now() - started)),
     );

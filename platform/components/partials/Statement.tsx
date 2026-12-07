@@ -8,30 +8,41 @@ import type { StatementDoc } from '@/lib/types';
 /** the what and the amount of a statements row: "November statement / Ready to lock after Dec 14 ... $1,206.80 Settling" */
 export function StatementSummary({ doc }: { doc: StatementDoc }) {
   const refund = doc.adjustments.find((a) => a.amount < 0);
-  const note =
-    doc.status === 'settling' ? (
-      <small>
-        {'Ready to lock after ' + doc.lockAfter}
-        {doc.expectedPayout ? '. Next payout, expected ' + doc.expectedPayout : ''}
-      </small>
-    ) : doc.paidOn ? (
-      <small className="m-paidNote">{'Paid on ' + doc.paidOn + ' via ' + doc.payoutMethod}</small>
-    ) : refund ? (
-      <small>
-        {'Includes a '}
-        <span className="a-amount -neg">{moneyText(refund.amount)}</span>
-        {' refund adjustment'}
-      </small>
-    ) : (
-      <small>{doc.brand + ', ' + doc.campaign}</small>
-    );
+  const note = doc.inReview ? (
+    <small>
+      {'Every sale is in; AIC is checking it before it locks'}
+      {doc.expectedPayout ? '. Next payout, expected ' + doc.expectedPayout : ''}
+    </small>
+  ) : doc.status === 'settling' ? (
+    <small>
+      {'Ready to lock after ' + doc.lockAfter}
+      {doc.expectedPayout ? '. Next payout, expected ' + doc.expectedPayout : ''}
+    </small>
+  ) : doc.paidOn ? (
+    <small className="m-paidNote">{'Paid on ' + doc.paidOn + ' via ' + doc.payoutMethod}</small>
+  ) : refund ? (
+    <small>
+      {'Includes a '}
+      <span className="a-amount -neg">{moneyText(refund.amount)}</span>
+      {' refund adjustment'}
+    </small>
+  ) : (
+    <small>{doc.brand + ', ' + doc.campaign}</small>
+  );
   return (
     <>
       <span className="m-statements__what">
         {monthOnly(doc.month) + ' statement'}
         {note}
       </span>
-      {doc.status === 'settling' ? (
+      {doc.inReview ? (
+        <span className="m-statements__end">
+          <span className="a-amount">
+            <Money v={doc.total} />
+          </span>
+          <span className="a-status -final">In review</span>
+        </span>
+      ) : doc.status === 'settling' ? (
         <span className="m-statements__end">
           <span className="a-amount -settling">
             <Money v={doc.total} />
@@ -61,21 +72,28 @@ function StatusLocked() {
   );
 }
 
-/** the statement document; `added` and `total` are the adjustments an admin has just added, and the total with them */
+/** the statement document; `added` and `total` are the adjustments an admin has just added, and the total with them;
+    `stage` names a statement that is not locked yet more exactly than Settling (the admin view: Final, Approved) */
 export function StatementSheet({
   doc,
   label,
   refundNote,
   added = [],
   total = doc.total,
+  stage,
 }: {
   doc: StatementDoc;
   label: string;
   refundNote: string;
   added?: { label: string; amount: number }[];
   total?: number;
+  stage?: { label: string; tone: 'settling' | 'final'; note: string };
 }) {
   const settling = doc.status === 'settling';
+  // a creator's final month waiting for AIC's check reads as In review, not Settling (the admin view names its stage)
+  stage ??= doc.inReview
+    ? { label: 'In review', tone: 'final', note: 'Every sale is in; AIC is checking it before it locks' }
+    : undefined;
   return (
     <article className="m-sheet" aria-label={label}>
       <div className="m-sheet__head">
@@ -88,22 +106,22 @@ export function StatementSheet({
         </div>
         {settling ? (
           <div className="m-sheet__status">
-            <span className="a-status -settling">Settling</span>
-            <small>{'Ready to lock after ' + doc.lockAfter}</small>
+            <span className={'a-status -' + (stage?.tone ?? 'settling')}>{stage?.label ?? 'Settling'}</span>
+            <small>{stage?.note ?? 'Ready to lock after ' + doc.lockAfter}</small>
             {doc.expectedPayout ? <small>{'Next payout, expected ' + doc.expectedPayout}</small> : null}
           </div>
         ) : (
           <div className="m-sheet__status">
             {doc.paidOn ? <span className="a-status -paid">Paid</span> : <StatusLocked />}
-            <small>{'Approved ' + doc.approvedOn}</small>
-            <small>{'Locked ' + doc.lockedOn}</small>
+            {doc.approvedOn ? <small>{'Approved ' + doc.approvedOn}</small> : null}
+            {doc.lockedOn ? <small>{'Locked ' + doc.lockedOn}</small> : null}
             {doc.paidOn ? <small>{'Paid on ' + doc.paidOn + ' via ' + doc.payoutMethod}</small> : null}
           </div>
         )}
       </div>
       <div className="m-sheet__lines">
         {doc.lines.map((l) => (
-          <p className="m-sheet__line" key={l.placement}>
+          <p className="m-sheet__line" key={l.placement + ':' + l.rate}>
             <span>{'Commission, ' + PLACEMENT_NAME[l.placement] + ', ' + l.rate + '% of ' + moneyText(l.base)}</span>
             <span className={settling ? 'a-amount -settling' : 'a-amount'}>
               <Money v={l.amount} />
@@ -176,9 +194,11 @@ function HowCalculated({ doc, basis }: { doc: StatementDoc; basis: NonNullable<S
         <div>
           <dt>Status</dt>
           <dd>
-            {doc.status === 'settling'
-              ? 'Settling: sales from the last 14 days can still change until it locks after ' + doc.lockAfter
-              : 'Final and locked' + (doc.paidOn ? ', paid on ' + doc.paidOn + ' via ' + doc.payoutMethod : '')}
+            {doc.inReview
+              ? 'In review: every sale is in, and AIC checks the statement before it locks'
+              : doc.status === 'settling'
+                ? 'Settling: sales from the last 14 days can still change until it locks after ' + doc.lockAfter
+                : 'Final and locked' + (doc.paidOn ? ', paid on ' + doc.paidOn + ' via ' + doc.payoutMethod : '')}
           </dd>
         </div>
       </dl>

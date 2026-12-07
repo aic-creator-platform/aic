@@ -6,6 +6,7 @@ import { Review } from './_components/Review';
 import { TabCount } from './_components/TabCount';
 import { listApplications } from '@/lib/data';
 import { column } from '@/lib/tables';
+import { requireArea } from '@/lib/server/viewer';
 
 export const metadata: Metadata = {
   title: 'Applications: AIC Creator Platform',
@@ -18,6 +19,7 @@ const STATUSES = ['New', 'Under review', 'Approved', 'Declined'];
 const TABS = ['', ...STATUSES];
 
 export default async function Page() {
+  await requireArea('admin');
   const applications = await listApplications();
   const first = column(applications, 'Creator')[0];
   const statuses = column(applications, 'Status');

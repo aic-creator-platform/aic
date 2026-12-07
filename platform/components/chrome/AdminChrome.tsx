@@ -15,6 +15,7 @@ import { SearchHotkey, SectionTabs, SubTabs } from './SectionTabs';
 import { SpaceSwitcher } from './SpaceSwitcher';
 import { Sprite } from './Sprite';
 import { SyncSlot } from './Status';
+import { ThemeSwitch } from '@/components/ui/ThemeSwitch';
 
 const SEARCH = 'Search brands, creators, campaigns and links';
 
@@ -29,6 +30,7 @@ export function AdminChrome({ search, chrome }: { search: SearchIndex; chrome: A
       <AppTop>
         <div className="o-bar">
           <Wordmark href={ROUTES.admin} className="o-bar__mark" full={false} />
+          <span className="o-bar__sep" aria-hidden="true" />
           <SpaceSwitcher
             initials="AB"
             name="All brands"
@@ -59,12 +61,19 @@ export function AdminChrome({ search, chrome }: { search: SearchIndex; chrome: A
             </kbd>
           </PanelTrigger>
           <div className="o-bar__end">
-            <SyncSlot className="o-bar__sync -fail" href={ROUTES.adminSync}>
-              <span className="a-status -fail">Failed</span>
-              <span className="o-bar__syncText">
-                {chrome.failedSyncs === 1 ? '1 sync failed' : chrome.failedSyncs + ' syncs failed'}
-              </span>
-            </SyncSlot>
+            {chrome.failedSyncs > 0 ? (
+              <SyncSlot className="o-bar__sync -fail" href={ROUTES.adminSync}>
+                <span className="a-status -fail">Failed</span>
+                <span className="o-bar__syncText">
+                  {chrome.failedSyncs === 1 ? '1 sync failed' : chrome.failedSyncs + ' syncs failed'}
+                </span>
+              </SyncSlot>
+            ) : (
+              <SyncSlot className="o-bar__sync" href={ROUTES.adminSync}>
+                <i className="a-live" aria-hidden="true" />
+                <span className="o-bar__syncText">All brands synced</span>
+              </SyncSlot>
+            )}
             <Bell notes={chrome.notes} />
             <PanelTrigger panel="panel-account" className="o-bar__me" aria-label="Your account">
               <MeAvatar
@@ -112,6 +121,8 @@ export function AdminChrome({ search, chrome }: { search: SearchIndex; chrome: A
               </a>
             </li>
           </ul>
+          <hr className="m-account__sep" />
+          <ThemeSwitch className="m-account__row" />
           <hr className="m-account__sep" />
           <a className="m-account__row" href="/sign-out">
             Sign out

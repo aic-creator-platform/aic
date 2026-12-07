@@ -32,7 +32,7 @@ export async function adminCreatorSheet(
     status,
     note: 'Clicks are from the last 30 days. Final sales are from clicks ' + d[0] + ' to ' + d[p.finalDays - 1] + '.',
     rules: rules.map((r) => r.creator),
-    statementsHref: ROUTES.adminStatements + '?month=' + sm.months.find((m) => m.settling)!.month,
+    statementsHref: ROUTES.adminStatements + '?month=' + (sm.months.find((m) => m.settling)?.month ?? sm.current),
   };
 }
 

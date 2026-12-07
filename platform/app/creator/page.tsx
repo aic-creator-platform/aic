@@ -20,12 +20,14 @@ import {
   listCreatorPlacementEarnings,
   listCreatorStatementDocs,
 } from '@/lib/data';
-import { count, moneyText, monthOnly } from '@/lib/format';
+import { count, dayNames, moneyText, monthOnly } from '@/lib/format';
 import { PLACEMENT_ICON, PLACEMENT_NAME } from '@/lib/placements';
-import { ROUTES, STANDIN, creatorCampaignRoute } from '@/lib/routes';
+import { ROUTES, creatorCampaignRoute } from '@/lib/routes';
+import { requireArea } from '@/lib/server/viewer';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const me = await getCreator(STANDIN.creatorId);
+  const v = await requireArea('creator');
+  const me = await getCreator(v.creatorId ?? '');
   return {
     title: 'Home, ' + me.name + ': AIC Creator Platform',
     description: "Your links, what you've earned, what is still settling, and your statements.",
@@ -36,7 +38,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /* Creator Home, the simpler version (client ask, 4 Dec): one hero figure with the period's shape behind it, one
    slim row of figures, the setup step as one line, and everything else under Show details. */
 export default async function Page() {
-  const id = STANDIN.creatorId;
+  const id = (await requireArea('creator')).creatorId ?? '';
   const [me, places, statements, invites, groups, kpis, payout, setup, earnings, sum] = await Promise.all([
     getCreator(id),
     listCreatorPlacementEarnings(id),
@@ -49,8 +51,10 @@ export default async function Page() {
     getCreatorEarnings(id),
     getCreatorEarningsSummary(id),
   ]);
+  // the figure's day labels follow the creator's own earnings window
+  const days = dayNames(earnings.commission.length, new Date(earnings.start + 'T12:00:00'));
   const doneSteps = setup.filter((s) => s.done).length;
-  const live = groups.find((g) => !g.ended)!;
+  const live = groups.find((g) => !g.ended && g.links.length > 0);
   const invite = invites[0];
   return (
     <main className="o-appMain" id="main" tabIndex={-1}>
@@ -110,7 +114,7 @@ export default async function Page() {
                 </InfoTip>
               </p>
               <p className="s-hero__value a-amount">
-                <Money v={sum.total} />
+                <Money v={sum.total} sym />
               </p>
               <p className="s-hero__line">
                 <span>
@@ -125,9 +129,13 @@ export default async function Page() {
                   </>
                 )}
               </p>
-              {/* shape only: final days, then the projected days, so the settling days don't read as a fall */}
+              {/* final days, then the projected days (dashed), so the settling days don't read as a fall */}
               <HeroSpark
                 values={[...earnings.commission.slice(0, earnings.finalDays), ...earnings.commissionProjected]}
+                labels={days}
+                split={earnings.finalDays}
+                splitLabel="Projected"
+                name="Commission by day"
               />
             </section>
             {/* One slim row of figures, no sub-lines: the settling parts are in the details */}
@@ -250,6 +258,9 @@ export default async function Page() {
                         All statements
                       </a>
                     </div>
+                    {statements.length === 0 && (
+                      <p className="m-campNote">Your first statement shows here after your first month with sales.</p>
+                    )}
                     {statements.slice(0, 2).map((doc) => (
                       <a key={doc.id} className="m-statements__row" href={ROUTES.creatorStatements + '#' + doc.month}>
                         <StatementSummary doc={doc} />
@@ -258,16 +269,18 @@ export default async function Page() {
                     ))}
                   </section>
                   {/* Campaign invite */}
-                  <section className="m-tile m-invite" aria-labelledby="inv-title">
-                    <Img src={invite.product} alt="" className="a-thumb" sizes="52px" />
-                    <p className="m-invite__what">
-                      <span id="inv-title">{invite.brand + ' invited you'}</span>
-                      <small>{invite.campaign + ', ' + invite.rates.manychat + '% on ManyChat'}</small>
-                    </p>
-                    <a className="a-button -secondary" href={creatorCampaignRoute(invite.campaignId)}>
-                      View<span className="sr-only">{' the ' + invite.brand + ' invite'}</span>
-                    </a>
-                  </section>
+                  {invite && (
+                    <section className="m-tile m-invite" aria-labelledby="inv-title">
+                      <Img src={invite.product} alt="" className="a-thumb" sizes="52px" />
+                      <p className="m-invite__what">
+                        <span id="inv-title">{invite.brand + ' invited you'}</span>
+                        <small>{invite.campaign + ', ' + invite.rates.manychat + '% on ManyChat'}</small>
+                      </p>
+                      <a className="a-button -secondary" href={creatorCampaignRoute(invite.campaignId)}>
+                        View<span className="sr-only">{' the ' + invite.brand + ' invite'}</span>
+                      </a>
+                    </section>
+                  )}
                 </div>
               </div>
             </details>
@@ -275,12 +288,14 @@ export default async function Page() {
           {/* the Copy a link sheet sits inside the page wrapper so it keeps the app's button density */}
           <CopyLinkSheet
             sub={
-              live.brand +
-              ', ' +
-              live.campaign +
-              ' campaign. Each placement has its own link, so sales are counted where they came from.'
+              live
+                ? live.brand +
+                  ', ' +
+                  live.campaign +
+                  ' campaign. Each placement has its own link, so sales are counted where they came from.'
+                : 'Your links show here once you join a campaign and they are made.'
             }
-            links={live.links}
+            links={live?.links ?? []}
           />
         </div>
       </Dialogs>

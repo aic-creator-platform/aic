@@ -3,7 +3,7 @@
    into a card so nothing scrolls sideways. */
 import { Icon } from '@/components/ui/Icon';
 import { MONTHS } from '@/lib/format';
-import type { AuditEvent } from '@/lib/data/audit';
+import type { AuditEvent } from '@/lib/audit-targets';
 
 /** the action's pill, by its key */
 const TONE: Record<string, string> = {

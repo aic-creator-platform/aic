@@ -103,6 +103,7 @@ export function DialogConfirm({
   action,
   toast: message,
   then,
+  fields,
   children,
   ...rest
 }: Omit<ComponentPropsWithoutRef<'button'>, 'onClick'> & {
@@ -110,17 +111,20 @@ export function DialogConfirm({
   action?: (f: Fields) => Promise<Answer>;
   toast?: string;
   then?: string;
+  /** fixed fields sent with the action (the brand a Disconnect belongs to) */
+  fields?: Fields;
 }) {
   const { open, show, close, markDone } = useDialogs();
   const toast = useToast();
   const confirm = useCallback(async () => {
     const subject = open?.subject;
-    if (action && !(await submit(action))) return;
+    // the dialog's subject (the key a Revoke button belongs to) goes to the server as `id`
+    if (action && !(await submit(action, { ...fields, ...(subject ? { id: subject } : {}) }))) return;
     close();
     if (message) toast(message);
     markDone(dialog, subject);
     if (then) show(then, undefined, true);
-  }, [action, close, dialog, markDone, message, open?.subject, show, then, toast]);
+  }, [action, close, dialog, fields, markDone, message, open?.subject, show, then, toast]);
   return (
     <button type="button" {...rest} onClick={confirm}>
       {children}

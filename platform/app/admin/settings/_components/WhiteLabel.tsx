@@ -5,8 +5,7 @@ import { useState, type CSSProperties, type ReactNode } from 'react';
 import { SaveButton } from '@/components/ui/SaveButton';
 import { saveWhiteLabel } from '@/lib/actions/forms';
 import type { PlatformSettings } from '@/lib/types';
-
-const MARK_SRCSET = '/brand/aic-mark-64.webp 1x, /brand/aic-mark-128.webp 2x, /brand/aic-mark-256.webp 3x';
+import { ThemedMark } from '@/components/chrome/ChromeParts';
 
 export function WhiteLabel({ wl, figure }: { wl: PlatformSettings['whiteLabel']; figure: ReactNode }) {
   const [name, setName] = useState(wl.productName);
@@ -43,16 +42,7 @@ export function WhiteLabel({ wl, figure }: { wl: PlatformSettings['whiteLabel'];
           <p className="a-field__label">Logo</p>
           <div className="o-wl__logo">
             <span className="o-wl__logoFile">
-              {/* eslint-disable-next-line @next/next/no-img-element -- a fixed-size mark or avatar with its own srcset; images are unoptimized (next.config.ts) */}
-              <img
-                className="a-mark"
-                src="/brand/aic-mark-64.webp"
-                srcSet={MARK_SRCSET}
-                width="64"
-                height="64"
-                alt=""
-                decoding="async"
-              />
+              <ThemedMark />
               {wl.logoFile}
             </span>
           </div>
@@ -78,7 +68,16 @@ export function WhiteLabel({ wl, figure }: { wl: PlatformSettings['whiteLabel'];
           </div>
         </div>
         <div className="m-card__actions">
-          <SaveButton className="a-button -primary" action={saveWhiteLabel}>
+          <SaveButton
+            className="a-button -primary"
+            action={saveWhiteLabel}
+            fields={() => ({
+              product_name: name,
+              short_name: short,
+              main_colour: main ?? wl.main,
+              accent_colour: accent ?? wl.accent,
+            })}
+          >
             Save
           </SaveButton>
         </div>

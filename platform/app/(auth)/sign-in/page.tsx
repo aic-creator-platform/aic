@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import { AuthPanel } from '@/components/partials/AuthPanel';
 import { SignInForm } from './_components/SignInForm';
+import { AuthBackdrop } from '@/components/partials/AuthBackdrop';
 
 export const metadata: Metadata = {
   title: 'Sign in: AIC Creator Platform',
@@ -11,7 +11,8 @@ export default function Page() {
   return (
     <main className="o-appMain -bare" id="main" tabIndex={-1}>
       <div className="t-auth u-onNavy">
-        <div className="o-auth">
+        <div className="o-auth -backdrop">
+          <AuthBackdrop />
           <div className="o-auth__form u-onLight">
             <h1 className="o-auth__title">Sign in to AIC</h1>
             <SignInForm />
@@ -30,7 +31,6 @@ export default function Page() {
               </p>
             </div>
           </div>
-          <AuthPanel />
         </div>
       </div>
     </main>

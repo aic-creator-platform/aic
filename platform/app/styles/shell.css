@@ -139,7 +139,7 @@
   width: min(34rem, calc(100vw - 2.4rem));
   padding: 0.6rem;
   border-radius: var(--r-md);
-  background: var(--c-white);
+  background: var(--c-surface);
   color: var(--c-text);
   box-shadow: var(--sh-pop);
 }
@@ -475,7 +475,7 @@
   color: var(--c-text);
 }
 .o-subTabs__tab[aria-current] {
-  background: var(--c-white);
+  background: var(--c-surface);
   color: var(--c-text);
   box-shadow:
     0 0 0 1px var(--c-line),

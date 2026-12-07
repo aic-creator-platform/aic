@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import { AuditTable } from '@/components/partials/AuditTable';
 import { Icon } from '@/components/ui/Icon';
 import { downloadText, toCsv } from '@/lib/client/files';
-import { AUDIT_TARGET_TYPES, type AuditEvent } from '@/lib/data/audit';
+import { AUDIT_TARGET_TYPES, type AuditEvent } from '@/lib/audit-targets';
 
 const ALL = '';
 

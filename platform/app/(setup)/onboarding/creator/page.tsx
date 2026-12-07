@@ -4,14 +4,14 @@ import { CheckedInput, FieldError } from '@/components/ui/Form';
 import { Icon } from '@/components/ui/Icon';
 import { StepForm, StepItem, StepSr, StepView, Steps } from '@/components/ui/Steps';
 import { createCreatorAccount, saveCreatorAccounts, saveCreatorPayout } from '@/lib/actions/forms';
-import { getCampaignInvite } from '@/lib/data';
+import { getCreatorOnboarding, getCreatorOnboardingForViewer } from '@/lib/data/invites';
 import { ROUTES } from '@/lib/routes';
 import type { PlacementKind } from '@/lib/types';
-import { PickedLinkRow } from './_components/PickedLinkRow';
+import { OnboardingLinks } from './_components/OnboardingLinks';
 
-/* the static front end showed one stand-in invite; stage 13 reads the invite token from the URL */
-const INVITE = 'spring-reset';
-const LINK_ORDER: PlacementKind[] = ['manychat', 'link-in-bio', 'facebook-bio-button'];
+/* The link in the invite or approval email carries ?t=<token>. Without a valid one the page says the link has
+   expired and shows nothing else. The first step sends the token back (hidden field) to create the account and
+   signs the creator in; the page then carries on from their session for the later steps. */
 
 export const metadata: Metadata = {
   title: 'Get your links: AIC Creator Platform',
@@ -34,8 +34,10 @@ const PLACES: [PlacementKind, string, string, string][] = [
   ['link-in-bio', 'i-bio', 'Link-in-bio', 'The link page in your bio.'],
 ];
 
-export default async function Page() {
-  const inv = await getCampaignInvite(INVITE);
+export default async function Page({ searchParams }: { searchParams: Promise<{ t?: string }> }) {
+  // a valid invite token, or (after the first step spent it and signed them in) the creator's own session
+  const inv = (await getCreatorOnboarding((await searchParams).t)) ?? (await getCreatorOnboardingForViewer());
+  if (!inv) return <ExpiredLink />;
   return (
     <main className="o-appMain -bare" id="main" tabIndex={-1}>
       <Steps initial="account" order={STEPS.map(([k]) => k)}>
@@ -54,13 +56,23 @@ export default async function Page() {
                 <h1 className="o-auth__title" id="c-account" tabIndex={-1}>
                   Create your account
                 </h1>
-                <p className="o-auth__lead">{"You're joining " + inv.campaign + ' for ' + inv.brand + '.'}</p>
+                <p className="o-auth__lead">
+                  {inv.campaign ? "You're joining " + inv.campaign + ' for ' + inv.brand + '.' : "You're joining AIC."}
+                </p>
                 <StepForm className="o-auth__fields" next="profile" rules={ACCOUNT_RULES} action={createCreatorAccount}>
+                  {inv.token && <input type="hidden" name="t" value={inv.token} />}
                   <div className="a-field">
                     <label className="a-field__label" htmlFor="ca-name">
                       Full name
                     </label>
-                    <input className="a-input" id="ca-name" name="full_name" type="text" autoComplete="name" />
+                    <input
+                      className="a-input"
+                      id="ca-name"
+                      name="full_name"
+                      type="text"
+                      autoComplete="name"
+                      defaultValue={inv.name}
+                    />
                   </div>
                   <div className="a-field">
                     <label className="a-field__label" htmlFor="ca-email">
@@ -73,6 +85,8 @@ export default async function Page() {
                       type="email"
                       autoComplete="email"
                       aria-describedby="ca-email-err"
+                      defaultValue={inv.email}
+                      readOnly
                     />
                     <FieldError name="email" id="ca-email-err" />
                   </div>
@@ -181,11 +195,7 @@ export default async function Page() {
                 <p className="o-auth__lead">
                   Copy each link into the placement it&apos;s named for, so every sale is counted in the right place.
                 </p>
-                <ul className="m-linkSheet__list -page -card">
-                  {LINK_ORDER.map((k) => (
-                    <PickedLinkRow key={k} placement={k} url={inv.links[k]} />
-                  ))}
-                </ul>
+                <OnboardingLinks />
                 <div className="o-onboard__pin">
                   <a className="a-button -primary -block" href={ROUTES.creator}>
                     Go to your dashboard
@@ -196,6 +206,27 @@ export default async function Page() {
           </div>
         </div>
       </Steps>
+    </main>
+  );
+}
+
+function ExpiredLink() {
+  return (
+    <main className="o-appMain -bare" id="main" tabIndex={-1}>
+      <div className="t-auth u-onNavy">
+        <div className="o-auth">
+          <div className="o-auth__form u-onLight">
+            <h1 className="o-auth__title">This link has expired</h1>
+            <p className="o-auth__lead">
+              It may have been used already, or it&apos;s more than 7 days old. Ask the AIC team for a new one, or sign
+              in if you already have an account.
+            </p>
+            <a className="a-button -primary -block" href={ROUTES.signIn}>
+              Sign in
+            </a>
+          </div>
+        </div>
+      </div>
     </main>
   );
 }

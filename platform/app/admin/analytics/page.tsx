@@ -9,6 +9,7 @@ import type { TableData } from '@/lib/types';
 import { RangeKpis } from './_components/RangeKpis';
 import { TrendPeriods } from './_components/TrendPeriods';
 import { getTrends, listCohorts } from '@/lib/data';
+import { requireArea } from '@/lib/server/viewer';
 
 export const metadata: Metadata = {
   title: 'Analytics: AIC Creator Platform',
@@ -52,6 +53,7 @@ function Trends({ data, per, label, lead }: { data: TableData; per?: string; lab
 }
 
 export default async function Page() {
+  await requireArea('admin');
   const [weekly, monthly, cohorts] = await Promise.all([getTrends('weekly'), getTrends('monthly'), listCohorts()]);
   return (
     <main className="o-appMain" id="main" tabIndex={-1}>

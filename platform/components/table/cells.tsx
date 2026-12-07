@@ -195,7 +195,8 @@ export function person(
 /** a tracking link: "amazon.com/dp/…" with its last 6 characters kept, and a copy button for the full link */
 export function linkCell(text: string, label: string, inSheet = false): ReactNode {
   const url = text.trim().replace(/^`+|`+$/g, '');
-  const full = 'https://www.' + url + '&ref_=aa_maas&tag=maas';
+  // links from the database are complete; only the stand-in rows still come shortened
+  const full = /^https?:\/\//.test(url) ? url : 'https://www.' + url + '&ref_=aa_maas&tag=maas';
   return (
     <span className="m-table__url" title={full}>
       <MidTrunc start={url.slice(0, -6)} end={url.slice(-6)} />

@@ -49,11 +49,13 @@ export function overviewFor(d: BrandOverviewData, days: number) {
   const sales30 = rangeTotals('sales', 30);
   const clicks = rangeTotals('clicks');
   const clicks30 = rangeTotals('clicks', 30);
+  /* a brand with no figures yet divides nothing by nothing: its shares are 0, never NaN */
+  const ratio = (a: number, b: number) => (b ? a / b : 0);
   const share = {
-    fin: sales30.fin ? sales.fin / sales30.fin : 0,
-    rep: sales.set / sales30.set,
-    proj: sales.proj / sales30.proj,
-    clk: (clicks.fin + clicks.set) / (clicks30.fin + clicks30.set),
+    fin: ratio(sales.fin, sales30.fin),
+    rep: ratio(sales.set, sales30.set),
+    proj: ratio(sales.proj, sales30.proj),
+    clk: ratio(clicks.fin + clicks.set, clicks30.fin + clicks30.set),
   };
   /* Last 7 and Last 14 days have nothing final yet (checkpoint 3 a1) */
   const noneFinal = sales.fin === 0;
@@ -70,8 +72,8 @@ export function overviewFor(d: BrandOverviewData, days: number) {
   function change(m: Metric): number {
     if (range === 30) return d.change30[m];
     const now = sum(d.series[m], from);
-    const before = sum(d.series[m], from - range, from);
-    return Math.round(((now - before) / before) * 100);
+    const before = sum(d.series[m], Math.max(0, from - range), from);
+    return before ? Math.round(((now - before) / before) * 100) : 0;
   }
 
   /* placements: inside the 14 days nothing is final yet, so bars, shares and sales per click rank on what is

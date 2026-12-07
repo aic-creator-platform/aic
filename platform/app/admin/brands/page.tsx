@@ -6,8 +6,9 @@ import { DialogOpen, Dialogs, ModalDialog } from '@/components/ui/Dialogs';
 import { CheckedForm, CheckedInput, FieldError, FormConfirm } from '@/components/ui/Form';
 import { Icon } from '@/components/ui/Icon';
 import { addBrand } from '@/lib/actions/forms';
-import { getBrand, listBrands } from '@/lib/data';
-import { ROUTES, STANDIN } from '@/lib/routes';
+import { listBrands } from '@/lib/data';
+import { ROUTES } from '@/lib/routes';
+import { requireArea } from '@/lib/server/viewer';
 
 export const metadata: Metadata = {
   title: 'Brands: AIC Creator Platform',
@@ -18,7 +19,12 @@ export const metadata: Metadata = {
 const RULES = { brand_user_email: { error: 'Enter an email we can reply to.' } };
 
 export default async function Page() {
-  const [brands, linked] = await Promise.all([listBrands(), getBrand(STANDIN.brandId)]);
+  await requireArea('admin');
+  const brands = await listBrands();
+  /* each brand's name links to its page, by slug */
+  const links = brands.rows
+    .map((r) => r[brands.head.indexOf('Brand')] + '>' + ROUTES.adminBrands + '/' + r[brands.head.indexOf('Slug')])
+    .join(';');
   return (
     <main className="o-appMain" id="main" tabIndex={-1}>
       <Dialogs ids={['add-brand']}>
@@ -45,7 +51,7 @@ export default async function Page() {
                 data={brands}
                 label="Brands"
                 rowid="1"
-                links={linked.name + '>' + ROUTES.adminBrand}
+                links={links}
                 cols="Brand:lead|Marketplace:meta|Amazon Ads:pill|Campaigns:num|Creators:num|Final sales, 30 days:money|Last sync:meta"
               />
             </div>

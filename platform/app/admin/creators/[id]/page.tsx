@@ -6,20 +6,16 @@ import { QuietTable } from '@/components/table/QuietTable';
 import { DialogOpen, Dialogs } from '@/components/ui/Dialogs';
 import { Icon } from '@/components/ui/Icon';
 import { Money } from '@/components/ui/Money';
-import {
-  getCreator,
-  getCreatorStats,
-  listCommissionRules,
-  listCreatorLinks,
-  listCreatorStatementDocs,
-  listCreatorStatements,
-  listCreatorConnections,
-} from '@/lib/data';
-import { count, monthName } from '@/lib/format';
-import { ROUTES, STANDIN } from '@/lib/routes';
+import { notFound } from 'next/navigation';
+import { getAdminCreator, listCreatorLinks, listCreatorStatements, listCreatorConnections } from '@/lib/data';
+import { count } from '@/lib/format';
+import { ROUTES } from '@/lib/routes';
+import { requireArea } from '@/lib/server/viewer';
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const me = await getCreator((await params).id);
+  await requireArea('admin');
+  const me = await getAdminCreator((await params).id);
+  if (!me) return { title: 'Creator not found: AIC Creator Platform', robots: { index: false } };
   return {
     title: me.name + ': AIC Creator Platform',
     description: me.name + ' on AIC: social accounts, links, commission rules and statements.',
@@ -27,25 +23,24 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   };
 }
 
-/* The static front end showed one stand-in creator; stage 13 lists real ids here. */
-export const dynamicParams = false;
-export function generateStaticParams() {
-  return [{ id: STANDIN.creatorId }];
-}
-
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const [creatorLinks, creatorStatements, me, stats, rules, docs, connections] = await Promise.all([
-    listCreatorLinks(id),
-    listCreatorStatements(id),
-    getCreator(id),
-    getCreatorStats(id),
-    listCommissionRules(),
-    listCreatorStatementDocs(id),
-    listCreatorConnections(id),
+  await requireArea('admin');
+  /* the URL holds the creator's slug; the record is looked up for an admin only */
+  const me = await getAdminCreator((await params).id);
+  if (!me) notFound();
+  const [creatorLinks, creatorStatements, connections] = await Promise.all([
+    listCreatorLinks(me.id),
+    listCreatorStatements(me.id),
+    listCreatorConnections(me.id),
   ]);
-  const rule = rules.find((x) => x.creator === me.name)!;
-  const lastLocked = docs.find((d) => d.status === 'locked')!;
+  const { stats, rule } = me;
+  const pct = (v: number | undefined) => (v === undefined ? 'Brand default' : v + '%');
+  const mi = creatorStatements.head.indexOf('Month');
+  const ii = creatorStatements.head.indexOf('Id');
+  const statementLinks = creatorStatements.rows
+    .map((r) => r[mi] + '>' + ROUTES.adminStatements + '/' + r[ii])
+    .reverse()
+    .join(';');
   return (
     <main className="o-appMain" id="main" tabIndex={-1}>
       <Dialogs ids={['invite-creators']}>
@@ -74,7 +69,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                   <div>
                     <p className="m-creatorCard__name">{me.name}</p>
                     <p className="m-creatorCard__handle">{'@' + me.handle}</p>
-                    <span className="a-status -final">Active</span>
+                    <span className={me.status === 'Active' ? 'a-status -final' : 'a-status -settling'}>
+                      {me.status}
+                    </span>
                   </div>
                 </div>
                 <div className="m-creatorCard__conn">
@@ -121,20 +118,20 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                     <dl className="m-kv -compact">
                       <div className="m-kv__row">
                         <dt>ManyChat</dt>
-                        <dd>{rule.rates.mc + '%'}</dd>
+                        <dd>{pct(rule?.rates.mc)}</dd>
                       </div>
                       <div className="m-kv__row">
                         <dt>Link-in-bio</dt>
-                        <dd>{rule.rates.lib + '%'}</dd>
+                        <dd>{pct(rule?.rates.lib)}</dd>
                       </div>
                       <div className="m-kv__row">
                         <dt>Facebook bio button</dt>
-                        <dd>{rule.rates.fb + '%'}</dd>
+                        <dd>{pct(rule?.rates.fb)}</dd>
                       </div>
                       <div className="m-kv__row">
                         <dt>Monthly retainer</dt>
                         <dd className="a-amount">
-                          <Money v={rule.retainer} />
+                          <Money v={rule?.retainer ?? 0} />
                         </dd>
                       </div>
                     </dl>
@@ -147,7 +144,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                   <QuietTable
                     data={creatorStatements}
                     label={me.name + "'s statements"}
-                    links={monthName(lastLocked.month) + '>' + ROUTES.adminStatements + '/' + lastLocked.id}
+                    links={statementLinks}
                     settlerow="Status"
                     cols="Month:lead|Brand:text|Total:money|Status:pill|Status line:meta"
                   />

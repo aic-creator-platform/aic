@@ -1,14 +1,11 @@
 /* AIC Creator Platform: everything Home shows, read from lib/data once and worked out here, so the sections only
    place it: the brand's overview figures, the creator's live link and statements, the example sale. */
 import {
-  getBrand,
-  getBrandOverview,
-  getCreator,
-  getCreatorEarningsSummary,
   getDailySeries,
   getHomeShowcase,
-  listCreatorLinkGroups,
-  listCreatorStatementDocs,
+  getShowcaseBrand,
+  getShowcaseCreator,
+  getShowcaseOverview,
   listFeaturedCreators,
 } from '@/lib/data';
 import { linkParts, moneyText, sum } from '@/lib/format';
@@ -18,15 +15,13 @@ import { STANDIN } from '@/lib/routes';
 import { windowDayLabel } from '@/lib/tones';
 
 export async function getHomeData() {
-  const [series, show, brand, ov, me, groups, docs, earn, people] = await Promise.all([
+  // Home is public: fixed showcase figures only, whoever is signed in
+  const [series, show, brand, ov, { me, groups, docs, earn }, people] = await Promise.all([
     getDailySeries(STANDIN.brandId),
     getHomeShowcase(),
-    getBrand(STANDIN.brandId),
-    getBrandOverview(STANDIN.brandId),
-    getCreator(STANDIN.creatorId),
-    listCreatorLinkGroups(STANDIN.creatorId),
-    listCreatorStatementDocs(STANDIN.creatorId),
-    getCreatorEarningsSummary(STANDIN.creatorId),
+    getShowcaseBrand(),
+    getShowcaseOverview(),
+    getShowcaseCreator(),
     listFeaturedCreators(),
   ]);
   const live = groups.find((g) => !g.ended)!;

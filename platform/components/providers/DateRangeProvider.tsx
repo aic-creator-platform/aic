@@ -9,7 +9,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   COMPARE_LABEL,
-  PRESETS,
+  rangePresets,
   compareSpan,
   compareText,
   presetRange,
@@ -69,7 +69,7 @@ export function DateRangeProvider({
   const value = useMemo<Ctx>(() => {
     const c = compareSpan(range, compare);
     return {
-      ranges: PRESETS,
+      ranges: rangePresets(),
       range,
       compare,
       comparison: c ? { ...c, dates: spanText(c) } : null,

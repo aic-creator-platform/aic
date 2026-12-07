@@ -3,13 +3,14 @@ import { HeroSpark } from '@/components/ui/HeroSpark';
 import { Icon } from '@/components/ui/Icon';
 import { InfoTip } from '@/components/ui/InfoTip';
 import { Money } from '@/components/ui/Money';
-import { RetryButton } from '@/components/ui/RetryButton';
 import { ReadableWindow } from '@/components/ui/WindowBar';
 import { windowDayLabel } from '@/lib/tones';
 import { getAdminOverview, getReportingPeriod } from '@/lib/data';
 import { countDidntPost } from '@/lib/data/media';
 import { count, dollars, moneyText, rangeLabel } from '@/lib/format';
 import { ROUTES } from '@/lib/routes';
+import { requireArea } from '@/lib/server/viewer';
+import { SyncRetry } from './_components/SyncRetry';
 
 export const metadata: Metadata = {
   title: 'Overview, all brands: AIC Creator Platform',
@@ -18,6 +19,7 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
+  await requireArea('admin');
   const [o, period, didntPost] = await Promise.all([getAdminOverview(), getReportingPeriod(), countDidntPost()]);
   const win = period.days.slice(period.finalDays);
   const a = o.action;
@@ -32,16 +34,20 @@ export default async function Page() {
             <span className="o-pageHead__meta">{rangeLabel(period.days)}</span>
           </div>
           {/* Sync error: still an alert, now one slim line */}
-          <div className="m-banner -fail s-adminAlert">
-            <Icon name="i-info" />
-            <p className="m-banner__text">
-              {o.failed.brand +
-                "'s Amazon sync failed at " +
-                o.failed.failedAt +
-                '. Figures are from the last good sync.'}
-            </p>
-            <RetryButton className="a-button -secondary -sm">Retry now</RetryButton>
-          </div>
+          {o.failed && (
+            <div className="m-banner -fail s-adminAlert">
+              <Icon name="i-info" />
+              <p className="m-banner__text">
+                {o.failed.brand +
+                  "'s Amazon sync failed at " +
+                  o.failed.failedAt +
+                  '. Figures are from the last good sync.'}
+              </p>
+              <SyncRetry brandId={o.failed.brandId} className="a-button -secondary -sm">
+                Retry now
+              </SyncRetry>
+            </div>
+          )}
           {/* Hero: November's creator earnings, the last 14 days as a soft area behind it */}
           <section className="s-hero s-adminHero" aria-labelledby="fig-label">
             <div className="s-hero__label">
@@ -56,7 +62,7 @@ export default async function Page() {
               </InfoTip>
             </div>
             <p className="s-hero__value a-amount">
-              <Money v={o.earnings} />
+              <Money v={o.earnings} sym />
             </p>
             <p className="s-hero__line">
               <span>
@@ -67,7 +73,7 @@ export default async function Page() {
               </span>
               <span>{'ready to lock after ' + o.lockAfter}</span>
             </p>
-            <HeroSpark values={o.windowValues} />
+            <HeroSpark values={o.windowValues} labels={win} name="Creator earnings by day" />
           </section>
           {/* One slim row of figures: the context lives in each label's tip */}
           <ul className="s-kpis s-adminKpis">
@@ -170,9 +176,11 @@ export default async function Page() {
                   <b className="s-adminAct__n -fail">{a.failedSyncs}</b>
                   {a.failedSyncs === 1 ? ' brand sync failed' : ' brand syncs failed'}
                 </span>
-                <RetryButton className="a-button -secondary -sm">
-                  Retry<span className="sr-only"> the failed sync</span>
-                </RetryButton>
+                {o.failed && (
+                  <SyncRetry brandId={o.failed.brandId} className="a-button -secondary -sm">
+                    Retry<span className="sr-only"> the failed sync</span>
+                  </SyncRetry>
+                )}
               </li>
             </ul>
           </section>
@@ -196,16 +204,18 @@ export default async function Page() {
                   </a>
                 </div>
                 <ul className="s-adminAct__rows">
-                  <li className="s-list__row">
-                    <span>
-                      {o.failed.brand}
-                      <small>{'Failed at ' + o.failed.failedAt + ', last good sync ' + o.failed.lastGood}</small>
-                    </span>
-                    <span className="a-status -fail">Failed</span>
-                    <RetryButton className="a-button -secondary -sm">
-                      Retry<span className="sr-only">{' ' + o.failed.brand}</span>
-                    </RetryButton>
-                  </li>
+                  {o.failed && (
+                    <li className="s-list__row">
+                      <span>
+                        {o.failed.brand}
+                        <small>{'Failed at ' + o.failed.failedAt + ', last good sync ' + o.failed.lastGood}</small>
+                      </span>
+                      <span className="a-status -fail">Failed</span>
+                      <SyncRetry brandId={o.failed.brandId} className="a-button -secondary -sm">
+                        Retry<span className="sr-only">{' ' + o.failed.brand}</span>
+                      </SyncRetry>
+                    </li>
+                  )}
                   {o.synced.map((b) => (
                     <li className="s-list__row" key={b.brand}>
                       <span>
@@ -215,9 +225,11 @@ export default async function Page() {
                       <i className="a-live" aria-hidden="true" />
                     </li>
                   ))}
-                  <li className="s-list__row s-adminSync__foot">
-                    <span>{o.syncedMore + ' more brands, all synced'}</span>
-                  </li>
+                  {o.syncedMore > 0 && (
+                    <li className="s-list__row s-adminSync__foot">
+                      <span>{o.syncedMore + ' more brands, all synced'}</span>
+                    </li>
+                  )}
                 </ul>
               </section>
               <section className="s-list s-adminWindow" aria-labelledby="win-title">

@@ -16,8 +16,10 @@ export function PlacementTile({ places, o, view }: { places: OverviewPlacement[]
   const total = sum(ranks);
   /* the bar's resting width class is the 30-day final view's, in tenths (the server's first paint) */
   const fin30 = Math.max(...places.map((p) => p.fin));
-  const best = places.slice().sort((a, b) => o.placeRank(b, view) / b.clicks - o.placeRank(a, view) / a.clicks);
-  const per = (p: OverviewPlacement) => moneyText(o.placeRank(p, view) / (p.clicks * o.share.clk));
+  /* a brand with no figures yet: every share, bar and rate reads 0, never NaN */
+  const div = (a: number, b: number) => (b ? a / b : 0);
+  const best = places.slice().sort((a, b) => div(o.placeRank(b, view), b.clicks) - div(o.placeRank(a, view), a.clicks));
+  const per = (p: OverviewPlacement) => moneyText(div(o.placeRank(p, view), p.clicks * o.share.clk));
   const foot = o.noneFinal
     ? best[0].name +
       ' has brought in ' +
@@ -59,8 +61,8 @@ export function PlacementTile({ places, o, view }: { places: OverviewPlacement[]
                 {p.name}
                 <small>{count(p.clicks * o.share.clk) + ' clicks'}</small>
                 <i
-                  className={'m-placements__bar -v' + Math.round((p.fin / fin30) * 10) * 10}
-                  style={{ '--v': (ranks[idx] / max).toFixed(3) } as CSSProperties}
+                  className={'m-placements__bar -v' + Math.round(div(p.fin, fin30) * 10) * 10}
+                  style={{ '--v': div(ranks[idx], max).toFixed(3) } as CSSProperties}
                 />
               </span>
             </span>
@@ -86,7 +88,7 @@ export function PlacementTile({ places, o, view }: { places: OverviewPlacement[]
                 )}
               </small>
             </span>
-            <span className="m-placements__share">{Math.round((ranks[idx] / total) * 100) + '%'}</span>
+            <span className="m-placements__share">{Math.round(div(ranks[idx], total) * 100) + '%'}</span>
           </div>
         );
       })}

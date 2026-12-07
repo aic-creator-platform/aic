@@ -1,481 +1,368 @@
-/* AIC Creator Platform: the audit trail (R24). Who changed what and when, with the value before and after, across
-   commission rules, statements, payouts, invites, tracking links, connections, API keys and report emails.
-   Stand-in events from Sep to Dec 4 2026 that agree with the figures on the other screens; stage 13 reads them
-   from the database's event table and keeps the signatures. */
+/* AIC Creator Platform: the audit trail (R24). Who changed what and when, with the value before and after, read
+   from audit_log (written in the same transaction as each change). The rows are turned into the display shape the
+   audit log and a brand's Activity tab show: actor, action label, target, brand, before and after as short text. */
+import 'server-only';
+import { sql } from 'drizzle-orm';
+import { db } from '@/lib/server/db';
+import { cents, longDate, PLACEMENT_NAME } from '@/lib/server/display';
+import { getSetting } from '@/lib/server/settings';
+import { findBrand } from '@/lib/server/team';
+import { activeBrandId, canSeeBrand, requireActor } from '@/lib/server/viewer';
+import { MONTHS_LONG } from '@/lib/format';
+import type { AuditActorRole, AuditEvent, AuditTargetType } from '@/lib/audit-targets';
+import type { PlacementKind } from '@/lib/types';
 
-export type AuditActorRole = 'AIC admin' | 'Brand' | 'Creator' | 'System';
+export type { AuditActorRole, AuditEvent, AuditTargetType } from '@/lib/audit-targets';
 
-export type AuditTargetType =
-  | 'Commission rule'
-  | 'Statement'
-  | 'Payout'
-  | 'Invite'
-  | 'Tracking link'
-  | 'Social account'
-  | 'Amazon Ads'
-  | 'API key'
-  | 'Report email';
+/** how many of the newest events a screen gets (the filters work on these in the browser) */
+const MAX_EVENTS = 2000;
 
-/** The target types in the order the filters list them. */
-export const AUDIT_TARGET_TYPES: AuditTargetType[] = [
-  'Commission rule',
-  'Statement',
-  'Payout',
-  'Invite',
-  'Tracking link',
-  'Social account',
-  'Amazon Ads',
-  'API key',
-  'Report email',
-];
+type Json = Record<string, unknown> | null;
 
-/** One change, as the audit log and a brand's Activity tab show it. */
-export interface AuditEvent {
-  id: string;
-  /** ISO 8601 with the offset it was recorded in (US Eastern) */
-  at: string;
-  actor: {
-    name: string;
-    /** null for the system */
-    email: string | null;
-    role: AuditActorRole;
-  };
-  /** a short key ("rate.changed") for code, and the label people read ("Rate changed") */
-  action: { key: string; label: string };
-  target: { type: AuditTargetType; label: string };
-  /** the brand it belongs to, or null when it spans brands or none */
+interface AuditRow {
+  id: string | number;
+  at: Date | string;
+  actor_role: 'admin' | 'brand' | 'creator' | null;
+  actor_name: string | null;
+  actor_email: string | null;
+  action: string;
+  entity_type: string;
+  entity_id: string | null;
   brand: string | null;
-  before: string | null;
-  after: string | null;
-  note?: string;
+  marketplace: string | null;
+  target_name: string | null;
+  before: Json;
+  after: Json;
 }
 
-/* the people, as the users table lists them */
-const P = {
-  talia: { name: 'Talia Brennan', email: 'talia@aic.example', role: 'AIC admin' },
-  owen: { name: 'Owen Marchetti', email: 'owen@aic.example', role: 'AIC admin' },
-  lydia: { name: 'Lydia Sato', email: 'lydia@aic.example', role: 'AIC admin' },
-  nathan: { name: 'Nathan Ellery', email: 'nathan@haverlyskin.example', role: 'Brand' },
-  joanna: { name: 'Joanna Pike', email: 'joanna@haverlyskin.example', role: 'Brand' },
-  ravi: { name: 'Ravi Anand', email: 'ravi@haverlyskin.example', role: 'Brand' },
-  jonah: { name: 'Jonah Reid', email: 'jonah@tidewellfitness.example', role: 'Brand' },
-  imani: { name: 'Imani Brooks', email: 'imani@mail.example', role: 'Creator' },
-  rafe: { name: 'Rafe Donnelly', email: 'rafe.donnelly@mail.example', role: 'Creator' },
-  yara: { name: 'Yara Haddad', email: 'yara.haddad@mail.example', role: 'Creator' },
-  bree: { name: 'Bree Kowalski', email: 'bree.kowalski@mail.example', role: 'Creator' },
-  system: { name: 'AIC', email: null, role: 'System' },
-} satisfies Record<string, AuditEvent['actor']>;
+const ROLE: Record<string, AuditActorRole> = { admin: 'AIC admin', brand: 'Brand', creator: 'Creator' };
 
-const A = {
-  rate: { key: 'rate.changed', label: 'Rate changed' },
-  retainer: { key: 'retainer.changed', label: 'Retainer changed' },
-  adjusted: { key: 'statement.adjusted', label: 'Adjustment added' },
-  approved: { key: 'statement.approved', label: 'Approved' },
-  locked: { key: 'statement.locked', label: 'Locked' },
-  paid: { key: 'statement.paid', label: 'Paid' },
-  payout: { key: 'payout.sent', label: 'Payout sent' },
-  inviteSent: { key: 'invite.sent', label: 'Invite sent' },
-  inviteAccepted: { key: 'invite.accepted', label: 'Invite accepted' },
-  linksCreated: { key: 'link.created', label: 'Links created' },
-  social: { key: 'social.connected', label: 'Account connected' },
-  connected: { key: 'amazon.connected', label: 'Connected' },
-  reconnected: { key: 'amazon.reconnected', label: 'Reconnected' },
-  syncFailed: { key: 'amazon.sync_failed', label: 'Sync failed' },
-  keyCreated: { key: 'apikey.created', label: 'Key created' },
-  keyRevealed: { key: 'apikey.revealed', label: 'API key revealed' },
-  reportSent: { key: 'report.sent', label: 'Report sent' },
-} satisfies Record<string, AuditEvent['action']>;
+const TARGET: Record<string, AuditTargetType> = {
+  commission_rule: 'Commission rule',
+  statement: 'Statement',
+  adjustment: 'Statement',
+  payout_batch: 'Payout',
+  invite: 'Invite',
+  invite_link: 'Invite',
+  tracking_link: 'Tracking link',
+  social_account: 'Social account',
+  meta_connection: 'Social account',
+  amazon_connection: 'Amazon Ads',
+  amazon: 'Amazon Ads',
+  api_key: 'API key',
+  report: 'Report email',
+  report_recipient: 'Report email',
+  application: 'Application',
+  access_request: 'Access request',
+  campaign: 'Campaign',
+  creator: 'Creator',
+  brand: 'Brand',
+  user: 'User',
+  setting: 'Setting',
+  platform_setting: 'Setting',
+};
 
-const HS = 'Haverly Skin';
-const HS_RECIPIENTS = 'nathan@haverlyskin.example, joanna@haverlyskin.example, ravi@haverlyskin.example';
+/** each recorded action as people read it; the key picks the pill's tone in AuditTable */
+const ACTION: Record<string, [key: string, label: string]> = {
+  'commission_rule.save': ['rate.changed', 'Rate changed'],
+  'statement.approve': ['statement.approved', 'Approved'],
+  'statement.unapprove': ['statement.unapprove', 'Sent back to review'],
+  'statement.lock': ['statement.locked', 'Locked'],
+  'statement.pay': ['statement.paid', 'Paid'],
+  'statement.recompute': ['statement.recompute', 'Worked out again'],
+  'statements.recompute': ['statements.recompute', 'Month worked out again'],
+  'statements.export': ['statements.export', 'Exported for finance'],
+  'adjustment.add': ['statement.adjusted', 'Adjustment added'],
+  'payout_batch.create': ['payout.sent', 'Payout recorded'],
+  'payout_batch.add': ['payout.sent', 'Added to payout'],
+  'user.invite': ['invite.sent', 'Invite sent'],
+  'campaign.invite_creators': ['invite.sent', 'Creators invited'],
+  'campaign.join': ['invite.accepted', 'Joined campaign'],
+  'campaign.join_link': ['invite.accepted', 'Joined by invite link'],
+  'invite_link.create': ['invite_link.create', 'Invite link created'],
+  'invite_link.revoke': ['invite_link.revoke', 'Invite link revoked'],
+  'tracking_link.create': ['link.created', 'Links created'],
+  'tracking_link.import': ['link.created', 'Links imported'],
+  'amazon.connect_start': ['amazon.connect_start', 'Connect started'],
+  'amazon.connect': ['amazon.connected', 'Connected'],
+  'amazon.profile': ['amazon.profile', 'Profile chosen'],
+  'amazon.advertiser': ['amazon.advertiser', 'Advertiser set'],
+  'amazon.disconnect': ['amazon.disconnect', 'Disconnected'],
+  'amazon.sync_retry': ['amazon.sync_retry', 'Sync retried'],
+  'amazon.expired': ['amazon.sync_failed', 'Connection expired'],
+  'amazon.csv_import': ['amazon.csv_import', 'CSV imported'],
+  'api_key.create': ['apikey.created', 'Key created'],
+  'api_key.revoke': ['api_key.revoke', 'Key revoked'],
+  'application.create': ['application.create', 'Applied'],
+  'application.review': ['application.review', 'Under review'],
+  'application.approve': ['invite.accepted', 'Approved'],
+  'application.decline': ['application.decline', 'Declined'],
+  'access_request.create': ['access_request.create', 'Access requested'],
+  'brand.create': ['brand.create', 'Brand added'],
+  'campaign.create': ['campaign.create', 'Campaign created'],
+  'creator.placements.update': ['creator.placements.update', 'Placements changed'],
+  'creator.profile.update': ['creator.profile.update', 'Profile updated'],
+  'setting.update': ['setting.update', 'Settings changed'],
+};
 
-/** "2026-12-03 16:12" in US Eastern, as ISO 8601 with its offset (daylight time ended Nov 1 2026) */
-function at(local: string): string {
-  const [day, time] = local.split(' ');
-  return day + 'T' + time + ':00' + (day >= '2026-11-01' ? '-05:00' : '-04:00');
+const SETTING_NAME: Record<string, string> = {
+  discord: 'Discord alerts',
+  'white-label': 'White-label',
+  subscriptions: 'Subscription hook',
+  'sync-alerts': 'Sync alerts',
+  money: 'Money settings',
+  amazon: 'Amazon settings',
+};
+
+const STATUS: Record<string, string> = {
+  open: 'Settling',
+  final: 'Final',
+  approved: 'Approved',
+  locked: 'Locked',
+  paid: 'Paid',
+  'under-review': 'Under review',
+};
+
+const RATE_KEY: Record<string, string> = {
+  manychat: 'ManyChat',
+  linkInBio: 'Link-in-bio',
+  fbBio: 'Facebook bio button',
+};
+
+const capital = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+
+/** "payoutEmail" to "Payout email", "connect_start" to "Connect start" */
+function words(key: string): string {
+  return capital(
+    key
+      .replace(/([a-z])([A-Z])/g, '$1 $2')
+      .replace(/[_-]+/g, ' ')
+      .toLowerCase(),
+  );
 }
 
-type Row = [
-  when: string,
-  actor: AuditEvent['actor'],
-  action: AuditEvent['action'],
-  type: AuditTargetType,
-  label: string,
-  brand: string | null,
-  before: string | null,
-  after: string | null,
-  note?: string,
-];
+/** "2026-11" to "November 2026" */
+function monthText(v: unknown): string | null {
+  const m = typeof v === 'string' ? /^(\d{4})-(\d{2})/.exec(v) : null;
+  return m ? MONTHS_LONG[Number(m[2]) - 1] + ' ' + m[1] : null;
+}
 
-const ROWS: Row[] = [
-  ['2026-12-04 09:05', P.nathan, A.keyRevealed, 'API key', 'Haverly Skin, Spreadsheet sync', HS, null, null],
-  [
-    '2026-12-04 08:12',
-    P.system,
-    A.syncFailed,
-    'Amazon Ads',
-    'Copperleaf Kitchen, Amazon.com',
-    'Copperleaf Kitchen',
-    'Connected',
-    'Failed',
-    'Figures are from the last good sync, at 7:12.',
-  ],
-  ['2026-12-03 16:12', P.talia, A.rate, 'Commission rule', 'Marcus Webb, link-in-bio', HS, '10%', '12%', 'Winter glow'],
-  [
-    '2026-12-03 08:00',
-    P.system,
-    A.reportSent,
-    'Report email',
-    'Weekly report, Nov 10 to Nov 16',
-    HS,
-    null,
-    'Sent to 3 recipients',
-    HS_RECIPIENTS,
-  ],
-  ['2026-12-02 14:36', P.talia, A.inviteSent, 'Invite', 'Cairnline Gear, brand setup', 'Cairnline Gear', null, 'Sent'],
-  [
-    '2026-12-02 11:31',
-    P.lydia,
-    A.approved,
-    'Statement',
-    'October 2026, 7 statements',
-    null,
-    'Final',
-    'Approved',
-    '$3,232.80 across Northfield Naturals, Hollow Creek Pets, Copperleaf Kitchen, Pipwell Baby and Fernway Home',
-  ],
-  [
-    '2026-12-02 11:22',
-    P.lydia,
-    A.approved,
-    'Statement',
-    'Sadie Quinn, October 2026',
-    HS,
-    'Final',
-    'Approved',
-    '$512.35',
-  ],
-  [
-    '2026-12-02 11:20',
-    P.lydia,
-    A.approved,
-    'Statement',
-    'Marcus Webb, October 2026',
-    HS,
-    'Final',
-    'Approved',
-    '$673.10',
-  ],
-  [
-    '2026-12-01 15:40',
-    P.owen,
-    A.adjusted,
-    'Statement',
-    'Marcus Webb, October 2026',
-    HS,
-    '$688.90',
-    '$673.10',
-    'Refund on 1 order, −$15.80',
-  ],
-  [
-    '2026-12-01 10:14',
-    P.system,
-    A.linksCreated,
-    'Tracking link',
-    'Bree Kowalski, Fresh start',
-    'Tidewell Fitness',
-    null,
-    '3 links',
-    'ManyChat, link-in-bio, Facebook bio button',
-  ],
-  [
-    '2026-12-01 10:14',
-    P.bree,
-    A.inviteAccepted,
-    'Invite',
-    'Fresh start, Tidewell Fitness',
-    'Tidewell Fitness',
-    'Invited',
-    'Accepted',
-  ],
-  [
-    '2026-12-01 08:00',
-    P.system,
-    A.reportSent,
-    'Report email',
-    'Monthly report, November 2026',
-    HS,
-    null,
-    'Sent to 3 recipients',
-    HS_RECIPIENTS,
-  ],
-  [
-    '2026-11-30 13:02',
-    P.system,
-    A.linksCreated,
-    'Tracking link',
-    'Rafe Donnelly, Spring reset',
-    'Northfield Naturals',
-    null,
-    '3 links',
-    'ManyChat, link-in-bio, Facebook bio button',
-  ],
-  [
-    '2026-11-30 13:02',
-    P.rafe,
-    A.inviteAccepted,
-    'Invite',
-    'Spring reset, Northfield Naturals',
-    'Northfield Naturals',
-    'Invited',
-    'Accepted',
-  ],
-  ['2026-11-29 19:48', P.bree, A.social, 'Social account', 'Instagram, @breekowalski', null, null, 'Connected'],
-  [
-    '2026-11-28 17:26',
-    P.system,
-    A.linksCreated,
-    'Tracking link',
-    'Omar Reyes, Fresh start',
-    'Tidewell Fitness',
-    null,
-    '2 links',
-    'ManyChat, link-in-bio',
-  ],
-  [
-    '2026-11-26 10:48',
-    P.jonah,
-    A.connected,
-    'Amazon Ads',
-    'Tidewell Fitness, Amazon.com',
-    'Tidewell Fitness',
-    'Not connected',
-    'Connected',
-  ],
-  [
-    '2026-11-26 08:00',
-    P.system,
-    A.reportSent,
-    'Report email',
-    'Weekly report, Nov 3 to Nov 9',
-    HS,
-    null,
-    'Sent to 3 recipients',
-    HS_RECIPIENTS,
-  ],
-  [
-    '2026-11-23 09:15',
-    P.nathan,
-    A.reconnected,
-    'Amazon Ads',
-    'Haverly Skin, seller, Amazon.com',
-    HS,
-    null,
-    'Connected',
-    'Advertiser profile: Haverly Skin, seller',
-  ],
-  [
-    '2026-11-20 10:09',
-    P.owen,
-    A.paid,
-    'Statement',
-    'Imani Brooks, October 2026',
-    HS,
-    'Locked',
-    'Paid',
-    '$1,186.40 by PayPal, AIC-PAY-2611-P',
-  ],
-  [
-    '2026-11-20 10:09',
-    P.owen,
-    A.payout,
-    'Payout',
-    'October 2026, PayPal, AIC-PAY-2611-P',
-    null,
-    'Locked',
-    'Paid',
-    '32 statements, $3,411.95',
-  ],
-  [
-    '2026-11-20 10:02',
-    P.owen,
-    A.payout,
-    'Payout',
-    'October 2026, bank transfer, AIC-PAY-2611-B',
-    null,
-    'Locked',
-    'Paid',
-    '97 statements, $14,602.35',
-  ],
-  ['2026-11-20 08:47', P.nathan, A.keyCreated, 'API key', 'Haverly Skin, Spreadsheet sync', HS, null, 'Active'],
-  [
-    '2026-11-18 09:42',
-    P.owen,
-    A.locked,
-    'Statement',
-    'October 2026, 138 statements',
-    null,
-    'Approved',
-    'Locked',
-    '$19,299.75 across every brand',
-  ],
-  [
-    '2026-11-18 09:40',
-    P.owen,
-    A.locked,
-    'Statement',
-    'Imani Brooks, October 2026',
-    HS,
-    'Approved',
-    'Locked',
-    '$1,186.40',
-  ],
-  [
-    '2026-11-17 11:30',
-    P.system,
-    A.linksCreated,
-    'Tracking link',
-    'Yara Haddad, Retinol launch',
-    HS,
-    null,
-    '3 links',
-    'ManyChat, link-in-bio, Facebook bio button',
-  ],
-  ['2026-11-17 11:30', P.yara, A.inviteAccepted, 'Invite', 'Retinol launch, Haverly Skin', HS, 'Invited', 'Accepted'],
-  [
-    '2026-11-16 15:20',
-    P.lydia,
-    A.approved,
-    'Statement',
-    'Imani Brooks, October 2026',
-    HS,
-    'Final',
-    'Approved',
-    '$1,186.40',
-  ],
-  [
-    '2026-11-14 12:05',
-    P.owen,
-    A.adjusted,
-    'Statement',
-    'Imani Brooks, October 2026',
-    HS,
-    '$1,208.80',
-    '$1,186.40',
-    'Refund on 1 order, −$22.40',
-  ],
-  ['2026-11-12 14:33', P.nathan, A.keyCreated, 'API key', 'Haverly Skin, Reporting key', HS, null, 'Active'],
-  ['2026-11-09 18:22', P.yara, A.social, 'Social account', 'Instagram, @yarahaddad', null, null, 'Connected'],
-  ['2026-11-02 09:30', P.owen, A.rate, 'Commission rule', 'Imani Brooks, ManyChat', HS, '10%', '12%', 'Winter glow'],
-  [
-    '2026-10-21 16:05',
-    P.talia,
-    A.rate,
-    'Commission rule',
-    'Sadie Quinn, Facebook bio button',
-    HS,
-    '8%',
-    '10%',
-    'Winter glow',
-  ],
-  ['2026-10-14 10:10', P.ravi, A.inviteAccepted, 'Invite', 'Ravi Anand, Haverly Skin team', HS, 'Invited', 'Accepted'],
-  [
-    '2026-10-13 16:45',
-    P.owen,
-    A.inviteSent,
-    'Invite',
-    'Ravi Anand, Haverly Skin team',
-    HS,
-    null,
-    'Sent',
-    'ravi@haverlyskin.example',
-  ],
-  [
-    '2026-10-06 11:02',
-    P.system,
-    A.linksCreated,
-    'Tracking link',
-    'Imani Brooks, Winter glow',
-    HS,
-    null,
-    '3 links',
-    'ManyChat, link-in-bio, Facebook bio button',
-  ],
-  [
-    '2026-10-06 11:02',
-    P.imani,
-    A.inviteAccepted,
-    'Invite',
-    'Winter glow, Haverly Skin',
-    HS,
-    'Invited',
-    'Accepted',
-    'ManyChat 10%, link-in-bio 10%, Facebook bio button 8%',
-  ],
-  [
-    '2026-10-02 19:40',
-    P.imani,
-    A.social,
-    'Social account',
-    'Facebook, @imanimakes',
-    null,
-    null,
-    'Connected',
-    '12.6K followers',
-  ],
-  [
-    '2026-09-29 14:20',
-    P.talia,
-    A.retainer,
-    'Commission rule',
-    'Rafe Donnelly, monthly retainer',
-    'Northfield Naturals',
-    '$250.00',
-    '$400.00',
-    'From October',
-  ],
-  [
-    '2026-09-22 10:30',
-    P.nathan,
-    A.connected,
-    'Amazon Ads',
-    'Haverly Skin, seller, Amazon.com',
-    HS,
-    'Not connected',
-    'Connected',
-  ],
-  [
-    '2026-09-18 09:12',
-    P.joanna,
-    A.inviteAccepted,
-    'Invite',
-    'Joanna Pike, Haverly Skin team',
-    HS,
-    'Invited',
-    'Accepted',
-  ],
-];
+const pct = (bps: number) => Math.round(bps) / 100 + '%';
 
-const EVENTS: AuditEvent[] = ROWS.map(([when, actor, action, type, label, brand, before, after, note], i) => ({
-  id: 'evt-' + String(ROWS.length - i).padStart(3, '0'),
-  at: at(when),
-  actor,
-  action,
-  target: { type, label },
-  brand,
-  before,
-  after,
-  ...(note ? { note } : {}),
-})).sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
+/** one recorded value as short text, or '' to leave it out */
+function valueText(key: string, v: unknown): string {
+  if (v === null || v === undefined || v === '') return '';
+  if (typeof v === 'number' && /cents$/i.test(key)) return cents(v);
+  if (typeof v === 'number' && /bps$/i.test(key)) return pct(v);
+  if (typeof v === 'boolean') return v ? 'on' : 'off';
+  if (key === 'status' && typeof v === 'string') return STATUS[v] ?? words(v);
+  if (key === 'month') return monthText(v) ?? String(v);
+  if (key === 'method' && typeof v === 'string')
+    return v === 'bank' ? 'Bank transfer' : v === 'paypal' ? 'PayPal' : capital(v);
+  if (Array.isArray(v)) {
+    return v
+      .filter((x) => typeof x === 'string' || typeof x === 'number')
+      .map((x) => (typeof x === 'string' && x in PLACEMENT_NAME ? PLACEMENT_NAME[x as PlacementKind] : String(x)))
+      .join(', ');
+  }
+  if (typeof v === 'object') {
+    const o = v as Record<string, unknown>;
+    if (Object.keys(o).some((k) => k in RATE_KEY)) return rateText(o);
+    return '';
+  }
+  if (typeof v === 'string' && v in PLACEMENT_NAME) return PLACEMENT_NAME[v as PlacementKind];
+  if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}(T[\d:.]+Z?)?$/.test(v)) return longDate(v);
+  return String(v);
+}
 
-const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+/** rates in basis points ({ manychat: 1200, ... }) as "ManyChat 12%, Link-in-bio 10%" */
+function rateText(o: Record<string, unknown>): string {
+  return Object.entries(RATE_KEY)
+    .filter(([k]) => typeof o[k] === 'number')
+    .map(([k, name]) => name + ' ' + pct(o[k] as number))
+    .join(', ');
+}
 
-/** Every change across AIC, newest first. Returns stand-in data. */
+const SKIP = new Set(['changes', 'subject', 'note', 'webhook', 'returnTo', 'cause', 'rows']);
+
+/** a before or after object as one short line: "Status: Approved, Total: $1,206.80" */
+function showValue(v: Json): string | null {
+  if (!v || typeof v !== 'object') return null;
+  const rates = rateText(v);
+  const parts: string[] = rates ? [rates] : [];
+  for (const [k, x] of Object.entries(v)) {
+    if (/id$/i.test(k) || SKIP.has(k) || k in RATE_KEY) continue;
+    const s = valueText(k, x);
+    if (!s) continue;
+    parts.push(k === 'status' ? s : words(k.replace(/(.)(Cents|Bps)$/, '$1')) + ': ' + s);
+  }
+  const out = parts.join(', ');
+  if (!out) return null;
+  return out.length > 160 ? out.slice(0, 159) + '…' : out;
+}
+
+/** a commission rule change: the fields it changed, before and after */
+function ruleChange(after: Json): { before: string | null; after: string | null } | null {
+  const changes = after?.changes;
+  if (!Array.isArray(changes) || !changes.length) return null;
+  const list = changes as { field?: string; from?: string; to?: string }[];
+  return {
+    before: list.map((c) => (c.field ?? '') + ' ' + (c.from ?? '')).join(', '),
+    after: list.map((c) => (c.field ?? '') + ' ' + (c.to ?? '')).join(', '),
+  };
+}
+
+function targetLabel(r: AuditRow): string {
+  const a = r.after ?? {};
+  const b = r.before ?? {};
+  const pick = (k: string) =>
+    typeof a[k] === 'string' ? (a[k] as string) : typeof b[k] === 'string' ? (b[k] as string) : null;
+  const market = r.marketplace ? capital(r.marketplace) : '';
+  switch (r.entity_type) {
+    case 'commission_rule':
+      return pick('subject') ?? r.target_name ?? 'Default rates';
+    case 'statement':
+      if (r.target_name) return r.target_name;
+      return 'Statements' + (monthText(a.month) ? ', ' + monthText(a.month) : '');
+    case 'payout_batch':
+      return pick('reference') ?? r.target_name ?? 'Payout';
+    case 'amazon_connection':
+    case 'amazon':
+      return r.brand ? r.brand + (market ? ', ' + market : '') : 'Amazon Ads';
+    case 'api_key':
+      return (r.brand ? r.brand + ', ' : '') + (r.target_name ?? pick('name') ?? 'API key');
+    case 'setting':
+    case 'platform_setting':
+      return SETTING_NAME[r.entity_id ?? ''] ?? words(r.entity_id ?? 'settings');
+    case 'invite':
+      return pick('email') ?? r.target_name ?? 'Invite';
+    case 'user':
+      return r.target_name ?? pick('email') ?? 'User';
+    default:
+      return r.target_name ?? pick('name') ?? words(r.entity_type);
+  }
+}
+
+/** a moment as ISO 8601 in a timezone, with its offset ("2026-12-03T16:12:00-05:00") */
+function isoIn(d: Date, timeZone: string): string {
+  let parts: Intl.DateTimeFormatPart[];
+  try {
+    parts = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23',
+      timeZoneName: 'longOffset',
+    }).formatToParts(d);
+  } catch {
+    return d.toISOString();
+  }
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
+  const zone = get('timeZoneName').replace('GMT', '') || '+00:00';
+  return (
+    get('year') +
+    '-' +
+    get('month') +
+    '-' +
+    get('day') +
+    'T' +
+    get('hour') +
+    ':' +
+    get('minute') +
+    ':' +
+    get('second') +
+    zone
+  );
+}
+
+function toEvent(r: AuditRow, timeZone: string): AuditEvent {
+  const [key, label] = ACTION[r.action] ?? [
+    r.action,
+    r.action.endsWith('.onboard.account')
+      ? 'Account set up'
+      : r.action.startsWith('settings.')
+        ? 'Settings changed'
+        : words(r.action.slice(r.action.lastIndexOf('.') + 1)),
+  ];
+  const rule = r.entity_type === 'commission_rule' ? ruleChange(r.after) : null;
+  const onlyRetainer =
+    rule && Array.isArray(r.after?.changes)
+      ? (r.after!.changes as { field?: string }[]).every((c) => c.field === 'Monthly retainer')
+      : false;
+  const note = typeof r.after?.note === 'string' ? (r.after.note as string) : undefined;
+  return {
+    id: String(r.id),
+    at: isoIn(new Date(r.at), timeZone),
+    actor: r.actor_role
+      ? { name: r.actor_name ?? 'Someone', email: r.actor_email, role: ROLE[r.actor_role] ?? 'System' }
+      : { name: 'AIC', email: null, role: 'System' },
+    action: onlyRetainer ? { key: 'retainer.changed', label: 'Retainer changed' } : { key, label },
+    target: { type: TARGET[r.entity_type] ?? 'Setting', label: targetLabel(r) },
+    brand: r.brand,
+    before: rule ? rule.before : showValue(r.before),
+    after: rule ? rule.after : showValue(r.after),
+    ...(note ? { note } : {}),
+  };
+}
+
+const UUID = '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$';
+
+/** the newest events, all brands or one, with the actor, brand and the name of what changed */
+async function readEvents(brandId: string | null): Promise<AuditEvent[]> {
+  const [rows, money] = await Promise.all([
+    db().execute(sql`
+      with a as (
+        select a.*, case when a.entity_id ~* ${UUID} then a.entity_id::uuid end as uid
+        from audit_log a
+        ${brandId ? sql`where a.brand_id = ${brandId}::uuid` : sql``}
+        order by a.at desc, a.id desc
+        limit ${MAX_EVENTS}
+      )
+      select a.id, a.at, a.actor_role, a.action, a.entity_type, a.entity_id, a.before, a.after,
+        u.name as actor_name, u.email as actor_email, b.name as brand, b.marketplace,
+        case a.entity_type
+          when 'statement' then (select c.name || ', ' || to_char(s.month, 'FMMonth YYYY') from statements s
+            join creators c on c.id = s.creator_id where s.id = a.uid)
+          when 'creator' then (select name from creators where id = a.uid)
+          when 'campaign' then (select name from campaigns where id = a.uid)
+          when 'application' then (select full_name from applications where id = a.uid)
+          when 'user' then (select name from users where id = a.uid)
+          when 'brand' then (select name from brands where id = a.uid)
+          when 'api_key' then (select name from api_keys where id = a.uid)
+          when 'invite' then (select coalesce(name, email) from invites where id = a.uid)
+          when 'invite_link' then (select ca.name from invite_links il join campaigns ca on ca.id = il.campaign_id
+            where il.id = a.uid)
+          when 'tracking_link' then (select cr.name || ', ' || ca.name from tracking_links l
+            join creators cr on cr.id = l.creator_id join campaigns ca on ca.id = l.campaign_id where l.id = a.uid)
+          when 'payout_batch' then (select reference from payout_batches where id = a.uid)
+          when 'access_request' then (select coalesce(company_name, name) from access_requests where id = a.uid)
+        end as target_name
+      from a
+      left join users u on u.id = a.actor_user_id
+      left join brands b on b.id = a.brand_id
+      order by a.at desc, a.id desc`),
+    getSetting('money'),
+  ]);
+  return (rows as unknown as AuditRow[]).map((r) => toEvent(r, money.timezone));
+}
+
+/** Every change across AIC, newest first (the latest 2,000). Admins only. */
 export async function listAuditEvents(): Promise<AuditEvent[]> {
-  return EVENTS;
+  await requireActor('admin');
+  return readEvents(null);
 }
 
-/** One brand's changes (its links, rates, statements, reports and connections), newest first. Returns stand-in data. */
+/** One brand's changes (its links, rates, statements, reports and connections), newest first. Admins, or the brand's
+    own team. The brand is the one passed (an id or slug) when the viewer may see it; a brand user otherwise gets the
+    brand they are viewing. */
 export async function listBrandActivity(brandId: string): Promise<AuditEvent[]> {
-  return EVENTS.filter((e) => e.brand !== null && slug(e.brand) === brandId);
+  const v = await requireActor('admin', 'brand');
+  const found = brandId ? await findBrand(brandId) : null;
+  const id = found && canSeeBrand(v, found.id) ? found.id : v.role === 'brand' ? await activeBrandId(v) : null;
+  if (!id) return [];
+  return readEvents(id);
 }

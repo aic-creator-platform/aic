@@ -1,6 +1,7 @@
 'use client';
-/* AIC Creator Platform: the Invite creators form: search the list, pick creators, and the send button counts the
-   picks ("Send 3 invites", then "3 invites sent"). */
+/* AIC Creator Platform: the Invite creators form: choose the campaign (when there are several), search the list,
+   pick creators, and the send button counts the picks ("Send 3 invites", then "3 invites sent"). The campaign's
+   rates fill the commission fields; changing the campaign refills them. Picks are sent by creator id. */
 import { useState, type ReactNode } from 'react';
 import { Img } from '@/components/media/Img';
 import { CheckedForm, FormConfirm } from '@/components/ui/Form';
@@ -29,6 +30,11 @@ export function InviteCreatorsForm({
   inviteLinks?: InviteLink[];
 }) {
   const [mode, setMode] = useState<'pick' | 'link'>('pick');
+  const [campaignId, setCampaignId] = useState(d.campaignId ?? '');
+  const camp = d.campaigns?.find((c) => c.id === campaignId);
+  const rates = camp?.rates ?? d.rates;
+  const campaignName = camp?.name ?? d.campaign;
+  const endsOn = camp?.endsOn ?? d.endsOn;
   const [picked, setPicked] = useState(() => new Set(d.candidates.filter((c) => c.picked).map((c) => c.handle)));
   const [q, setQ] = useState('');
   const n = picked.size;
@@ -49,10 +55,28 @@ export function InviteCreatorsForm({
       </div>
       {mode === 'link' && (
         <div className="m-dialog__body">
-          <InviteLinks links={inviteLinks} campaign={d.campaign} rates={d.rates} />
+          <InviteLinks links={inviteLinks} campaign={campaignName} campaignId={campaignId} rates={rates} />
         </div>
       )}
       <div className="m-dialog__body" hidden={mode !== 'pick'}>
+        <input type="hidden" name="campaign" value={campaignId} />
+        {d.campaigns && d.campaigns.length > 1 && (
+          <div className="a-field">
+            <label className="a-field__label" htmlFor="ic-campaign">
+              Campaign
+            </label>
+            <span className="a-select -field">
+              <select id="ic-campaign" value={campaignId} onChange={(e) => setCampaignId(e.target.value)}>
+                {d.campaigns.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name + ', ' + c.brand}
+                  </option>
+                ))}
+              </select>
+              <Icon name="i-chev" />
+            </span>
+          </div>
+        )}
         <label className="a-field -search -full">
           <span className="sr-only">Search creators</span>
           <Icon name="i-search" />
@@ -74,7 +98,7 @@ export function InviteCreatorsForm({
                     className="a-check"
                     type="checkbox"
                     name="creators"
-                    value={'@' + c.handle}
+                    value={c.id ?? '@' + c.handle}
                     checked={picked.has(c.handle)}
                     onChange={(e) =>
                       setPicked((s) => {
@@ -101,14 +125,14 @@ export function InviteCreatorsForm({
             );
           })}
         </ul>
-        <fieldset className="a-field">
+        <fieldset className="a-field" key={campaignId}>
           <legend className="a-field__label">Commission for this invite</legend>
           <div className="m-fieldRow">
             {(
               [
-                ['ic-mc', 'rate_manychat', 'ManyChat', d.rates.manychat],
-                ['ic-fb', 'rate_facebook_bio_button', 'Facebook bio button', d.rates['facebook-bio-button']],
-                ['ic-lib', 'rate_link_in_bio', 'Link-in-bio', d.rates['link-in-bio']],
+                ['ic-mc', 'rate_manychat', 'ManyChat', rates.manychat],
+                ['ic-fb', 'rate_facebook_bio_button', 'Facebook bio button', rates['facebook-bio-button']],
+                ['ic-lib', 'rate_link_in_bio', 'Link-in-bio', rates['link-in-bio']],
               ] as const
             ).map(([id, name, label, rate]) => (
               <div className="a-field" key={id}>
@@ -151,11 +175,13 @@ export function InviteCreatorsForm({
             Message <span className="a-field__tag">Optional</span>
           </label>
           <textarea
+            key={campaignId}
             className="a-input"
             id="ic-msg"
             name="message"
+            maxLength={500}
             aria-describedby="ic-msg-help"
-            defaultValue={d.campaign + ' runs to ' + d.endsOn + ". We'd love to have you on it."}
+            defaultValue={campaignName + ' runs to ' + endsOn + ". We'd love to have you on it."}
           />
           <p className="a-field__help" id="ic-msg-help">
             Shown on their invite page.

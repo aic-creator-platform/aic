@@ -1,0 +1,253 @@
+/* AIC Creator Platform: the front door (Varun, 5 Dec: the split sign-in, with a big navy panel holding two small
+   cards, and the half-empty Apply and Request access pages "don't look good"; Apply asked for too much). Leaders
+   captured in references/auth/: Lens, Mercury, Linear and Ramp sign in on one card in the middle of a quiet field;
+   Levanta and impact.com fill both halves of a split, the pitch on one side and the form on the other. Rebuilt in
+   AIC's own navy and white: light cards on the logo's night ground, the dot field from the Home hero. */
+
+/* ==== Sign in, forgot and reset password: one light card in the middle of the navy dot field ==== */
+.t-auth {
+  position: relative;
+  isolation: isolate;
+}
+/* the dot field, strongest around the card and fading out toward the edges */
+.t-auth::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(circle, rgb(var(--ink) / 0.24) 0.75px, transparent 1.1px);
+  background-size: 12px 12px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000 20%, transparent 100%);
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000 20%, transparent 100%);
+  pointer-events: none;
+}
+.o-auth {
+  display: grid;
+  place-items: center;
+  min-height: calc(100svh - 6.4rem);
+  padding: 2.4rem var(--gutter) 8rem;
+}
+.o-auth__form {
+  width: min(44rem, 100%);
+  margin: 0;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.06),
+    0 40px 80px -40px rgb(0 0 0 / 0.7);
+}
+@media (min-width: 1025px) {
+  .o-auth {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: calc(100svh - 6.4rem);
+  }
+  .o-auth__form {
+    align-self: center;
+    justify-self: center;
+    width: 44rem;
+    margin: 0;
+  }
+}
+@media (max-width: 640px) {
+  .o-auth {
+    align-content: start;
+    padding-top: 1.6rem;
+  }
+}
+
+/* ==== Apply and Request access: the pitch on the left, a short form on a light card on the right ==== */
+.o-joinPage {
+  padding: calc(5.6rem + 4rem) 0 8rem;
+}
+.o-join {
+  display: grid;
+  gap: 2.4rem;
+}
+.o-join[hidden],
+.o-joinDone[hidden] {
+  display: none;
+}
+.o-join__title {
+  margin: 0;
+  font-size: var(--t-h2);
+  font-weight: var(--w-display);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.o-join__lead {
+  max-width: 46rem;
+  margin-top: 1.6rem;
+  color: var(--c-text-2);
+  font-size: var(--t-lead);
+  line-height: 2.8rem;
+  text-wrap: pretty;
+}
+/* what happens next: three short steps, each led by its icon */
+.o-join__next {
+  display: grid;
+  gap: 1.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.o-join__next li {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  color: var(--c-text);
+  font-size: var(--t-body);
+  line-height: 2.4rem;
+}
+.o-join__next .a-iconTile {
+  width: 4rem;
+  height: 4rem;
+  border-radius: var(--r-md);
+  background: rgb(var(--window) / 0.1);
+  color: var(--c-accent-ink);
+}
+.o-join__next .a-iconTile .a-svg {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+.o-join__card {
+  display: grid;
+  gap: 2rem;
+  padding: 2.4rem 2rem;
+  border-radius: var(--r-lg);
+  background: var(--c-surface);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.06),
+    0 40px 80px -40px rgb(0 0 0 / 0.7);
+}
+.o-join__card > .a-field,
+.o-join__card > .m-fieldRow,
+.o-join__card > .a-button {
+  margin: 0;
+}
+.o-join__submit {
+  margin-top: 0.4rem;
+}
+.o-join__account {
+  grid-template-columns: 13rem minmax(0, 1fr);
+}
+@media (min-width: 641px) {
+  .o-join__account {
+    grid-template-columns: 16rem minmax(0, 1fr);
+  }
+}
+/* phones and tablets: the title, then the form, then what happens next */
+@media (max-width: 1024px) {
+  .o-join__card {
+    order: 1;
+  }
+  .o-join__next {
+    order: 2;
+    margin-top: 0.8rem;
+  }
+}
+@media (min-width: 1025px) {
+  .o-join {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 60rem);
+    column-gap: 6.4rem;
+    row-gap: 4rem;
+    align-content: center;
+    min-height: calc(100svh - 5.6rem - 12rem);
+  }
+  .o-join__intro {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: end;
+  }
+  .o-join__next {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+  }
+  .o-join__card {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    align-self: center;
+    padding: 3.6rem 4rem;
+  }
+}
+/* the sent and received steps */
+.o-joinDone {
+  max-width: 60rem;
+  padding: 4rem 0;
+}
+.o-joinDone > .a-status {
+  margin-bottom: 1.6rem;
+}
+.o-joinDone__check {
+  max-width: 40rem;
+  margin-top: 2.8rem;
+}
+.o-joinDone__back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 4.4rem;
+  margin-top: 1.6rem;
+}
+.o-joinDone__home {
+  margin-top: 2.8rem;
+}
+
+/* ==== Pick chips: one tap per choice, for short choice lists in a form ==== */
+.m-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+.m-pick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 4.4rem;
+  padding: 0 1.6rem;
+  border-radius: var(--r-pill);
+  box-shadow: inset 0 0 0 1px var(--c-field);
+  color: var(--c-text);
+  font-size: var(--t-small);
+  font-weight: var(--w-mid);
+  cursor: pointer;
+  transition:
+    background-color var(--d-toggle) var(--ease-snap),
+    color var(--d-toggle) var(--ease-snap);
+}
+/* the real input stays in the label for keyboards and screen readers, laid invisibly over the whole chip so any tap
+   on the chip lands on it; the chip shows its state */
+.m-pick input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: inherit;
+  opacity: 0;
+  cursor: pointer;
+}
+.m-pick .a-svg {
+  width: 1.6rem;
+  height: 1.6rem;
+  color: var(--c-text-3);
+}
+@media (hover: hover) and (any-pointer: fine) {
+  .m-pick:hover {
+    background: var(--c-wash);
+  }
+}
+.m-pick:has(input:checked) {
+  background: var(--c-deep);
+  box-shadow: none;
+  color: var(--c-on-deep);
+}
+.m-pick:has(input:checked) .a-svg {
+  color: currentColor;
+}
+.m-pick:has(input:focus-visible) {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+}
+.m-pick:active {
+  transform: scale(0.97);
+}

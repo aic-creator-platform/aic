@@ -3,13 +3,12 @@ import { Icon } from '@/components/ui/Icon';
 import { QuietTable } from '@/components/table/QuietTable';
 import { brandCreatorSheet } from '@/components/table/sheets';
 import { ExportCsvButton, TableBox, TableSearch, TableSelect } from '@/components/table/TableBox';
-import { getBrand, getReportingPeriod, listBrandCreators, listCampaignDetails } from '@/lib/data';
+import { getBrand, getBrandPeriod, listBrandCreators, listCampaignDetails } from '@/lib/data';
 import { rangeLabel } from '@/lib/format';
-import { STANDIN } from '@/lib/routes';
-import type { TableData } from '@/lib/types';
+import { pageBrand } from '../_components/pageBrand';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const brand = await getBrand(STANDIN.brandId);
+  const brand = await getBrand(await pageBrand());
   return {
     title: 'Creators, ' + brand.name + ': AIC Creator Platform',
     description: 'Every creator working with ' + brand.name + ', ranked by sales.',
@@ -17,31 +16,14 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** R18, R19: the two pages as one list, so sorting, filters and Export CSV cover all 38 creators and the table
-    pages itself (20 a page) after sorting */
-function allCreators(page1: TableData, page2: TableData): TableData {
-  const at = (t: TableData, h: string) => t.head.indexOf(h);
-  const rows = page2.rows.map((r, k) => [
-    String(page1.rows.length + k + 1),
-    r[at(page2, 'Creator')],
-    r[at(page2, 'Handle')],
-    r[at(page2, 'Campaign')],
-    r[at(page2, 'Clicks')],
-    r[at(page2, 'Purchases')],
-    r[at(page2, 'Final sales')],
-    r[at(page2, 'Settling')],
-    '',
-  ]);
-  return { ...page1, rows: page1.rows.concat(rows) };
-}
-
 export default async function Page() {
-  const [page1, page2, period, sheet, campaigns] = await Promise.all([
-    listBrandCreators(STANDIN.brandId),
-    listBrandCreators(STANDIN.brandId, 2),
-    getReportingPeriod(),
+  const brandId = await pageBrand('/brand/creators');
+  const [creators, period, sheet, campaigns, brand] = await Promise.all([
+    listBrandCreators(brandId),
+    getBrandPeriod(),
     brandCreatorSheet(),
-    listCampaignDetails(STANDIN.brandId),
+    listCampaignDetails(brandId),
+    getBrand(brandId),
   ]);
   return (
     <main className="o-appMain" id="main" tabIndex={-1}>
@@ -52,7 +34,10 @@ export default async function Page() {
               <h1 className="u-title">Creators</h1>
               <span className="o-pageHead__meta">{rangeLabel(period.days)}</span>
               <div className="o-pageHead__actions">
-                <ExportCsvButton name="haverly-creators" className="a-button -secondary">
+                <ExportCsvButton
+                  name={brand.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-creators'}
+                  className="a-button -secondary"
+                >
                   <Icon name="i-download" />
                   Export CSV
                 </ExportCsvButton>
@@ -91,11 +76,11 @@ export default async function Page() {
               cards="Creator|Final sales|Settling"
               sub="Handle"
               avatar="portrait"
-              allplaces="Placements@2"
               pageSize={20}
-              data={allCreators(page1, page2)}
+              data={creators}
               label="Creators"
-              cols="Creator:person|Campaigns:text|Clicks:num|Purchases:num|Final sales:money|Settling:settle|Form:form"
+              cols="Creator:person|Campaigns:text|Placements:places|Clicks:num|Purchases:num|Final sales:money|Settling:settle|Form:form"
+              caption={creators.rows.length ? undefined : 'Creators show here once they join one of your campaigns.'}
             />
           </div>
         </TableBox>

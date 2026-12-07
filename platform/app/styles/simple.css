@@ -3,13 +3,20 @@
    of figures without sub-lines, and "Show details" for everything else. Lists sit in one quiet container. Light,
    navy and blue: AIC's own brand, not a dark copy of the inspiration. */
 
-/* ==== Hero ==== */
+/* ==== Hero ====
+   Set up like Lens's overview (5 Dec), with every part in its own place (Varun, 5 Dec: proper spacing, nothing
+   overlapping, at every width). Top to bottom: the tools in their own row at the right (as Lens's date and Export sit
+   above its chart); the period's shape in a band of its own, as wide as the content column; then the lead (label,
+   heavy figure, one quiet line). The line keeps to the band, so it never meets a button, the label or the figure
+   whatever the data; only its soft fill carries on behind the figure and fades out, which keeps Lens's depth. */
 .s-hero {
+  --band: 16rem;
+  --fade: 22rem;
   position: relative;
   isolation: isolate;
   display: grid;
   gap: 1.2rem;
-  padding: 4.8rem 0 4rem;
+  padding: 2.4rem 0 4rem;
 }
 .s-hero__label {
   display: flex;
@@ -24,17 +31,26 @@
 }
 .s-hero__value {
   margin: 0;
-  color: var(--c-deep);
-  font-size: clamp(5.6rem, 7.2vw, 9.6rem);
-  font-weight: var(--w-display);
+  color: var(--c-text);
+  font-size: clamp(5.2rem, 8.9vw, 12.8rem);
+  font-weight: var(--w-hero);
   line-height: 0.95;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.05em;
 }
+.s-hero__value .a-amount__sym,
 .s-hero__value .a-amount__cents,
 .s-hero__value small {
   color: var(--c-text-3);
-  font-size: 0.5em;
-  letter-spacing: -0.01em;
+  font-size: 0.4em;
+  font-weight: var(--w-strong);
+  letter-spacing: -0.02em;
+  vertical-align: baseline;
+}
+.s-hero__value .a-amount__sym {
+  margin-right: 0.04em;
+}
+.s-hero__value .a-amount__est {
+  font-weight: var(--w-strong);
 }
 .s-hero__line {
   display: flex;
@@ -63,22 +79,28 @@
 .s-hero__line a:hover {
   text-decoration: underline;
 }
+/* the tools: their own row, first, at the right */
 .s-hero__tools {
-  position: absolute;
-  top: 3.2rem;
-  right: 0;
+  order: -2;
   display: flex;
+  justify-content: flex-end;
   gap: 0.8rem;
+  margin: 0;
 }
-/* the period as a soft area behind the figure: shape only, the real chart is in the details */
+/* the band: after the tools, before the label, the content column's width */
 .s-hero__spark {
-  position: absolute;
+  order: -1;
+  position: relative;
   z-index: -1;
-  right: 0;
-  bottom: 7.2rem;
-  left: 34%;
-  height: 44%;
+  height: var(--band);
+  margin-bottom: 0.8rem;
   pointer-events: none;
+}
+/* the past fades in from the left; now, at the right, ends solid on the dot (the dot itself is never masked) */
+.s-hero__spark svg,
+.s-hero__spark::after {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%);
+  mask-image: linear-gradient(to right, transparent, #000 12%);
 }
 .s-hero__spark svg {
   display: block;
@@ -86,36 +108,44 @@
   height: 100%;
   overflow: visible;
 }
+/* the fill carries on below the band, behind the lead, from the strength the band ends at to nothing */
+.s-hero__spark::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: var(--fade);
+  background: linear-gradient(color-mix(in srgb, var(--c-accent) 7%, transparent), transparent);
+}
 .s-hero__sparkFill {
   fill: url(#s-spark-grad);
 }
 .s-hero__sparkLine {
   fill: none;
   stroke: var(--c-accent);
-  stroke-opacity: 0.45;
-  stroke-width: 1.5;
+  stroke-width: 2.25;
   vector-effect: non-scaling-stroke;
-}
-.s-hero__sparkDot {
-  fill: var(--c-accent);
 }
 @media (max-width: 1024px) {
   .s-hero {
-    padding: 3.2rem 0 2.8rem;
+    --band: 12rem;
+    --fade: 16rem;
+    padding: 1.6rem 0 3.2rem;
   }
-  .s-hero__tools {
-    position: static;
-    order: -1;
-  }
-  /* on smaller screens the area gets its own band under the line, so it never runs through the words */
+}
+@media (max-width: 640px) {
   .s-hero {
-    padding-bottom: 8rem;
+    --band: 9.6rem;
+    --fade: 14rem;
+    padding: 1.2rem 0 2.4rem;
   }
-  .s-hero__spark {
-    left: 0;
-    right: 0.6rem;
-    bottom: 0.8rem;
-    height: 6.4rem;
+  /* on a phone the tools fill the row, the primary one widest */
+  .s-hero__tools {
+    justify-content: stretch;
+  }
+  .s-hero__tools > :first-child {
+    flex: 1;
   }
 }
 
@@ -127,7 +157,7 @@
   padding: 0;
   border: 1px solid var(--c-line-soft);
   border-radius: var(--r-lg);
-  background: var(--c-white);
+  background: var(--c-surface);
   list-style: none;
 }
 .s-kpi:first-child {
@@ -230,7 +260,7 @@ button.s-kpi[aria-pressed='true'] {
   color: var(--c-text);
   font-size: var(--t-small);
   font-weight: var(--w-mid);
-  background: var(--c-white);
+  background: var(--c-surface);
 }
 .s-details > summary:hover .s-details__btn {
   background: var(--c-wash);
@@ -259,7 +289,7 @@ button.s-kpi[aria-pressed='true'] {
   padding: 0;
   border: 1px solid var(--c-line-soft);
   border-radius: var(--r-lg);
-  background: var(--c-white);
+  background: var(--c-surface);
   list-style: none;
 }
 .s-list__head {
@@ -308,10 +338,9 @@ i.s-hero__sparkDot {
   width: var(--dot);
   height: var(--dot);
   margin-top: calc(var(--dot) / -2);
-  border: 2px solid var(--c-white);
   border-radius: 50%;
   background: var(--c-accent);
-  box-shadow: 0 0 0 4px rgb(11 99 206 / 0.14);
+  box-shadow: 0 0 0 4px rgb(16 147 255 / 0.2);
 }
 
 /* ==== Brand overview ==== */
@@ -342,14 +371,13 @@ i.s-hero__sparkDot {
   color: var(--c-text);
   font-size: var(--t-small);
   font-weight: var(--w-mid);
-  background: var(--c-white);
+  background: var(--c-surface);
 }
 .t-brandOverview .o-overviewHead__range:hover {
   background: var(--c-wash);
 }
 .t-brandOverview .m-figure.s-hero {
   margin: 0;
-  padding-top: 2.4rem;
   border: 0;
   background: none;
   box-shadow: none;
@@ -373,7 +401,7 @@ i.s-hero__sparkDot {
   gap: 0;
   margin: 0;
   padding: 0;
-  background: var(--c-white);
+  background: var(--c-surface);
 }
 .t-brandOverview .m-kpi.s-kpi {
   min-height: 0;

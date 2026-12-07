@@ -1,0 +1,27 @@
+/* AIC Creator Platform: the scheduler's door. Called every few minutes (Netlify scheduled function now, a Cloudflare
+   Cron Trigger later, or Supabase pg_cron) with `Authorization: Bearer <CRON_SECRET>`; runs the background jobs that
+   are due. Anything else gets a plain 404, so the route doesn't advertise itself. */
+import { env } from '@/lib/server/env';
+import { safeEqual } from '@/lib/server/crypto';
+import { scheduleAmazon } from '@/lib/server/amazon/jobs';
+import { pruneJobs, runDueJobs } from '@/lib/server/jobs';
+import { scheduleMoney } from '@/lib/server/money/jobs';
+import { pruneLimits } from '@/lib/server/limits';
+import { scheduleReports } from '@/lib/server/reports/jobs';
+
+export const dynamic = 'force-dynamic';
+
+async function handle(request: Request) {
+  const auth = request.headers.get('authorization') ?? '';
+  const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
+  if (!token || !(await safeEqual(token, env().CRON_SECRET))) return new Response('Not found', { status: 404 });
+  const now = new Date();
+  // recurring work first (each schedule queues with a dedupe key, so calling it every few minutes is safe)
+  await Promise.all([scheduleAmazon(now), scheduleMoney(now), scheduleReports(now)]);
+  const result = await runDueJobs({ limit: 50 });
+  await Promise.all([pruneLimits(), pruneJobs()]);
+  return Response.json(result, { headers: { 'Cache-Control': 'no-store' } });
+}
+
+export const GET = handle;
+export const POST = handle;

@@ -9,32 +9,32 @@ import { Money } from '@/components/ui/Money';
 import { Tab, TabPanel, Tabs } from '@/components/ui/Tabs';
 import { ReadableWindow } from '@/components/ui/WindowBar';
 import { windowDayLabel } from '@/lib/tones';
+import { notFound } from 'next/navigation';
 import {
+  findBrandRef,
+  getBrandConnection,
   getBrand,
   getBrandOverview,
-  getCreator,
   getDailySeries,
+  listBrandCreatorSlugs,
   listBrandCreators,
   listBrandTeam,
   listCampaigns,
 } from '@/lib/data';
 import { count, moneyText, pageLabel } from '@/lib/format';
 import { FUNNEL, totals } from '@/lib/overview';
-import { ROUTES, STANDIN } from '@/lib/routes';
+import { ROUTES } from '@/lib/routes';
+import { requireArea } from '@/lib/server/viewer';
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const brand = await getBrand((await params).id);
+  await requireArea('admin');
+  const ref = await findBrandRef((await params).id);
+  if (!ref) return { title: 'Brand not found: AIC Creator Platform', robots: { index: false } };
   return {
-    title: brand.name + ': AIC Creator Platform',
-    description: brand.name + ' on AIC: overview, campaigns, creators, team, Amazon connection and API keys.',
+    title: ref.name + ': AIC Creator Platform',
+    description: ref.name + ' on AIC: overview, campaigns, creators, team, Amazon connection and API keys.',
     robots: { index: false },
   };
-}
-
-/* The static front end showed one stand-in brand; stage 13 lists real ids here. */
-export const dynamicParams = false;
-export function generateStaticParams() {
-  return [{ id: STANDIN.brandId }];
 }
 
 const TABS: [string, string, string][] = [
@@ -47,16 +47,22 @@ const TABS: [string, string, string][] = [
 ];
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const [campaigns, brandCreators, brandTeam, series, brand, ov, linked] = await Promise.all([
+  await requireArea('admin');
+  /* the URL holds the brand's slug; the record is looked up for an admin only */
+  const ref = await findBrandRef((await params).id);
+  if (!ref) notFound();
+  const id = ref.id;
+  const [campaigns, brandCreators, brandTeam, series, brand, ov, people, conn] = await Promise.all([
     listCampaigns(id),
     listBrandCreators(id),
     listBrandTeam(id),
     getDailySeries(id),
     getBrand(id),
     getBrandOverview(id),
-    getCreator(STANDIN.creatorId),
+    listBrandCreatorSlugs(id),
+    getBrandConnection(id),
   ]);
+  const creatorLinks = people.map((p) => p.name + '>' + ROUTES.adminCreators + '/' + p.slug).join(';');
   const sales = totals(ov, 'sales');
   const win = series.days.slice(series.finalDays);
   return (
@@ -69,8 +75,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               Brands
             </a>
             <div className="o-pageHead">
-              <h1 className="u-title">{brand.name}</h1>
-              <span className="a-status -final">Connected</span>
+              <h1 className="u-title">{ref.name}</h1>
+              <span className={'a-status -' + conn.tone}>{conn.status}</span>
               <span className="o-pageHead__meta">{brand.marketplaceLabel}</span>
               <div className="o-pageHead__actions">
                 <a className="a-button -secondary" href={ROUTES.brand + '?as=admin'}>
@@ -82,7 +88,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               </div>
             </div>
             <Tabs ids={TABS.map((t) => t[0])}>
-              <div className="m-tabs" role="tablist" aria-label={brand.name}>
+              <div className="m-tabs" role="tablist" aria-label={ref.name}>
                 {TABS.map(([tab, panel, label]) => (
                   <Tab key={tab} id={tab} panel={panel} className="m-tabs__tab">
                     {label}
@@ -147,17 +153,17 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               <TabPanel className="m-tabPanel" id="p-ca" tab="campaigns" tabIndex={0}>
                 <QuietTable
                   data={campaigns}
-                  label={brand.name + ' campaigns'}
+                  label={ref.name + ' campaigns'}
                   cols="Campaign:lead|Creators:num|Dates:meta|Final sales:money|Settling:settle|Status:pill"
                 />
               </TabPanel>
               <TabPanel className="m-tabPanel" id="p-cr" tab="creators" tabIndex={0}>
                 <QuietTable
                   data={brandCreators}
-                  label={brand.name + ' creators'}
+                  label={ref.name + ' creators'}
                   sub="Handle"
                   avatar="portrait"
-                  links={linked.name + '>' + ROUTES.adminCreator}
+                  links={creatorLinks}
                   cols="Creator:person|Campaigns:meta|Clicks:num|Purchases:num|Final sales:money|Settling:settle|Form:form"
                 />
                 <div className="m-pager">
@@ -175,7 +181,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               <TabPanel className="m-tabPanel" id="p-te" tab="team" tabIndex={0}>
                 <QuietTable
                   data={brandTeam}
-                  label={brand.name + ' team'}
+                  label={ref.name + ' team'}
                   avatar="initials"
                   cols="Name:person|Email:meta|Last active:meta"
                 />
@@ -186,12 +192,12 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                     <div className="m-kv__row">
                       <dt>Amazon Ads</dt>
                       <dd>
-                        <span className="a-status -final">Connected</span>
+                        <span className={'a-status -' + conn.tone}>{conn.status}</span>
                       </dd>
                     </div>
                     <div className="m-kv__row">
-                      <dt>{brand.name + ', ' + brand.accountType + ', ' + brand.marketplaceLabel}</dt>
-                      <dd className="u-meta">{'Last sync ' + brand.lastSyncAgo}</dd>
+                      <dt>{ref.name + ', ' + conn.accountType + ', ' + brand.marketplaceLabel}</dt>
+                      <dd className="u-meta">{'Last sync ' + conn.lastSync}</dd>
                     </div>
                   </dl>
                 </div>

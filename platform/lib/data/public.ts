@@ -20,10 +20,11 @@ export async function getFormWeeks(): Promise<string[]> {
   return ['Oct 26', 'Nov 2', 'Nov 9', 'Nov 16', 'Nov 23', 'Nov 30'];
 }
 
-/** The reporting period every screen shows: the last 30 days, Nov 3 to Dec 2, the last 14 of them still settling.
-    Returns stand-in data (today is fixed at Dec 2). */
+/** The reporting period every signed-in screen shows: the 30 days ending yesterday, the latest 14 or so of them
+    still settling (a day is final once 14 full days have passed). The same calendar as the brand figures. */
 export async function getReportingPeriod(): Promise<{ days: string[]; finalDays: number }> {
-  return { days: dayNames(30), finalDays: FINAL_DAYS };
+  const { getBrandPeriod } = await import('./brand');
+  return getBrandPeriod();
 }
 
 /** Home: the example sale (Imani's ManyChat link, Haverly Skin) and the totals across AIC. Returns stand-in data. */

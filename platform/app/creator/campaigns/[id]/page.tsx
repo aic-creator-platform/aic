@@ -3,19 +3,18 @@ import { Img } from '@/components/media/Img';
 import { LinkRow } from '@/components/partials/LinkRow';
 import { Icon } from '@/components/ui/Icon';
 import { Money } from '@/components/ui/Money';
-import { getCreatorCampaign, listCreatorCampaignIds } from '@/lib/data';
+import { notFound } from 'next/navigation';
+import { getCreatorCampaign } from '@/lib/data';
+import { campaignDatesLine } from '@/lib/data/journey';
 import { count, moneyText } from '@/lib/format';
 import { PLACEMENT_ICON, PLACEMENT_NAME } from '@/lib/placements';
-import { ROUTES, STANDIN } from '@/lib/routes';
+import { ROUTES } from '@/lib/routes';
 import type { PlacementKind } from '@/lib/types';
-
-export const dynamicParams = false;
-export async function generateStaticParams() {
-  return (await listCreatorCampaignIds(STANDIN.creatorId)).map((id) => ({ id }));
-}
+import { requireArea } from '@/lib/server/viewer';
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const c = await getCreatorCampaign(STANDIN.creatorId, (await params).id);
+  const v = await requireArea('creator');
+  const c = await getCreatorCampaign(v.creatorId ?? '', (await params).id);
   return {
     title: (c ? c.name + ', ' + c.brand : 'Campaign') + ': AIC Creator Platform',
     description: 'The brief, dates, commission, your links and how the campaign is doing for you.',
@@ -27,7 +26,9 @@ const ORDER: PlacementKind[] = ['manychat', 'link-in-bio', 'facebook-bio-button'
 const STATUS = { live: ['Live', '-final'], invited: ['Invite', '-confirmed'], ended: ['Ended', '-neutral'] } as const;
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
-  const c = (await getCreatorCampaign(STANDIN.creatorId, (await params).id))!;
+  const v = await requireArea('creator');
+  const c = await getCreatorCampaign(v.creatorId ?? '', (await params).id);
+  if (!c) notFound();
   const [label, tone] = STATUS[c.status];
   const p = c.perf;
   return (
@@ -49,14 +50,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               <p className="o-campHead__meta">
                 {c.product.name}
                 <span aria-hidden="true"> · </span>
-                {c.startsOn + ' to ' + c.endsOn}
+                {campaignDatesLine(c)}
               </p>
             </div>
-            {c.status === 'invited' && (
-              <a className="a-button -primary o-campHead__cta" href={ROUTES.invite + '#' + c.id}>
-                Review and accept
-              </a>
-            )}
           </header>
 
           <div className="o-campPage">
@@ -67,12 +63,15 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                   <h2 id="cp-links">{c.status === 'invited' ? 'Your links, once you accept' : 'Your links'}</h2>
                   <p>
                     {c.status === 'ended'
-                      ? 'Ended ' + c.endsOn + '. These links no longer earn.'
+                      ? (c.endsOn ? 'Ended ' + c.endsOn + '. ' : '') + 'These links no longer earn.'
                       : 'Put each one only where it is named.'}
                   </p>
                 </div>
+                {c.waiting && <p className="m-campNote">{c.waiting}</p>}
                 {c.status === 'invited' ? (
-                  <p className="m-campNote">Accept the invite and a link for each placement is made for you.</p>
+                  <p className="m-campNote">
+                    Accept the invite from the email we sent you, and a link for each placement is made for you.
+                  </p>
                 ) : (
                   <ul className="m-linkSheet__list -page">
                     {c.links.map((l) => (
@@ -80,7 +79,11 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                         key={l.placement}
                         placement={l.placement}
                         url={l.url}
-                        meta={l.rate + '% commission'}
+                        meta={
+                          l.masked
+                            ? 'Under 10 clicks: Amazon shows figures from 10 clicks, ' + l.rate + '%'
+                            : l.rate + '% commission'
+                        }
                         srSuffix={', ' + c.name}
                         share={c.status === 'live'}
                         full
@@ -113,7 +116,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                       {c.donts.map((d) => (
                         <li key={d}>
                           <Icon name="i-close" className="a-svg" />
-                          {d.replace(/^Don't /, '').replace(/^./, (x) => x.toUpperCase())}
+                          {d.replace(/^Don['’]t /, '').replace(/^./, (x) => x.toUpperCase())}
                         </li>
                       ))}
                     </ul>

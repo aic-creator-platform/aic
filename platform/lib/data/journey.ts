@@ -1,11 +1,37 @@
-/* AIC Creator Platform: queries behind the creator journey (Lens pass): campaign pages and briefs, the Home KPI row
-   and setup checklist, Instagram and Facebook connections, and reusable invite links. Each returns stand-in data;
-   stage 13 swaps the bodies for database, Amazon Ads and Meta calls and keeps the signatures. Every figure agrees
-   with creator.ts: the live campaign's 30 days are the Home, Links and placement figures, and an ended campaign's
-   totals are its locked statements. */
-import { getCampaignInvite, getCreator, listCreatorLinkGroups, listCreatorPlacementEarnings } from './creator';
+/* AIC Creator Platform: queries behind the creator journey: campaign pages and briefs, the Home KPI row and setup
+   checklist, Instagram and Facebook connections, and reusable invite links. Campaigns, briefs, links and figures
+   come from the database through the same helpers as creator.ts, so Home, Links, Campaigns and the placement
+   figures agree. Only the signed-in creator's own campaigns are ever listed or opened (an admin may open any).
+   Instagram and Facebook (connections, Accounts) wait for the Meta connection: until it is built, only the example
+   creator has accounts, and everyone else shows as not connected. */
+import 'server-only';
+import { eq } from 'drizzle-orm';
+import { brands, campaigns } from '@/db/schema';
+import { creatorCampaignRoute, STANDIN } from '@/lib/routes';
+import { db } from '@/lib/server/db';
+import { productPhoto, shortDate } from '@/lib/server/display';
+import { isUuid } from '@/lib/server/money/sqlx';
+import { campaignRates, creatorCampaignRates } from '@/lib/server/rates';
+import { getViewer, requireActor } from '@/lib/server/viewer';
+import {
+  creatorEnrolment,
+  creatorEnrolments,
+  creatorFor,
+  creatorLinks,
+  creatorMoneyDay,
+  creatorPercentRates,
+  creatorRateDay,
+  creatorRuleBook,
+  creatorTallyOf,
+  creatorWindowFigures,
+  listCreatorLinkGroups,
+  priceCreatorLinks,
+  type CreatorEnrolment,
+  type CreatorLinkGroupView,
+  type CreatorRecord,
+  type CreatorTally,
+} from './creator';
 import { getCreatorMediaData } from './media';
-import { OVERVIEW_AOV, OVERVIEW_CREATORS } from './standins';
 import type {
   CampaignBrief,
   CreatorAccounts,
@@ -16,237 +42,236 @@ import type {
   SocialConnection,
 } from '@/lib/types';
 
-const PLACES: PlacementKind[] = ['manychat', 'link-in-bio', 'facebook-bio-button'];
-const KEY: Record<PlacementKind, 'mc' | 'lib' | 'fb'> = {
-  manychat: 'mc',
-  'link-in-bio': 'lib',
-  'facebook-bio-button': 'fb',
-};
 const round2 = (n: number) => Math.round(n * 100) / 100;
+const dollars = (cents: number) => round2(cents / 100);
 
-/** Each campaign's brief, as the brand wrote it. Returns stand-in data. */
-const BRIEFS: Record<string, Omit<CampaignBrief, 'rates' | 'retainer'>> = {
-  'winter-glow': {
-    id: 'winter-glow',
-    name: 'Winter glow',
-    brand: 'Haverly Skin',
-    startsOn: 'Oct 6',
-    endsOn: 'Dec 31',
-    product: {
-      src: 'products/product-amber-dropper.jpg',
-      alt: 'Amber glass dropper bottle of Vitamin C serum',
-      name: 'Vitamin C serum, 30 ml',
-    },
-    brief:
-      'Show how the serum fits a cold-weather routine. Film in your own bathroom light, on bare skin, morning or night. One honest tip works better than a full routine.',
-    dos: [
-      'Show the amber bottle and the dropper up close',
-      'Say what it is: a Vitamin C serum, 30 ml',
-      'Use the ManyChat keyword GLOW in your caption',
-      'Tag @haverlyskin and mark the post as an ad',
-    ],
-    donts: [
-      "Don't promise results or show before and after photos",
-      "Don't quote prices or codes; Amazon sets the price",
-      "Don't swap links between placements",
-    ],
-    deliverables: [
-      'Two Reels or Facebook videos a month',
-      'Your link-in-bio and Facebook bio button live until Dec 31',
-      'A ManyChat reply for the keyword GLOW',
-    ],
-    assets: [
-      {
-        name: 'Product photo',
-        kind: 'JPG',
-        size: '30 KB',
-        href: '/images/products/product-amber-dropper.jpg',
-      },
-      { name: 'Brief and rules', kind: 'TXT', size: '1 KB', href: '/creator/campaigns/winter-glow/brief' },
-    ],
-  },
-  'spring-reset': {
-    id: 'spring-reset',
-    name: 'Spring reset',
-    brand: 'Northfield Naturals',
-    startsOn: 'Mar 2',
-    endsOn: 'Apr 30',
-    product: {
-      src: 'products/product-capsule-bottle.jpg',
-      alt: 'Bottle of Northfield Naturals magnesium capsules',
-      name: 'Magnesium capsules, 60 count',
-    },
-    brief:
-      'A calmer evening for spring. Show where the capsules sit in your wind-down: the bottle, a glass of water, and your own words on why you take them.',
-    dos: [
-      'Show the label so the 60-count bottle is clear',
-      'Talk about your routine in your own words',
-      'Use the ManyChat keyword RESET in your caption',
-      'Tag @northfieldnaturals and mark the post as an ad',
-    ],
-    donts: [
-      "Don't make health, sleep or medical claims",
-      "Don't show the capsules next to alcohol or other supplements",
-      "Don't post before Mar 2",
-    ],
-    deliverables: [
-      'Three Reels or Facebook videos across the campaign',
-      'Your link-in-bio and Facebook bio button live until Apr 30',
-      'A ManyChat reply for the keyword RESET',
-    ],
-    assets: [
-      {
-        name: 'Product photo',
-        kind: 'JPG',
-        size: '35 KB',
-        href: '/images/products/product-capsule-bottle.jpg',
-      },
-      { name: 'Brief and rules', kind: 'TXT', size: '1 KB', href: '/creator/campaigns/spring-reset/brief' },
-    ],
-  },
-  'summer-shine': {
-    id: 'summer-shine',
-    name: 'Summer shine',
-    brand: 'Juniper Row Hair',
-    startsOn: 'Aug 3',
-    endsOn: 'Sep 27',
-    product: {
-      src: 'products/product-black-jar.jpg',
-      alt: 'Black jar of Juniper Row shine cream',
-      name: 'Shine cream, 100 ml',
-    },
-    brief:
-      'Humid days, smooth hair. Show your hair before you style it and the finish after, in daylight, with the jar in shot.',
-    dos: [
-      'Show how much you use: a pea-sized amount',
-      'Film the finish in daylight',
-      'Tag @juniperrowhair and mark the post as an ad',
-    ],
-    donts: ["Don't edit or filter the finish", "Don't quote prices or codes; Amazon sets the price"],
-    deliverables: [
-      'Two Reels or Facebook videos a month',
-      'Your link-in-bio and Facebook bio button live until Sep 27',
-    ],
-    assets: [
-      {
-        name: 'Product photo',
-        kind: 'JPG',
-        size: '25 KB',
-        href: '/images/products/product-black-jar.jpg',
-      },
-      { name: 'Brief and rules', kind: 'TXT', size: '1 KB', href: '/creator/campaigns/summer-shine/brief' },
-    ],
-  },
+async function signedInCreator(key: string): Promise<CreatorRecord> {
+  const c = await creatorFor(key);
+  if (!c) throw new Error('no creator');
+  return c;
+}
+
+/* ---- Briefs ---- */
+
+/** the stock product photos' file sizes (public/images/products), for the Files list */
+const PHOTO_SIZE: Record<string, string> = {
+  'products/product-amber-dropper.jpg': '30 KB',
+  'products/product-black-jar.jpg': '25 KB',
+  'products/product-capsule-bottle.jpg': '35 KB',
+  'products/product-frosted-jar.jpg': '40 KB',
+  'products/product-serum-gift-set.jpg': '233 KB',
 };
 
-/** Monthly retainer by campaign, where the brand pays one (Winter glow's is on the Oct and Nov statements). */
-const RETAINER: Record<string, number | undefined> = { 'winter-glow': 500, 'spring-reset': 250 };
+type BriefSource = Pick<
+  CreatorEnrolment,
+  | 'key'
+  | 'campaignId'
+  | 'name'
+  | 'brand'
+  | 'startsOn'
+  | 'endsOn'
+  | 'productName'
+  | 'productImageKey'
+  | 'brief'
+  | 'dos'
+  | 'donts'
+  | 'deliverables'
+>;
 
-/** A campaign's brief with this creator's rates and retainer. Returns stand-in data. */
-export async function getCampaignBrief(campaignId: string): Promise<CampaignBrief | undefined> {
-  const b = BRIEFS[campaignId];
-  if (!b) return undefined;
-  const groups = await listCreatorLinkGroups('imani-brooks');
-  const g = groups.find((x) => x.campaignId === campaignId);
-  const rates = g
-    ? (Object.fromEntries(g.links.map((l) => [l.placement, l.rate])) as Record<PlacementKind, number>)
-    : (await getCampaignInvite(campaignId)).rates;
-  return { ...b, rates, retainer: RETAINER[campaignId] };
+/** a campaign's dates as one line: "Oct 6 to Dec 31", or "From Nov 17" with no end date */
+export function campaignDatesLine(b: Pick<CampaignBrief, 'startsOn' | 'endsOn'>): string {
+  return b.endsOn ? b.startsOn + ' to ' + b.endsOn : 'From ' + b.startsOn;
 }
 
-/** The campaign ids a creator has a page for. Returns stand-in data. */
-export async function listCreatorCampaignIds(_creatorId: string): Promise<string[]> {
-  return ['winter-glow', 'spring-reset', 'summer-shine'];
+/** The "Brief and rules" download: the campaign's brief, rules and deliverables as plain text. */
+export function campaignBriefText(b: CampaignBrief): string {
+  return [
+    b.name + ', ' + b.brand,
+    b.product.name + '. ' + campaignDatesLine(b) + '.',
+    '',
+    'Brief',
+    b.brief,
+    '',
+    'Do',
+    ...b.dos.map((d) => '- ' + d),
+    '',
+    "Don't",
+    ...b.donts.map((d) => '- ' + d.replace(/^Don['’]t /, '')),
+    '',
+    'What to post',
+    ...b.deliverables.map((d) => '- ' + d),
+    '',
+  ].join('\n');
 }
 
-/** The creator's campaigns: live, then invited, then ended, each with its brief, links and performance.
-    Live: the last 30 days (the Home, Links and placement figures). Ended: the whole campaign, from its locked
-    statements. Returns stand-in data. */
-export async function listCreatorCampaigns(creatorId: string): Promise<CreatorCampaign[]> {
-  const [groups, places, invite] = await Promise.all([
-    listCreatorLinkGroups(creatorId),
-    listCreatorPlacementEarnings(creatorId),
-    getCampaignInvite('spring-reset'),
-  ]);
-  const me = OVERVIEW_CREATORS.find((c) => c.h === 'imanimakes')!;
-  const out: CreatorCampaign[] = [];
-  for (const g of groups) {
-    const brief = (await getCampaignBrief(g.campaignId))!;
-    if (!g.ended) {
-      const fin = PLACES.reduce((s, p) => s + me.fin[KEY[p]], 0);
-      const rep = PLACES.reduce((s, p) => s + me.rep[KEY[p]], 0);
-      const finOrders = PLACES.reduce((s, p) => s + Math.round(me.fin[KEY[p]] / OVERVIEW_AOV), 0);
-      const repOrders = PLACES.reduce((s, p) => s + Math.round(me.rep[KEY[p]] / OVERVIEW_AOV), 0);
-      out.push({
-        ...brief,
-        status: 'live',
-        links: g.links,
-        perf: {
-          period: 'Last 30 days, Nov 3 to Dec 2',
-          clicks: places.reduce((s, p) => s + p.clicks, 0),
-          orders: finOrders + repOrders,
-          ordersSettling: repOrders,
-          sales: round2(fin + rep),
-          salesSettling: round2(rep),
-          commission: round2(places.reduce((s, p) => s + p.commission, 0)),
-          commissionSettling: round2(places.reduce((s, p) => s + p.settling, 0)),
-        },
-      });
-    }
-  }
-  out.push({
-    ...(await getCampaignBrief('spring-reset'))!,
-    status: 'invited',
-    links: PLACES.map((p) => ({ placement: p, clicks: 0, rate: invite.rates[p], url: invite.links[p] })),
-    perf: null,
+function briefOf(e: BriefSource, rates: Record<PlacementKind, number>, retainerCents: number): CampaignBrief {
+  const photo = productPhoto(e.productImageKey, e.campaignId);
+  const b: CampaignBrief = {
+    id: e.key,
+    name: e.name,
+    brand: e.brand,
+    startsOn: shortDate(e.startsOn),
+    endsOn: e.endsOn ? shortDate(e.endsOn) : '',
+    product: { src: photo, alt: e.productName, name: e.productName },
+    brief: e.brief,
+    dos: e.dos,
+    donts: e.donts,
+    deliverables: e.deliverables,
+    assets: [],
+    rates,
+    retainer: retainerCents > 0 ? retainerCents / 100 : undefined,
+  };
+  const kb = Math.max(1, Math.ceil(new TextEncoder().encode(campaignBriefText(b)).length / 1024));
+  b.assets = [
+    ...(PHOTO_SIZE[photo]
+      ? [{ name: 'Product photo', kind: 'JPG', size: PHOTO_SIZE[photo], href: '/images/' + photo }]
+      : []),
+    { name: 'Brief and rules', kind: 'TXT', size: kb + ' KB', href: creatorCampaignRoute(e.key) + '/brief' },
+  ];
+  return b;
+}
+
+/** The brief with this creator's rates (creatorCampaignRates: their own terms included) and monthly retainer; an
+    ended campaign shows what it paid on its last day. */
+async function briefFor(creatorId: string, e: CreatorEnrolment): Promise<CampaignBrief> {
+  const [d, book] = await Promise.all([creatorMoneyDay(), creatorRuleBook(creatorId)]);
+  const day = creatorRateDay(e, d.today);
+  const rates =
+    day === d.today
+      ? await creatorCampaignRates(creatorId, e.campaignId)
+      : creatorPercentRates(book, creatorId, e, day);
+  const retainer = book.retainerFor({
+    creatorId,
+    brandId: e.brandId,
+    firstDay: day,
+    activeCampaignIds: [e.campaignId],
   });
-  for (const g of groups) {
-    if (!g.ended) continue;
-    /* Summer shine: the Aug and Sep statements (sales bases $6,781.50, commission $712.30), all final */
-    out.push({
-      ...(await getCampaignBrief(g.campaignId))!,
-      status: 'ended',
-      links: g.links,
-      perf: {
-        period: 'Whole campaign, Aug 3 to Sep 27',
-        clicks: 2236,
-        orders: 137,
-        ordersSettling: 0,
-        sales: 6781.5,
-        salesSettling: 0,
-        commission: 712.3,
-        commissionSettling: 0,
-      },
-    });
+  return briefOf(e, rates, retainer.cents);
+}
+
+/** A campaign's brief with the signed-in creator's rates and retainer, for one of their own campaigns (an admin
+    may read any campaign's, with its headline rates). Undefined for anything else. */
+export async function getCampaignBrief(campaignId: string): Promise<CampaignBrief | undefined> {
+  const v = await getViewer();
+  if (v?.role === 'creator' && v.creatorId) {
+    const e = await creatorEnrolment(v.creatorId, campaignId);
+    return e ? briefFor(v.creatorId, e) : undefined;
+  }
+  if (v?.role !== 'admin' || !isUuid(campaignId)) return undefined;
+  const [c] = await db()
+    .select({
+      campaignId: campaigns.id,
+      name: campaigns.name,
+      brand: brands.name,
+      startsOn: campaigns.startsOn,
+      endsOn: campaigns.endsOn,
+      productName: campaigns.productName,
+      productImageKey: campaigns.productImageKey,
+      brief: campaigns.brief,
+      dos: campaigns.dos,
+      donts: campaigns.donts,
+      deliverables: campaigns.deliverables,
+      retainerCents: campaigns.retainerCents,
+    })
+    .from(campaigns)
+    .innerJoin(brands, eq(brands.id, campaigns.brandId))
+    .where(eq(campaigns.id, campaignId))
+    .limit(1);
+  if (!c) return undefined;
+  return briefOf({ ...c, key: c.campaignId }, await campaignRates(c.campaignId), c.retainerCents);
+}
+
+/* ---- Campaigns ---- */
+
+/** One campaign on the creator's screens; `waiting` says why a live campaign has no links yet. */
+export type CreatorCampaignView = Omit<CreatorCampaign, 'links'> & {
+  links: CreatorLinkGroupView['links'];
+  waiting?: string;
+};
+
+const perfOf = (period: string, t: CreatorTally): NonNullable<CreatorCampaign['perf']> => ({
+  period,
+  clicks: t.clicks,
+  orders: t.orders,
+  ordersSettling: t.ordersSettling,
+  sales: dollars(t.sales),
+  salesSettling: dollars(t.salesSettling),
+  commission: dollars(t.commission),
+  commissionSettling: dollars(t.commissionSettling),
+});
+
+/** The addresses of the creator's campaigns on their screens. */
+export async function listCreatorCampaignIds(creatorId: string): Promise<string[]> {
+  const c = await signedInCreator(creatorId);
+  return (await creatorEnrolments(c.id)).filter((e) => e.phase).map((e) => e.key);
+}
+
+/** The creator's campaigns: live, then invited, then ended, each with its brief, their links and how it is doing
+    for them. Live: the 30 days to yesterday (the Home and Links figures). Ended: the whole campaign. */
+export async function listCreatorCampaigns(creatorId: string): Promise<CreatorCampaignView[]> {
+  const c = await signedInCreator(creatorId);
+  const [d, ens, links, w, groups] = await Promise.all([
+    creatorMoneyDay(),
+    creatorEnrolments(c.id),
+    creatorLinks(c.id),
+    creatorWindowFigures(c.id),
+    listCreatorLinkGroups(c.id),
+  ]);
+  const range = shortDate(d.from) + ' to ' + shortDate(d.to);
+  const out: CreatorCampaignView[] = [];
+  for (const phase of ['live', 'invited', 'ended'] as const) {
+    for (const e of ens.filter((x) => x.phase === phase)) {
+      const brief = await briefFor(c.id, e);
+      const g = groups.find((x) => x.campaignId === e.key);
+      const mine = links.filter((l) => l.campaignId === e.campaignId);
+      let perf: CreatorCampaign['perf'] = null;
+      if (phase === 'live') perf = perfOf('Last 30 days, ' + range, creatorTallyOf(w, new Set(mine.map((l) => l.id))));
+      else if (phase === 'ended')
+        perf = perfOf(
+          'Whole campaign, ' + campaignDatesLine(brief),
+          creatorTallyOf(await priceCreatorLinks(c.id, mine, null, d.to)),
+        );
+      out.push({ ...brief, status: phase, links: g?.links ?? [], waiting: g?.waiting, perf });
+    }
   }
   return out;
 }
 
-/** One of the creator's campaigns. Returns stand-in data. */
-export async function getCreatorCampaign(creatorId: string, campaignId: string): Promise<CreatorCampaign | undefined> {
-  return (await listCreatorCampaigns(creatorId)).find((c) => c.id === campaignId);
+/** One of the creator's campaigns, by its address on their screens (slug, or id). */
+export async function getCreatorCampaign(
+  creatorId: string,
+  campaignId: string,
+): Promise<CreatorCampaignView | undefined> {
+  const c = await signedInCreator(creatorId);
+  const e = await creatorEnrolment(c.id, campaignId);
+  if (!e) return undefined;
+  return (await listCreatorCampaigns(c.id)).find((x) => x.id === e.key);
 }
 
-/** The Home KPI row: clicks, orders, attributed sales and commission over the last 30 days. Returns stand-in data. */
+/** The Home KPI row: clicks, orders, attributed sales and commission over the 30 days to yesterday, across every
+    link the creator has, each with its settling part. */
 export async function getCreatorKpis(creatorId: string): Promise<CreatorKpis> {
-  const live = (await listCreatorCampaigns(creatorId)).filter((c) => c.status === 'live' && c.perf);
-  const sum = (f: (p: NonNullable<CreatorCampaign['perf']>) => number) =>
-    round2(live.reduce((s, c) => s + f(c.perf!), 0));
+  const c = await signedInCreator(creatorId);
+  const [d, w] = await Promise.all([creatorMoneyDay(), creatorWindowFigures(c.id)]);
+  const t = creatorTallyOf(w);
   return {
+    ...perfOf('', t),
     period: 'Last 30 days',
-    range: 'Nov 3 to Dec 2',
-    clicks: sum((p) => p.clicks),
-    orders: sum((p) => p.orders),
-    ordersSettling: sum((p) => p.ordersSettling),
-    sales: sum((p) => p.sales),
-    salesSettling: sum((p) => p.salesSettling),
-    commission: sum((p) => p.commission),
-    commissionSettling: sum((p) => p.commissionSettling),
+    range: shortDate(d.from) + ' to ' + shortDate(d.to),
   };
 }
 
-/** The creator's Instagram and Facebook connections. Imani's Facebook login lapsed on Nov 28. Returns stand-in data. */
-export async function listCreatorConnections(_creatorId: string): Promise<SocialConnection[]> {
+/* ---- Instagram and Facebook: these wait for the Meta connection ---- */
+
+/** The creator's Instagram and Facebook connections. They wait for the Meta connection: the example creator keeps
+    their stand-in accounts, everyone else shows as not connected (never anyone else's accounts). */
+export async function listCreatorConnections(creatorId: string): Promise<SocialConnection[]> {
+  const c = await signedInCreator(creatorId);
+  if (c.slug !== STANDIN.creatorId)
+    return [
+      { platform: 'Instagram', status: 'not-connected' },
+      { platform: 'Facebook', status: 'not-connected' },
+    ];
   return [
     { platform: 'Instagram', status: 'connected', handle: '@imanimakes', followers: 48200, syncedAgo: '12 min ago' },
     {
@@ -260,38 +285,32 @@ export async function listCreatorConnections(_creatorId: string): Promise<Social
   ];
 }
 
-/** Handles of creators with an expired Instagram or Facebook connection (the admin creators filter). Returns stand-in data. */
+/** Handles of creators with an expired Instagram or Facebook connection (the admin creators filter). Admins only.
+    The example creators' stand-in until the Meta connection is built. */
 export async function listExpiredConnectionHandles(): Promise<string[]> {
+  await requireActor('admin');
   return ['@imanimakes', '@hugobellamy', '@samandmilo'];
 }
 
-/** The Home setup checklist: connect an account, join a campaign, get your links. Returns stand-in data. */
+/** The Home setup checklist: connect an account, join a campaign, get your links. */
 export async function getCreatorSetup(
   creatorId: string,
 ): Promise<{ key: 'connect' | 'join' | 'links'; label: string; done: boolean; fix?: string; href: string }[]> {
-  const [connections, groups, me] = await Promise.all([
-    listCreatorConnections(creatorId),
-    listCreatorLinkGroups(creatorId),
-    getCreator(creatorId),
-  ]);
-  const expired = connections.filter((c) => c.status === 'expired');
-  const connected = connections.some((c) => c.status === 'connected');
+  const c = await signedInCreator(creatorId);
+  const [connections, groups] = await Promise.all([listCreatorConnections(c.id), listCreatorLinkGroups(c.id)]);
+  const expired = connections.filter((x) => x.status === 'expired');
+  const connected = connections.some((x) => x.status === 'connected');
   const live = groups.filter((g) => !g.ended);
   return [
     {
       key: 'connect',
       label: 'Connect Instagram or Facebook',
       done: connected && expired.length === 0,
-      fix: expired.length ? 'Reconnect ' + expired.map((c) => c.platform).join(' and ') : undefined,
+      fix: expired.length ? 'Reconnect ' + expired.map((x) => x.platform).join(' and ') : undefined,
       href: '/creator/accounts',
     },
     { key: 'join', label: 'Join a campaign', done: live.length > 0, href: '/creator/campaigns' },
-    {
-      key: 'links',
-      label: 'Get your links',
-      done: live.some((g) => g.links.length > 0) && !!me,
-      href: '/creator/links',
-    },
+    { key: 'links', label: 'Get your links', done: live.some((g) => g.links.length > 0), href: '/creator/links' },
   ];
 }
 
@@ -321,9 +340,12 @@ export async function listInviteLinks(_campaignId: string): Promise<InviteLink[]
 }
 
 /** Creator > Accounts: logins, the accounts they let AIC read (with the last 30 days of views and videos from the
-    media data) and their activity. Returns stand-in data; stage 13 reads the Meta logins. */
+    media data) and their activity. These wait for the Meta connection: the example creator keeps their stand-in
+    logins, everyone else has none yet (never anyone else's). */
 export async function getCreatorAccounts(creatorId: string): Promise<CreatorAccounts> {
-  const media = await getCreatorMediaData(creatorId);
+  const c = await signedInCreator(creatorId);
+  if (c.slug !== STANDIN.creatorId) return { logins: [], accounts: [], activity: [] };
+  const media = await getCreatorMediaData(c.slug);
   const from = media.days.length - 30;
   const sum = (platform: 'instagram' | 'facebook') => {
     let views = 0;

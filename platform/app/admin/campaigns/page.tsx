@@ -7,9 +7,10 @@ import { DialogOpen, Dialogs, ModalDialog } from '@/components/ui/Dialogs';
 import { CheckedForm, FormConfirm } from '@/components/ui/Form';
 import { Icon } from '@/components/ui/Icon';
 import { createCampaign } from '@/lib/actions/forms';
-import { getBrand, listAllCampaigns, listBrands, listCampaignDetails } from '@/lib/data';
-import { ROUTES, STANDIN } from '@/lib/routes';
+import { listAllCampaigns, listBrands } from '@/lib/data';
+import { ROUTES } from '@/lib/routes';
 import { countBy, options } from '@/lib/tables';
+import { requireArea } from '@/lib/server/viewer';
 
 const NO_RULES = {};
 
@@ -22,13 +23,14 @@ export const metadata: Metadata = {
 const STATUSES = ['Live', 'Scheduled', 'Ended', 'Draft'];
 
 export default async function Page() {
-  const [all, brands, brand, [linked]] = await Promise.all([
-    listAllCampaigns(),
-    listBrands(),
-    getBrand(STANDIN.brandId),
-    listCampaignDetails(STANDIN.brandId),
-  ]);
+  await requireArea('admin');
+  const [all, brands] = await Promise.all([listAllCampaigns(), listBrands()]);
   const counts = countBy(all, 'Status');
+  /* each campaign links to its brand's page, on the Campaigns tab */
+  const ci = all.head.indexOf('Campaign');
+  const bi = all.head.indexOf('Brand slug');
+  const links = all.rows.map((r) => r[ci] + '>' + ROUTES.adminBrands + '/' + r[bi] + '#campaigns').join(';');
+  const firstBrand = options(brands, 'Brand')[0] ?? '';
   return (
     <main className="o-appMain" id="main" tabIndex={-1}>
       <Dialogs ids={['create-campaign', 'invite-creators']}>
@@ -59,7 +61,7 @@ export default async function Page() {
                 label="Campaigns"
                 filter="Status"
                 rowid="1"
-                links={linked.name + '>' + ROUTES.brandCampaigns + '?as=admin#' + linked.id}
+                links={links}
                 cols="Campaign:lead|Brand:text|Creators:num|Starts:meta|Ends:meta|Final sales:money|Settling:settle|Status:pill"
               />
             </div>
@@ -79,7 +81,7 @@ export default async function Page() {
                     Brand
                   </label>
                   <span className="a-select -field">
-                    <select id="cc-brand" name="brand" defaultValue={brand.name}>
+                    <select id="cc-brand" name="brand" defaultValue={firstBrand}>
                       {options(brands, 'Brand').map((b) => (
                         <option key={b}>{b}</option>
                       ))}

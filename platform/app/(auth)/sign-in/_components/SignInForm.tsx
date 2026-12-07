@@ -1,12 +1,13 @@
 'use client';
 /* AIC Creator Platform: sign in. The role is invisible (spec): signIn (lib/actions) answers with the account's home,
    chosen in lib/auth.ts (by email domain until stage 13). A malformed email or an empty password gets the one
-   error line, and focus goes back to the email. A good sign in sets the session cookies (aic_role, aic_user) and
-   goes to ?next= (where proxy.ts sent the visitor from) when the role may open it, otherwise to the role's home. */
-import { useRef, useState, type FormEvent } from 'react';
+   error line, and focus goes back to the email. The server checks the password and sets the session cookie
+   (httpOnly: the page never sees it); a good sign in goes to ?next= (where proxy.ts sent the visitor from) when the
+   role may open it, otherwise to the role's home. A refused one shows the server's line. */
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { fieldsOf } from '@/lib/actions';
-import { signIn } from '@/lib/actions/forms';
-import { landingFor, sessionCookies } from '@/lib/auth';
+import { signIn, signInProviders } from '@/lib/actions/forms';
+import { landingFor } from '@/lib/auth';
 import { EMAIL } from '@/lib/hooks/useFormCheck';
 import { useSearchParam } from '@/lib/hooks/useUrl';
 
@@ -17,6 +18,30 @@ export function SignInForm() {
   const [error, setError] = useState('');
   const [shown, setShown] = useState(false);
   const next = useSearchParam('next');
+  const oauthError = useSearchParam('error');
+  const [providers, setProviders] = useState<('google' | 'discord')[]>([]);
+
+  // Google and Discord show only when AIC has set them up
+  useEffect(() => {
+    void signInProviders({}).then(
+      (a) => setProviders(a.providers),
+      () => {},
+    );
+  }, []);
+
+  async function social(provider: 'google' | 'discord') {
+    const res = await fetch('/api/auth/sign-in/social', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ provider, callbackURL: next || '/', errorCallbackURL: '/sign-in?error=no-account' }),
+    });
+    const body = (await res.json().catch(() => null)) as { url?: string } | null;
+    if (res.ok && body?.url) window.location.assign(body.url);
+    else
+      setError(
+        "We couldn't reach " + (provider === 'google' ? 'Google' : 'Discord') + '. Try again, or use your password.',
+      );
+  }
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -34,9 +59,17 @@ export function SignInForm() {
       return;
     }
     setError('');
-    const answer = await signIn(fields);
-    if (!answer.ok) return;
-    sessionCookies(answer.role, String(fields.email)).forEach((c) => (document.cookie = c));
+    let answer: Awaited<ReturnType<typeof signIn>>;
+    try {
+      answer = await signIn(fields);
+    } catch {
+      answer = { ok: false, error: "We couldn't reach the server. Check your connection and try again." };
+    }
+    if (!answer.ok) {
+      setError(answer.error);
+      email.current?.focus();
+      return;
+    }
     window.location.assign(landingFor(answer.role, next));
   }
 
@@ -77,11 +110,19 @@ export function SignInForm() {
         </span>
       </div>
       <p className="m-formStatus -fail" id="si-err" role="alert">
-        {error}
+        {error ||
+          (oauthError
+            ? 'There’s no AIC account for that email. Use the email your invite went to, or sign in with your password.'
+            : '')}
       </p>
       <button className="a-button -primary -block" type="submit">
         Sign in
       </button>
+      {providers.map((p) => (
+        <button key={p} className="a-button -secondary -block" type="button" onClick={() => social(p)}>
+          {'Continue with ' + (p === 'google' ? 'Google' : 'Discord')}
+        </button>
+      ))}
     </form>
   );
 }

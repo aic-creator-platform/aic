@@ -1,0 +1,118 @@
+/* AIC Creator Platform: background jobs, kept in Postgres.
+   - enqueue() adds a job (inside the caller's transaction when given one, so a job exists only if its change was
+     saved). A dedupe key makes "send this once" work: a second enqueue with the same key is ignored.
+   - runDueJobs() claims due jobs with FOR UPDATE SKIP LOCKED (two runners never take the same job), runs each
+     handler, and on failure retries with backoff (1, 2, 4... minutes, up to an hour) until maxAttempts.
+   - It runs after a request that queued work (kick(), through Next's after()) and every few minutes from the
+     scheduler (/api/cron/jobs), which also picks up anything a crash left half-done.
+   Payloads holding personal data or links are sealed (lib/server/payload.ts) and emptied once the job is done. */
+import 'server-only';
+import { sql } from 'drizzle-orm';
+import { after } from 'next/server';
+import { cache } from 'react';
+import type { Tx } from '@/db/client';
+import { jobs } from '@/db/schema';
+import { safeErrorMessage } from './action';
+import { db } from './db';
+
+export type JobHandler = (payload: Record<string, unknown>, ctx: { jobId: number }) => Promise<void>;
+
+/** the quick kinds a request may run on its way out (kick); everything else waits for the scheduler */
+const QUICK_KINDS = ['email.send', 'discord.send', 'amazon.links'];
+
+export async function enqueue(
+  kind: string,
+  payload: Record<string, unknown>,
+  opts: { tx?: Tx; runAt?: Date; dedupeKey?: string; maxAttempts?: number } = {},
+): Promise<void> {
+  const q = opts.tx ?? db();
+  await q
+    .insert(jobs)
+    .values({
+      kind,
+      payload,
+      runAt: opts.runAt ?? new Date(),
+      dedupeKey: opts.dedupeKey ?? null,
+      maxAttempts: opts.maxAttempts ?? 5,
+    })
+    .onConflictDoNothing({ target: jobs.dedupeKey });
+}
+
+/* one kick per request, however many emails it queued (a bulk lock can queue thousands) */
+const kickedThisRequest = cache(() => ({ done: false }));
+
+/** run due email and Discord jobs once this response has been sent (a no-op outside a request). Long jobs (syncs,
+    statement runs) only ever run from the scheduler, never off a visitor's request. */
+export function kick() {
+  try {
+    const flag = kickedThisRequest();
+    if (flag.done) return;
+    after(async () => {
+      await runDueJobs({ limit: 25, kinds: QUICK_KINDS });
+    });
+    flag.done = true;
+  } catch {
+    // not inside a request (scripts, tests): the scheduler will run them
+  }
+}
+
+type Claimed = { id: number; kind: string; payload: Record<string, unknown>; attempts: number; max_attempts: number };
+
+export async function runDueJobs({ limit = 25, kinds }: { limit?: number; kinds?: string[] } = {}): Promise<{
+  ran: number;
+  failed: number;
+}> {
+  const d = db();
+  // a job left 'running' past its lease belongs to a runner that died: put it back in the queue (long kinds such as
+  // syncs get 30 minutes; handlers are written so running twice does no harm)
+  await d.execute(
+    sql`update jobs set status = 'queued', locked_at = null where status = 'running'
+        and locked_at < now() - case when kind in ('email.send', 'discord.send', 'amazon.links') then interval '10 minutes' else interval '30 minutes' end`,
+  );
+  const kindFilter = kinds?.length
+    ? sql`and kind in (${sql.join(
+        kinds.map((k) => sql`${k}`),
+        sql`, `,
+      )})`
+    : sql``;
+  const claimed = (await d.execute(sql`
+    update jobs set status = 'running', locked_at = now(), attempts = attempts + 1
+    where id in (
+      select id from jobs where status = 'queued' and run_at <= now() ${kindFilter}
+      order by run_at limit ${limit} for update skip locked
+    )
+    returning id, kind, payload, attempts, max_attempts`)) as unknown as Claimed[];
+
+  // loaded here, not at the top, because the handlers import modules that queue jobs themselves
+  const { JOB_HANDLERS } = await import('./job-handlers');
+  let failed = 0;
+  for (const job of claimed) {
+    const handler = JOB_HANDLERS[job.kind];
+    try {
+      if (!handler) throw new Error('no handler for job kind ' + job.kind);
+      await handler(job.payload, { jobId: job.id });
+      await d.execute(
+        sql`update jobs set status = 'done', finished_at = now(), locked_at = null, last_error = null,
+            payload = case when payload ? 'sealed' then '{}'::jsonb else payload end where id = ${job.id}`,
+      );
+    } catch (err) {
+      failed++;
+      const message = safeErrorMessage(err);
+      const last = job.attempts >= job.max_attempts;
+      const backoffMin = Math.min(60, 2 ** Math.max(0, job.attempts - 1));
+      await d.execute(
+        last
+          ? sql`update jobs set status = 'failed', finished_at = now(), locked_at = null, last_error = ${message} where id = ${job.id}`
+          : sql`update jobs set status = 'queued', locked_at = null, last_error = ${message},
+                run_at = now() + make_interval(mins => ${backoffMin}) where id = ${job.id}`,
+      );
+      console.error(`[jobs] ${job.kind} #${job.id} failed (attempt ${job.attempts}): ${message}`);
+    }
+  }
+  return { ran: claimed.length, failed };
+}
+
+/** keep finished jobs for 30 days (failed ones stay until someone looks) */
+export async function pruneJobs(): Promise<void> {
+  await db().execute(sql`delete from jobs where status = 'done' and finished_at < now() - interval '30 days'`);
+}

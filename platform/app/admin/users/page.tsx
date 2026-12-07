@@ -8,6 +8,7 @@ import { Icon } from '@/components/ui/Icon';
 import { countUsers, getCreator, listUsers } from '@/lib/data';
 import { pageLabel } from '@/lib/format';
 import { ROUTES, STANDIN } from '@/lib/routes';
+import { requireArea } from '@/lib/server/viewer';
 
 export const metadata: Metadata = {
   title: 'Users and roles: AIC Creator Platform',
@@ -18,6 +19,7 @@ export const metadata: Metadata = {
 const ROLES = ['Admin', 'Brand', 'Creator'];
 
 export default async function Page() {
+  await requireArea('admin');
   const [users, total, linked] = await Promise.all([listUsers(), countUsers(), getCreator(STANDIN.creatorId)]);
   return (
     <main className="o-appMain" id="main" tabIndex={-1}>

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { QuietTable } from '@/components/table/QuietTable';
 import { SyncAlerts } from './_components/SyncAlerts';
 import { getSyncAlerts, listSyncStatus } from '@/lib/data';
+import { requireArea } from '@/lib/server/viewer';
 
 export const metadata: Metadata = {
   title: 'Sync monitoring: AIC Creator Platform',
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
+  await requireArea('admin');
   const [syncStatus, alerts] = await Promise.all([listSyncStatus(), getSyncAlerts()]);
   return (
     <main className="o-appMain" id="main" tabIndex={-1}>

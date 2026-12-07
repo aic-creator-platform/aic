@@ -3,29 +3,32 @@ import { Img } from '@/components/media/Img';
 import { Icon } from '@/components/ui/Icon';
 import { StepButton, StepView, Steps } from '@/components/ui/Steps';
 import { ToastButton } from '@/components/ui/ToastButton';
-import { acceptInvite } from '@/lib/actions/forms';
-import { getCampaignBrief, getCampaignInvite } from '@/lib/data';
+import { acceptInvite, joinCampaignByLink } from '@/lib/actions/forms';
+import { getCampaignInviteView, getInviteLinkView } from '@/lib/data/invites';
 import { Money } from '@/components/ui/Money';
 import { PLACEMENT_ICON, PLACEMENT_NAME } from '@/lib/placements';
 import { ROUTES } from '@/lib/routes';
 import type { PlacementKind } from '@/lib/types';
 
-/* the static front end showed one stand-in invite; stage 13 reads the invite token from the URL */
-const INVITE = 'spring-reset';
-
-export async function generateMetadata(): Promise<Metadata> {
-  const inv = await getCampaignInvite(INVITE);
-  return {
-    title: inv.brand + ' invited you to ' + inv.campaign + ': AIC',
-    description: 'Accept to get your tracking links for ManyChat, your Facebook bio button and link-in-bio.',
-    robots: { index: false },
-  };
-}
+/* The invite email's link carries ?t=<token>: one creator's invite to one campaign, with the terms offered to them.
+   Without a valid token the card says the invite is no longer open. What the button does depends on who is
+   looking (lib/data/invites.ts getCampaignInviteView). */
+export const metadata: Metadata = {
+  title: 'Your campaign invite: AIC',
+  description: 'Accept to get your tracking links for ManyChat, your Facebook bio button and link-in-bio.',
+  robots: { index: false },
+};
 
 const ORDER: PlacementKind[] = ['manychat', 'link-in-bio', 'facebook-bio-button'];
 
-export default async function Page() {
-  const [inv, brief] = await Promise.all([getCampaignInvite(INVITE), getCampaignBrief(INVITE)]);
+export default async function Page({ searchParams }: { searchParams: Promise<{ t?: string; l?: string }> }) {
+  const q = await searchParams;
+  // ?t= is one creator's invite; ?l= is a reusable invite link (R14)
+  const view = q.l ? await getInviteLinkView(q.l) : await getCampaignInviteView(q.t);
+  if (!view) return <ClosedInvite />;
+  const { inv, brief, mode, token } = view;
+  const isLink = view.kind === 'link';
+  const back = (isLink ? '/invite?l=' : '/invite?t=') + encodeURIComponent(token);
   return (
     <main className="o-appMain -bare" id="main" tabIndex={-1}>
       <div className="t-invite u-onNavy">
@@ -40,7 +43,7 @@ export default async function Page() {
                   sizes="(max-width: 640px) 100vw, 560px"
                 />
                 <div className="m-inviteCard__body">
-                  <p className="m-inviteCard__for">{'For ' + inv.forName + ', @' + inv.forHandle}</p>
+                  {inv.forName && <p className="m-inviteCard__for">{'For ' + inv.forName + ', @' + inv.forHandle}</p>}
                   <p className="m-inviteCard__brand">{inv.brand}</p>
                   <h1 className="m-inviteCard__title" id="inv-title">
                     {inv.campaign}
@@ -51,6 +54,7 @@ export default async function Page() {
                       inv.campaign +
                       ' campaign. Accept, and you get a tracking link for each placement you use.'}
                   </p>
+                  {view.message && <p className="m-inviteCard__text">{'“' + view.message + '”'}</p>}
                   {brief && (
                     <>
                       <dl className="m-inviteFacts">
@@ -106,9 +110,36 @@ export default async function Page() {
                   <ToastButton className="a-button -secondary" message="Invite saved. It stays on your Home screen.">
                     Not now
                   </ToastButton>
-                  <StepButton className="a-button -primary" next="accepted" action={acceptInvite}>
-                    Accept invite
-                  </StepButton>
+                  {mode === 'accept' && (
+                    <StepButton
+                      className="a-button -primary"
+                      next="accepted"
+                      action={isLink ? joinCampaignByLink : acceptInvite}
+                      fields={isLink ? { l: token } : { t: token }}
+                    >
+                      {isLink ? 'Join campaign' : 'Accept invite'}
+                    </StepButton>
+                  )}
+                  {mode === 'sign-in' && (
+                    <a className="a-button -primary" href={ROUTES.signIn + '?next=' + encodeURIComponent(back)}>
+                      {isLink ? 'Sign in to join' : 'Sign in to accept'}
+                    </a>
+                  )}
+                  {mode === 'sign-in' && isLink && (
+                    <a className="a-link" href="/apply">
+                      New to AIC? Apply as a creator
+                    </a>
+                  )}
+                  {mode === 'create' && (
+                    <a className="a-button -primary" href={'/onboarding/creator?t=' + encodeURIComponent(token)}>
+                      Create your account
+                    </a>
+                  )}
+                  {mode === 'other-account' && (
+                    <a className="a-button -primary" href="/sign-out">
+                      Sign out to accept
+                    </a>
+                  )}
                 </div>
               </StepView>
               <StepView className="m-inviteCard__body" step="accepted">
@@ -133,6 +164,30 @@ export default async function Page() {
                 </a>
               </StepView>
             </Steps>
+          </article>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+function ClosedInvite() {
+  return (
+    <main className="o-appMain -bare" id="main" tabIndex={-1}>
+      <div className="t-invite u-onNavy">
+        <div className="o-invite">
+          <article className="m-inviteCard u-onLight" aria-labelledby="inv-closed">
+            <div className="m-inviteCard__body">
+              <h1 className="m-inviteCard__title" id="inv-closed">
+                This invite is no longer open
+              </h1>
+              <p className="m-inviteCard__text">
+                It may have been accepted already, or withdrawn. Sign in to see your campaigns.
+              </p>
+              <a className="a-button -primary" href={ROUTES.signIn}>
+                Sign in
+              </a>
+            </div>
           </article>
         </div>
       </div>

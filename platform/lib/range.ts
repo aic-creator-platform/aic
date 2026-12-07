@@ -1,8 +1,9 @@
 /* AIC Creator Platform: date ranges for every screen (R15). Presets, a custom range, "Compare to", and the stand-in
    figures for any range. Pure, so the server and the client agree.
 
-   Dates are ISO strings ("2026-11-03"), worked out in UTC so no time zone moves a day. "Today" is the last day of
-   the stand-in daily series (Dec 2, 2026); the backend replaces TODAY with the real date. */
+   Dates are ISO strings ("2026-11-03"), worked out in UTC so no time zone moves a day. The ranges end yesterday, the
+   last day with figures (rangeToday()); the 30-day series every screen gets runs from windowStart() to it. Both are
+   read from the clock on each call, so a long-running server never keeps an old date. */
 import { MONTHS, sum } from '@/lib/format';
 
 export type PresetKey = 'last7' | 'last14' | 'last30' | 'thisMonth' | 'lastMonth' | 'lastQuarter' | 'custom';
@@ -20,16 +21,25 @@ export type DateRange = Span & {
   dates: string;
 };
 
-/** the stand-in "today": the last day of the 30-day series (lib/data getDailySeries) */
-export const TODAY = '2026-12-02';
-/** the first day of the 30-day series */
-export const WINDOW_START = '2026-11-03';
 /** the first day the platform has figures for (its first creator cohort joined in August 2026) */
 export const FIRST_DAY = '2026-08-01';
 
 const DAY = 864e5;
 const toTime = (iso: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));
 const fromTime = (t: number) => new Date(t).toISOString().slice(0, 10);
+
+/** the calendar's today (UTC), for marking it */
+export function calendarToday(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+/** the last day ranges reach: yesterday, the newest day with figures (the end of the 30-day series) */
+export function rangeToday(): string {
+  return addDays(calendarToday(), -1);
+}
+/** the first day of the 30-day series */
+export function windowStart(): string {
+  return addDays(rangeToday(), -29);
+}
 
 export function addDays(iso: string, n: number): string {
   return fromTime(toTime(iso) + n * DAY);
@@ -49,7 +59,7 @@ export function daysInMonth(y: number, m0: number): number {
 }
 
 /** "Nov 3", or "Nov 3, 2025" when the year differs from today's */
-export function shortDate(iso: string, withYear = iso.slice(0, 4) !== TODAY.slice(0, 4)): string {
+export function shortDate(iso: string, withYear = iso.slice(0, 4) !== rangeToday().slice(0, 4)): string {
   const s = MONTHS[+iso.slice(5, 7) - 1] + ' ' + +iso.slice(8, 10);
   return withYear ? s + ', ' + iso.slice(0, 4) : s;
 }
@@ -82,7 +92,7 @@ function make(key: PresetKey, s: Span): DateRange {
   return { key, label: PRESET_LABEL[key], ...s, days: daysBetween(s.start, s.end) + 1, dates: spanText(s) };
 }
 
-export function presetSpan(key: Exclude<PresetKey, 'custom'>, today = TODAY): Span {
+export function presetSpan(key: Exclude<PresetKey, 'custom'>, today = rangeToday()): Span {
   const y = +today.slice(0, 4);
   const m = +today.slice(5, 7) - 1;
   switch (key) {
@@ -103,7 +113,7 @@ export function presetSpan(key: Exclude<PresetKey, 'custom'>, today = TODAY): Sp
   }
 }
 
-export function presetRange(key: Exclude<PresetKey, 'custom'>, today = TODAY): DateRange {
+export function presetRange(key: Exclude<PresetKey, 'custom'>, today = rangeToday()): DateRange {
   return make(key, presetSpan(key, today));
 }
 
@@ -111,7 +121,9 @@ export function customRange(a: string, b: string): DateRange {
   return make('custom', a <= b ? { start: a, end: b } : { start: b, end: a });
 }
 
-export const PRESETS: DateRange[] = PRESET_KEYS.map((k) => presetRange(k));
+export function rangePresets(): DateRange[] {
+  return PRESET_KEYS.map((k) => presetRange(k));
+}
 
 /** the comparison span for a range, or null for "none" */
 export function compareSpan(r: Span, mode: CompareMode): Span | null {
@@ -147,8 +159,8 @@ export function compareText(r: Span, mode: CompareMode): string {
    it, a day repeats the final (closed) days' pattern, easing back by 0.3% a day, to the first day the platform has
    figures for; nothing before that and nothing after today. */
 export function dayValue(series: number[], iso: string, finalDays = 16): number {
-  if (iso < FIRST_DAY || iso > TODAY) return 0;
-  const i = daysBetween(WINDOW_START, iso);
+  if (iso < FIRST_DAY || iso > rangeToday()) return 0;
+  const i = daysBetween(windowStart(), iso);
   if (i >= 0 && i < series.length) return series[i];
   const k = Math.max(1, Math.min(finalDays, series.length));
   const base = series[((i % k) + k) % k];
@@ -169,8 +181,8 @@ export function spanTotal(series: number[], s: Span, finalDays = 16): number {
 
 /** a span's place in the 30-day series: the first and last index it covers (clamped), or null when it misses it */
 export function windowSlice(s: Span, n = 30): { from: number; to: number } | null {
-  const a = Math.max(0, daysBetween(WINDOW_START, s.start));
-  const b = Math.min(n - 1, daysBetween(WINDOW_START, s.end));
+  const a = Math.max(0, daysBetween(windowStart(), s.start));
+  const b = Math.min(n - 1, daysBetween(windowStart(), s.end));
   return a > b ? null : { from: a, to: b };
 }
 
@@ -182,7 +194,7 @@ export function pctChange(a: number, b: number): number | null {
 
 /** figures kept per period (weeks "Sep 8 to Sep 14", months "Aug 2026") spread evenly over their days, so any range
     can be totalled from them; `year` is the year of the "Sep 8" style labels */
-export function periodDays(label: string, year = +TODAY.slice(0, 4)): Span | null {
+export function periodDays(label: string, year = +rangeToday().slice(0, 4)): Span | null {
   const mo = (t: string) => MONTHS.indexOf(t.slice(0, 3));
   const month = label.match(/^([A-Z][a-z]{2}) (\d{4})$/);
   if (month) {
@@ -204,9 +216,9 @@ export function overlapShare(period: Span, s: Span): number {
   const a = period.start > s.start ? period.start : s.start;
   const b = period.end < s.end ? period.end : s.end;
   if (a > b) return 0;
-  const cut = b > TODAY ? TODAY : b;
+  const cut = b > rangeToday() ? rangeToday() : b;
   if (a > cut) return 0;
   /* a period still under way holds only the days up to today */
-  const pe = period.end > TODAY ? TODAY : period.end;
+  const pe = period.end > rangeToday() ? rangeToday() : period.end;
   return (daysBetween(a, cut) + 1) / (daysBetween(period.start, pe) + 1);
 }

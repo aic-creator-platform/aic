@@ -516,7 +516,7 @@
   padding: 1.2rem 1.6rem;
   border: 1px solid var(--c-line);
   border-radius: var(--r-md);
-  background: var(--c-white);
+  background: var(--c-surface);
   font-size: var(--t-body);
   line-height: 2.4rem;
   cursor: pointer;

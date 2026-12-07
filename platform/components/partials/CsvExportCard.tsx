@@ -8,7 +8,7 @@ import { useToast } from '@/components/providers/ToastProvider';
 import { DateRangeButton } from '@/components/ui/DateRange';
 import { Icon } from '@/components/ui/Icon';
 import { downloadText, toCsv } from '@/lib/client/files';
-import { WINDOW_START, addDays, daysBetween, dayValue, TODAY } from '@/lib/range';
+import { addDays, daysBetween, dayValue, rangeToday, windowStart } from '@/lib/range';
 import type { DailySeries, TableData } from '@/lib/types';
 
 const CHOICES: [string, string][] = [
@@ -49,8 +49,8 @@ function Card({ series, tables }: { series: DailySeries; tables: Record<string, 
       rows = [['Date', 'Clicks', 'Sales', 'Status']];
       for (let k = 0; k < range.days; k++) {
         const iso = addDays(range.start, k);
-        if (iso > TODAY) break;
-        const i = daysBetween(WINDOW_START, iso);
+        if (iso > rangeToday()) break;
+        const i = daysBetween(windowStart(), iso);
         const settling = i >= series.finalDays;
         rows.push([
           iso,
@@ -63,7 +63,7 @@ function Card({ series, tables }: { series: DailySeries; tables: Record<string, 
     } else {
       rows = tableRows(tables[what]);
     }
-    downloadText(toCsv(rows, +TODAY.slice(0, 4)), name + '.csv');
+    downloadText(toCsv(rows, +rangeToday().slice(0, 4)), name + '.csv');
     toast('Your CSV is downloading.');
   }
 

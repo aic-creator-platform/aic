@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { AuditLog } from './_components/AuditLog';
 import { listAuditEvents } from '@/lib/data';
+import { requireArea } from '@/lib/server/viewer';
 
 export const metadata: Metadata = {
   title: 'Audit log: AIC Creator Platform',
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
+  await requireArea('admin');
   const events = await listAuditEvents();
   return (
     <main className="o-appMain" id="main" tabIndex={-1}>
