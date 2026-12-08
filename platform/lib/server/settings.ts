@@ -3,6 +3,7 @@
    secrets) encrypted in value_enc and never sent to the browser whole. */
 import 'server-only';
 import { eq } from 'drizzle-orm';
+import { cache } from 'react';
 import { z } from 'zod';
 import type { Tx } from '@/db/client';
 import { platformSettings } from '@/db/schema';
@@ -79,7 +80,21 @@ export const DEFAULTS: { [K in SettingKey]: SettingValue<K> } = {
   amazon: { publishers: { manychat: '', 'link-in-bio': '', 'facebook-bio-button': '' } },
 };
 
-export async function getSetting<K extends SettingKey>(key: K): Promise<SettingValue<K>> {
+/* one read per key per request: a page's loaders each ask for the money settings, and every round trip to a hosted
+   database costs. Outside a request (jobs, scripts, tests) cache() doesn't memoise and every call reads. */
+const readsThisRequest = cache(() => new Map<string, Promise<unknown>>());
+
+export function getSetting<K extends SettingKey>(key: K): Promise<SettingValue<K>> {
+  const memo = readsThisRequest();
+  const hit = memo.get(key) as Promise<SettingValue<K>> | undefined;
+  if (hit) return hit;
+  const read = readSetting(key);
+  memo.set(key, read);
+  read.catch(() => memo.delete(key));
+  return read;
+}
+
+async function readSetting<K extends SettingKey>(key: K): Promise<SettingValue<K>> {
   const [row] = await db().select().from(platformSettings).where(eq(platformSettings.key, key)).limit(1);
   if (!row) return DEFAULTS[key];
   const parsed = SETTINGS[key].safeParse(row.value);
@@ -117,6 +132,8 @@ export async function saveSetting<K extends SettingKey>(
         updatedAt: new Date(),
       },
     });
+  // the page this action re-renders must read the new value, not the one cached earlier in the request
+  readsThisRequest().delete(key);
 }
 
 /** "https://discord.com/api/webhooks/1234…/••••", for showing a saved URL without exposing its token */
