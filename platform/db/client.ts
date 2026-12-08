@@ -13,6 +13,10 @@ export function createDb(url: string, options: { max?: number } = {}) {
     connect_timeout: 10,
     // never print query parameters (they hold emails and tokens) in notices or errors
     onnotice: () => {},
+    // QUERY_LOG=1 prints each query's text (never its values), to count round trips per page
+    ...(process.env.QUERY_LOG === '1'
+      ? { debug: (_c: number, q: string) => console.log('[sql] ' + q.replace(/\s+/g, ' ').slice(0, 140)) }
+      : {}),
   });
   return { db: drizzle(client, { schema }), client };
 }
