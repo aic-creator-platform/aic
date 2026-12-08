@@ -8,6 +8,10 @@ import * as schema from './schema';
 export function createDb(url: string, options: { max?: number } = {}) {
   const client = postgres(url, {
     prepare: false,
+    // one query at a time per connection: Supabase's transaction pooler (port 6543) stalls for good when several
+    // queries are pipelined down one connection, which happens as soon as a page runs more queries at once than the
+    // pool has connections (/admin, Creators and Campaigns timed out on staging, 2026-12-09)
+    max_pipeline: 1,
     max: options.max ?? 10,
     idle_timeout: 20,
     connect_timeout: 10,
