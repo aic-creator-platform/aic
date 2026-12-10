@@ -6,6 +6,7 @@ export * from './auth';
 export * from './public';
 export * from './onboarding';
 export * from './amazon';
+export * from './meta';
 export * from './admin';
 export * from './money';
 export * from './brand';

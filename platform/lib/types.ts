@@ -674,4 +674,6 @@ export interface CreatorAccounts {
   logins: CreatorLogin[];
   accounts: TrackedAccount[];
   activity: AccountEvent[];
+  /** the sign-ins offered in Connect an account (empty until AIC's Meta app is set up) */
+  ways?: ('Instagram' | 'Facebook')[];
 }

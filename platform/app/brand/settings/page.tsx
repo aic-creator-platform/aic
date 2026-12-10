@@ -16,6 +16,7 @@ import { requireArea } from '@/lib/server/viewer';
 import { getAmazonConnection, getBrand, listBrandActivity, listBrandTeam } from '@/lib/data';
 import { AuditTable } from '@/components/partials/AuditTable';
 import { pageBrand } from '../_components/pageBrand';
+import { ROUTES } from '@/lib/routes';
 
 export async function generateMetadata(): Promise<Metadata> {
   const brand = await getBrand(await pageBrand());
@@ -95,7 +96,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ a
                 </TabPanel>
                 <TabPanel className="o-settings__panel" id="sp-key" tab="api-keys" tabIndex={0}>
                   <div className="o-settings__head">
-                    <p className="o-settings__body -first">{'Keys for ' + brand.name + ' only.'}</p>
+                    <p className="o-settings__body -first">
+                      {'Keys for ' + brand.name + ' only. '}
+                      <a className="a-link" href={ROUTES.brandApiDocs}>
+                        How to use the API
+                      </a>
+                    </p>
                     <DialogOpen dialog="create-key" className="a-button -primary">
                       <Icon name="i-plus" />
                       Create key

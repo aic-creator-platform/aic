@@ -282,3 +282,100 @@ export function statPerDay(data: MediaData, f: MediaFilter, s: Span, stat: Stat)
 export function statTotal(data: MediaData, f: MediaFilter, s: Span, stat: Stat): number {
   return statPerDay(data, f, s, stat).reduce((a, b) => a + b, 0);
 }
+
+/* ---- Sending a large media set to the browser (2,000 creators) ----
+   Totals, the chart, the calendar, the ranking and sorting need only each post's numbers. A large set travels
+   packed: each post as a short tuple, its creator and campaign as indexes into lists sent once. Its words and
+   pictures (caption, thumbnail, link, posting time) are fetched for the posts on screen only (loadMediaDetails),
+   so the page stays small however many posts the brand has. A small set travels whole, as before. */
+
+/** shown when Meta gave no thumbnail, and while a packed post's own is on its way */
+export const NO_THUMB = 'footer/phone-tripod-living-room.jpg';
+
+/** past this many posts a set travels packed */
+export const PACK_AT = 1500;
+
+/** [id, creator index, campaign index (-1: none), 0 Instagram / 1 Facebook, day, views per day, like rate,
+    comment rate, watch seconds, length seconds] */
+export type PackedPost = [string, number, number, 0 | 1, number, number[], number, number, number, number];
+
+export type PackedMedia = Omit<MediaData, 'posts'> & {
+  packed: { campaigns: string[]; posts: PackedPost[] };
+};
+
+/** the half of a post fetched for the posts on screen */
+export type MediaDetails = Pick<
+  MediaPost,
+  'account' | 'caption' | 'thumb' | 'thumbAlt' | 'time' | 'reachRate' | 'shareRate' | 'saveRate' | 'url'
+>;
+
+const r5 = (n: number) => Math.round(n * 1e5) / 1e5;
+
+export function packMedia(d: MediaData): MediaData | PackedMedia {
+  if (d.posts.length <= PACK_AT) return d;
+  const keyIndex = new Map(d.creators.map((c, i) => [c.key, i]));
+  const campaigns: string[] = [];
+  const campaignIndex = new Map<string, number>();
+  const posts: PackedPost[] = d.posts.map((p) => {
+    let ci = -1;
+    if (p.campaign) {
+      ci = campaignIndex.get(p.campaign) ?? -1;
+      if (ci < 0) {
+        ci = campaigns.push(p.campaign) - 1;
+        campaignIndex.set(p.campaign, ci);
+      }
+    }
+    return [
+      p.id,
+      keyIndex.get(p.creatorKey) ?? -1,
+      ci,
+      p.platform === 'facebook' ? 1 : 0,
+      p.day,
+      p.views,
+      r5(p.likeRate),
+      r5(p.commentRate),
+      p.watch,
+      p.length,
+    ];
+  });
+  const { posts: _all, ...rest } = d;
+  void _all;
+  return { ...rest, packed: { campaigns, posts } };
+}
+
+export const isPacked = (d: MediaData | PackedMedia): d is PackedMedia => 'packed' in d;
+
+/** the set as the screens use it; a packed post's words and pictures are blank until its details arrive */
+export function unpackMedia(d: MediaData | PackedMedia): MediaData {
+  if (!isPacked(d)) return d;
+  const posts: MediaPost[] = d.packed.posts.map(
+    ([id, ci, ki, pf, day, views, likeRate, commentRate, watch, length]) => {
+      const c = d.creators[ci];
+      return {
+        id,
+        creatorKey: c?.key ?? '',
+        brandId: c?.brandId ?? '',
+        campaign: ki >= 0 ? d.packed.campaigns[ki] : '',
+        platform: pf ? 'facebook' : 'instagram',
+        account: '',
+        caption: '',
+        thumb: NO_THUMB,
+        thumbAlt: '',
+        day,
+        time: '',
+        views,
+        reachRate: 0,
+        likeRate,
+        commentRate,
+        shareRate: 0,
+        saveRate: 0,
+        watch,
+        length,
+        url: '',
+      };
+    },
+  );
+  const { packed: _p, ...rest } = d;
+  void _p;
+  return { ...rest, posts };
+}

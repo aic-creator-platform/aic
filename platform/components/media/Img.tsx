@@ -7,7 +7,8 @@ import type { ImageEntry } from '@/lib/types';
 const IMAGES = manifest as unknown as Record<string, ImageEntry>;
 
 export type ImgProps = {
-  /** path under public/images, as in the manifest: "creators/creator-gimbal-grey.jpg" */
+  /** path under public/images, as in the manifest: "creators/creator-gimbal-grey.jpg", or a post thumbnail's https
+      address from Instagram or Facebook */
   src: string;
   alt: string;
   className?: string;
@@ -24,6 +25,22 @@ export function srcSetFor(src: string): string {
 }
 
 export function Img({ src, alt, className, sizes = '100vw', loading = 'lazy', fetchPriority }: ImgProps) {
+  /* a post's thumbnail from Instagram or Facebook (their CDN address, read by the Meta sync): a plain img, sent
+     without a Referer so the app's addresses don't travel to Meta's servers */
+  if (/^https:\/\//.test(src)) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- a remote thumbnail with no derivatives; images are unoptimized
+      <img
+        className={className}
+        src={src}
+        alt={alt}
+        loading={loading === 'lazy' ? 'lazy' : undefined}
+        fetchPriority={fetchPriority}
+        decoding="async"
+        referrerPolicy="no-referrer"
+      />
+    );
+  }
   const e = IMAGES[src];
   if (!e) throw new Error('image not in manifest: ' + src);
   const srcset = srcSetFor(src);

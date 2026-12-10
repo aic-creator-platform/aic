@@ -43,12 +43,28 @@ const schema = z
     DISCORD_CLIENT_ID: z.string().optional(),
     DISCORD_CLIENT_SECRET: z.string().optional(),
     AMAZON_CLIENT_SECRET: z.string().optional(),
+    /** Meta (Instagram and Facebook). 'mock' answers like Meta from fixtures until AIC's Meta app is set up; like
+        Amazon, off this machine 'mock' also needs META_ALLOW_MOCK=true (staging only). */
+    META_MODE: z.enum(['mock', 'live']).optional(),
+    META_ALLOW_MOCK: z
+      .enum(['true', 'false'])
+      .optional()
+      .transform((v) => v === 'true'),
+    /** the Meta app (App settings > Basic): Facebook Login, and the signature on Meta's deletion requests */
+    META_APP_ID: z.string().optional(),
+    META_APP_SECRET: z.string().optional(),
+    /** the Instagram product inside the same Meta app (Instagram > API setup with Instagram login): its own id and
+        secret, used for "Sign in with Instagram". Left unset, only Facebook login is offered. */
+    INSTAGRAM_APP_ID: z.string().optional(),
+    INSTAGRAM_APP_SECRET: z.string().optional(),
   })
   .superRefine((e, ctx) => {
     if (e.EMAIL_TRANSPORT === 'resend' && !e.RESEND_API_KEY)
       ctx.addIssue({ code: 'custom', path: ['RESEND_API_KEY'], message: 'required when EMAIL_TRANSPORT=resend' });
     if (e.AMAZON_MODE === 'live' && (!e.AMAZON_CLIENT_ID || !e.AMAZON_CLIENT_SECRET))
       ctx.addIssue({ code: 'custom', path: ['AMAZON_CLIENT_ID'], message: 'required when AMAZON_MODE=live' });
+    if (e.META_MODE === 'live' && (!e.META_APP_ID || !e.META_APP_SECRET))
+      ctx.addIssue({ code: 'custom', path: ['META_APP_ID'], message: 'required when META_MODE=live' });
     const local = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(e.APP_URL);
     if (e.NODE_ENV === 'production' && !local && !e.APP_URL.startsWith('https://'))
       ctx.addIssue({ code: 'custom', path: ['APP_URL'], message: 'must be https in production' });
@@ -68,6 +84,8 @@ const schema = z
         path: ['AMAZON_MODE'],
         message: 'mock needs AMAZON_ALLOW_MOCK=true (staging only)',
       });
+    if (e.NODE_ENV === 'production' && !local && e.META_MODE === 'mock' && !e.META_ALLOW_MOCK)
+      ctx.addIssue({ code: 'custom', path: ['META_MODE'], message: 'mock needs META_ALLOW_MOCK=true (staging only)' });
     if (e.NODE_ENV === 'production' && !local && e.EMAIL_TRANSPORT === 'log')
       ctx.addIssue({ code: 'custom', path: ['EMAIL_TRANSPORT'], message: 'use resend outside this machine' });
   });

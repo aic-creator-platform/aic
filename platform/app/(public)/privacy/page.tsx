@@ -31,6 +31,26 @@ export default function Page() {
             Creators see only their own links and earnings. AIC admins see what they need to run campaigns and
             statements.
           </p>
+          <h2>Instagram and Facebook</h2>
+          <p>
+            Creators can connect Instagram or Facebook so their brands see how their videos perform. You sign in on
+            Instagram or Facebook itself; AIC never sees your password. Through that login AIC reads your professional
+            Instagram account and the Facebook Pages you choose: the account name, follower count, and your posts with
+            their captions, thumbnails, views, reach, likes, comments, shares, saves and watch time. AIC only reads. It
+            never posts, replies, sends messages or changes anything on your accounts, and it doesn&apos;t sell this
+            data or use it for advertising. The access keys Instagram and Facebook give AIC are stored encrypted.
+          </p>
+          <h2 id="delete">Deleting your Instagram and Facebook data</h2>
+          <p>
+            Disconnect an account on the Accounts page and AIC stops reading it at once. To have AIC delete everything
+            it read through your Instagram or Facebook login, remove AIC in your Instagram or Facebook settings (Apps
+            and websites) and choose to delete its data: Meta passes the request to AIC, the data is deleted, and you
+            get a confirmation code you can check on our{' '}
+            <a className="a-link" href="/data-deletion">
+              deletion status page
+            </a>
+            . You can also ask the AIC team directly through the form below.
+          </p>
           <h2>Notifications</h2>
           <p>
             New creator applications and onboarding steps can post to a Discord channel chosen by the AIC team. Brand

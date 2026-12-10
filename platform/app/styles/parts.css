@@ -685,3 +685,52 @@
     overflow-wrap: anywhere;
   }
 }
+
+/* ==== The API page (components/partials/ApiDocs.tsx; Settings, API keys > How to use the API) ==== */
+.m-apiDoc {
+  display: grid;
+  gap: 1.6rem;
+  max-width: 88rem;
+  margin-top: 2.4rem;
+}
+.m-apiDoc__toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 2rem;
+  font-size: var(--t-small);
+  line-height: 2.2rem;
+}
+.m-apiDoc__section {
+  scroll-margin-top: 8rem;
+}
+.m-apiDoc__body {
+  display: grid;
+  gap: 1.2rem;
+  color: var(--c-text-2);
+  font-size: var(--t-small);
+  line-height: 2.2rem;
+  text-wrap: pretty;
+}
+.m-apiDoc__code {
+  margin: 0;
+  padding: 1.2rem 1.4rem;
+  overflow-x: auto;
+  border-radius: var(--r-sm);
+  background: var(--c-wash);
+  color: var(--c-text);
+  font-size: var(--t-label);
+  line-height: 2rem;
+  white-space: pre;
+}
+.m-apiDoc__code:focus-visible {
+  outline-offset: 2px;
+}
+.m-apiDoc__table .m-table__t td {
+  height: auto;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+.m-apiDoc__wrap {
+  white-space: normal;
+  min-width: 24rem;
+}

@@ -2,8 +2,8 @@
 /* AIC Creator Platform: Instagram and Facebook connections (Lens pass R13), on Creator > Profile, the admin creator
    detail and creator onboarding. Each row shows its status chip (Connected; Expired, reconnect; Not connected), the
    followers AIC last read and when. Connect opens a short sheet on what AIC reads; its button goes on to the
-   platform's own login (stage 13: the Meta OAuth redirect), which comes back connected. The admin sees the same rows
-   and can send a reconnect reminder instead. */
+   platform's own login (/api/meta/connect), which comes back to Accounts (or onboarding) with the result. The admin
+   sees the same rows and can send a reconnect reminder instead. */
 import { useState } from 'react';
 import { useToast } from '@/components/providers/ToastProvider';
 import { Dialog, DialogX } from '@/components/ui/Dialog';
@@ -43,40 +43,27 @@ export function SocialConnections({
   connections,
   admin = false,
   name,
+  returnTo = 'accounts',
 }: {
   connections: SocialConnection[];
   /** the admin creator detail: read-only rows with a reminder instead of Connect */
   admin?: boolean;
   /** the creator's first name, for the admin's reminder toast */
   name?: string;
+  /** where Instagram or Facebook sends the creator back to */
+  returnTo?: 'accounts' | 'onboarding';
 }) {
   const toast = useToast();
-  const [rows, setRows] = useState(connections);
+  const rows = connections;
   const [sheet, setSheet] = useState<SocialConnection['platform'] | null>(null);
   const [busy, setBusy] = useState(false);
 
   const connect = () => {
     if (!sheet) return;
     setBusy(true);
-    /* stand-in for the round trip to the platform's login; stage 13 redirects to Meta and back */
-    window.setTimeout(() => {
-      setRows((rs) =>
-        rs.map((r) =>
-          r.platform === sheet
-            ? {
-                ...r,
-                status: 'connected',
-                handle: r.handle ?? '@imanimakes',
-                followers: r.followers ?? (sheet === 'Instagram' ? 48200 : 12600),
-                syncedAgo: 'just now',
-              }
-            : r,
-        ),
-      );
-      setBusy(false);
-      setSheet(null);
-      toast(sheet + ' connected');
-    }, 900);
+    // a full navigation: /api/meta/connect is a route handler that redirects to Instagram or Facebook, not a page
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign('/api/meta/connect?kind=' + sheet.toLowerCase() + '&return=' + returnTo);
   };
 
   return (

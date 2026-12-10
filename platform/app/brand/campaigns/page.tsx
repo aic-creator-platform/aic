@@ -5,7 +5,7 @@ import { QuietTable } from '@/components/table/QuietTable';
 import { brandCreatorSheet } from '@/components/table/sheets';
 import { HashView, HashViews } from '@/components/ui/HashViews';
 import { Tab, TabPanel, Tabs } from '@/components/ui/Tabs';
-import type { MediaData } from '@/lib/media';
+import { packMedia, type MediaData } from '@/lib/media';
 import {
   getBrand,
   getMediaData,
@@ -80,7 +80,11 @@ async function CampaignView({ c, p, media }: { media: MediaData; c: BrandCampaig
           />
         </TabPanel>
         <TabPanel className="m-tabPanel" id={'p-' + p + 'm'} tab={t('m')}>
-          <CampaignMedia data={media} campaign={c.name} />
+          {/* this campaign's posts only: every campaign tab would otherwise carry the brand's whole set */}
+          <CampaignMedia
+            data={packMedia({ ...media, posts: media.posts.filter((x) => x.campaign === c.name) })}
+            campaign={c.name}
+          />
         </TabPanel>
         <TabPanel className="m-tabPanel" id={'p-' + p + 'p'} tab={t('p')}>
           <QuietTable

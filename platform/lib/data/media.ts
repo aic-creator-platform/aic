@@ -1,561 +1,452 @@
-/* AIC Creator Platform: queries behind the Media screens (/brand/media, /admin/media) and the admin's
-   "didn't post" count. Returns stand-in data: the posts are built once from each creator's figures on the Creators
-   tables (their 30-day clicks and link sales), so views, sales and sales per 1,000 views agree with the rest of the
-   app. Stage 13 swaps the body of getMediaData for the daily post-metrics job (Instagram and Facebook) joined to
-   link sales by creator and date, and keeps the shape in lib/media.ts. */
+/* AIC Creator Platform: queries behind the Media screens (/admin/media, /brand/media, a brand's campaign media,
+   /creator/media) and the admin's "didn't post" count. Reads what the daily Meta sync stores (social_accounts,
+   social_posts, social_post_days) and joins each creator's link sales for the same days, in the shape lib/media.ts
+   sums and places.
+
+   - The window: the 60 days to yesterday (the last day with figures), so a 30-day range has 30 days to compare with.
+   - A post's views per day are the gains between the lifetime totals read on consecutive days; the first reading's
+     total lands on its own day (or the posting day, if it was read before that).
+   - A post counts for the brand of the campaign it was matched to. A post matched to no campaign counts for the
+     creator's brand when they work with only one; otherwise it shows on the creator's own Media page only.
+   - A creator shows for a brand while they're on one of its campaigns (or posted for it in the window) and have an
+     Instagram account or Facebook Page connected.
+   Who sees what: admins everything, a brand user only their brands, a creator only themselves. */
+import 'server-only';
+import { sql } from 'drizzle-orm';
+import { cache } from 'react';
 import { dayNames } from '@/lib/format';
 import { addDays, rangeToday } from '@/lib/range';
+import { db } from '@/lib/server/db';
+import { getMoneySettings } from '@/lib/server/money/config';
 import { findBrand } from '@/lib/server/team';
-import { SALES } from './standins';
-import { spans, type MediaCreator, type MediaData, type MediaPlatform, type MediaPost } from '@/lib/media';
+import { assertBrand, assertCreator, requireActor } from '@/lib/server/viewer';
+import { IMAGES } from './source';
+import {
+  NO_THUMB,
+  type MediaAccount,
+  type MediaCreator,
+  type MediaData,
+  type MediaDetails,
+  type MediaPlatform,
+  type MediaPost,
+} from '@/lib/media';
 
-/** days held: the 60 days to yesterday (the last day with figures), so a 30-day range has 30 days before it to
-    compare with. The window moves with the calendar, like every other range. */
+/** days held: the 60 days to yesterday */
 const HELD = 60;
 
-type Spec = {
-  id: string;
-  name: string;
-  handle: string;
-  img?: string;
-  brandId: string;
-  campaigns: string[];
-  /** Facebook page as well as Instagram */
-  fb: boolean;
-  clicks: number;
-  sales: number;
-  perWeek: number;
-  /** first day posting for this brand (a campaign that started later), and days since the last post */
-  startDay?: number;
-  quiet?: number;
-  thumbs: string[];
-  seed: number;
-};
-
-const BRANDS = [
-  { id: 'haverly-skin', name: 'Haverly Skin' },
-  { id: 'northfield-naturals', name: 'Northfield Naturals' },
-];
-
-const CAMPAIGNS = [
-  { name: 'Winter glow', brandId: 'haverly-skin' },
-  { name: 'Holiday sets', brandId: 'haverly-skin' },
-  { name: 'Retinol launch', brandId: 'haverly-skin' },
-  { name: 'Morning routine', brandId: 'northfield-naturals' },
-];
-
-const P = {
-  amber: 'products/product-amber-dropper.jpg',
-  black: 'products/product-black-jar.jpg',
-  frosted: 'products/product-frosted-jar.jpg',
-  gift: 'products/product-serum-gift-set.jpg',
-  capsule: 'products/product-capsule-bottle.jpg',
-  tripod: 'footer/phone-tripod-living-room.jpg',
-};
-
 const ALT: Record<string, string> = {
-  [P.amber]: 'Amber glass dropper bottle of serum',
-  [P.black]: 'Black jar of night cream',
-  [P.frosted]: 'Frosted glass jar of moisturizer',
-  [P.gift]: 'Serum gift set in its box',
-  [P.capsule]: 'Bottle of daily capsules',
-  [P.tripod]: 'Phone on a tripod in a living room, set up to film',
+  'products/product-amber-dropper.jpg': 'Amber glass dropper bottle of serum',
+  'products/product-black-jar.jpg': 'Black jar of night cream',
+  'products/product-frosted-jar.jpg': 'Frosted glass jar of moisturizer',
+  'products/product-serum-gift-set.jpg': 'Serum gift set in its box',
+  'products/product-capsule-bottle.jpg': 'Bottle of daily capsules',
+  'footer/phone-tripod-living-room.jpg': 'Phone on a tripod in a living room, set up to film',
 };
 
-/* Clicks and sales (final plus settling) are each creator's 30-day figures on the brand's Creators table and the
-   admin Creators table. Views come out at 0.7 to 1.3 clicks per 100 views. */
-const SPECS: Spec[] = [
-  {
-    id: 'imani-brooks',
-    name: 'Imani Brooks',
-    handle: 'imanimakes',
-    img: 'creators/creator-gimbal-grey-square.jpg',
-    brandId: 'haverly-skin',
-    campaigns: ['Winter glow', 'Retinol launch'],
-    fb: true,
-    clicks: 2410,
-    sales: 7502.58,
-    perWeek: 4.2,
-    thumbs: ['creators/creator-gimbal-grey.jpg', P.amber, 'creators/creator-gimbal-grey-square.jpg', P.frosted],
-    seed: 11,
-  },
-  {
-    id: 'sadie-quinn',
-    name: 'Sadie Quinn',
-    handle: 'sadiequinn',
-    img: 'creators/creator-red-hair-beanie.jpg',
-    brandId: 'haverly-skin',
-    campaigns: ['Winter glow'],
-    fb: true,
-    clicks: 1733,
-    sales: 4942.71,
-    perWeek: 3.6,
-    thumbs: ['creators/creator-red-hair-beanie.jpg', P.amber, P.black],
-    seed: 12,
-  },
-  {
-    id: 'marcus-webb',
-    name: 'Marcus Webb',
-    handle: 'marcuswebb',
-    img: 'creators/creator-hand-chin-teal.jpg',
-    brandId: 'haverly-skin',
-    campaigns: ['Winter glow'],
-    fb: false,
-    clicks: 1634,
-    sales: 4399.2,
-    perWeek: 3.1,
-    thumbs: ['creators/creator-hand-chin-teal.jpg', P.frosted, P.amber],
-    seed: 13,
-  },
-  {
-    id: 'ana-ferreira',
-    name: 'Ana Ferreira',
-    handle: 'ana.ferreira',
-    img: 'creators/creator-curls-outdoor.jpg',
-    brandId: 'haverly-skin',
-    campaigns: ['Winter glow'],
-    fb: true,
-    clicks: 1420,
-    sales: 3607.36,
-    perWeek: 2.8,
-    thumbs: ['creators/creator-curls-outdoor.jpg', P.amber, P.tripod],
-    seed: 14,
-  },
-  {
-    id: 'theo-lindqvist',
-    name: 'Theo Lindqvist',
-    handle: 'theo.lindq',
-    img: 'creators/creator-glasses-green-tee.jpg',
-    brandId: 'haverly-skin',
-    campaigns: ['Holiday sets'],
-    fb: true,
-    clicks: 1098,
-    sales: 3175.78,
-    perWeek: 2.4,
-    thumbs: ['creators/creator-glasses-green-tee.jpg', P.gift, P.black],
-    seed: 15,
-  },
-  {
-    id: 'priya-raman',
-    name: 'Priya Raman',
-    handle: 'priyaraman',
-    img: 'creators/creator-long-hair-park.jpg',
-    brandId: 'haverly-skin',
-    campaigns: ['Winter glow', 'Retinol launch'],
-    fb: false,
-    clicks: 1101,
-    sales: 2971.94,
-    perWeek: 2.6,
-    thumbs: ['creators/creator-long-hair-park.jpg', P.black, P.amber],
-    seed: 16,
-  },
-  {
-    id: 'jade-okafor',
-    name: 'Jade Okafor',
-    handle: 'jadeokafor',
-    img: 'creators/creator-ring-light-phone.jpg',
-    brandId: 'haverly-skin',
-    campaigns: ['Holiday sets'],
-    fb: true,
-    clicks: 1017,
-    sales: 2341.04,
-    perWeek: 2.2,
-    thumbs: ['creators/creator-ring-light-phone.jpg', P.gift, P.tripod],
-    seed: 17,
-  },
-  {
-    id: 'lena-morales',
-    name: 'Lena Morales',
-    handle: 'lenamorales',
-    img: 'creators/creator-phone-call-cream.jpg',
-    brandId: 'haverly-skin',
-    campaigns: ['Holiday sets'],
-    fb: true,
-    clicks: 900,
-    sales: 2135.15,
-    perWeek: 1.9,
-    thumbs: ['creators/creator-phone-call-cream.jpg', P.gift, P.frosted],
-    seed: 18,
-  },
-  {
-    id: 'grace-mwangi',
-    name: 'Grace Mwangi',
-    handle: 'gracemwangi',
-    brandId: 'haverly-skin',
-    campaigns: ['Holiday sets'],
-    fb: false,
-    clicks: 452,
-    sales: 1482.6,
-    perWeek: 1.6,
-    thumbs: [P.gift, P.frosted, P.tripod],
-    seed: 19,
-  },
-  {
-    id: 'hollis-grant',
-    name: 'Hollis Grant',
-    handle: 'hollisgrant',
-    brandId: 'haverly-skin',
-    campaigns: ['Winter glow'],
-    fb: true,
-    clicks: 468,
-    sales: 1030.6,
-    perWeek: 1.4,
-    quiet: 9,
-    thumbs: [P.amber, P.tripod, P.black],
-    seed: 20,
-  },
-  {
-    id: 'iris-fenn',
-    name: 'Iris Fenn',
-    handle: 'irisfenn',
-    brandId: 'haverly-skin',
-    campaigns: ['Holiday sets'],
-    fb: false,
-    clicks: 371,
-    sales: 1183.9,
-    perWeek: 1.5,
-    quiet: 8,
-    thumbs: [P.gift, P.black, P.tripod],
-    seed: 21,
-  },
-  {
-    id: 'mei-tanaka',
-    name: 'Mei Tanaka',
-    handle: 'meitanaka',
-    brandId: 'haverly-skin',
-    campaigns: ['Winter glow'],
-    fb: false,
-    clicks: 402,
-    sales: 869.6,
-    perWeek: 1.3,
-    quiet: 12,
-    thumbs: [P.frosted, P.amber, P.tripod],
-    seed: 22,
-  },
-  {
-    id: 'yara-haddad',
-    name: 'Yara Haddad',
-    handle: 'yarahaddad',
-    brandId: 'haverly-skin',
-    campaigns: ['Retinol launch'],
-    fb: true,
-    clicks: 398,
-    sales: 916.95,
-    perWeek: 2.4,
-    startDay: 44,
-    thumbs: [P.black, P.amber, P.tripod],
-    seed: 23,
-  },
-  {
-    id: 'hattie-lowe',
-    name: 'Hattie Lowe',
-    handle: 'hattielowe',
-    brandId: 'haverly-skin',
-    campaigns: ['Holiday sets'],
-    fb: false,
-    clicks: 201,
-    sales: 576.8,
-    perWeek: 1.2,
-    quiet: 34,
-    thumbs: [P.gift, P.tripod],
-    seed: 24,
-  },
-  {
-    id: 'rafe-donnelly',
-    name: 'Rafe Donnelly',
-    handle: 'rafedonnelly',
-    brandId: 'northfield-naturals',
-    campaigns: ['Morning routine'],
-    fb: true,
-    clicks: 2604,
-    sales: 7128.95,
-    perWeek: 4,
-    thumbs: [P.capsule, P.tripod, P.frosted],
-    seed: 31,
-  },
-  {
-    id: 'theo-lindqvist',
-    name: 'Theo Lindqvist',
-    handle: 'theo.lindq',
-    img: 'creators/creator-glasses-green-tee.jpg',
-    brandId: 'northfield-naturals',
-    campaigns: ['Morning routine'],
-    fb: true,
-    clicks: 958,
-    sales: 2776.25,
-    perWeek: 1.8,
-    thumbs: [P.capsule, 'creators/creator-glasses-green-tee.jpg'],
-    seed: 32,
-  },
-  {
-    id: 'ana-ferreira',
-    name: 'Ana Ferreira',
-    handle: 'ana.ferreira',
-    img: 'creators/creator-curls-outdoor.jpg',
-    brandId: 'northfield-naturals',
-    campaigns: ['Morning routine'],
-    fb: true,
-    clicks: 812,
-    sales: 2228.1,
-    perWeek: 1.6,
-    thumbs: ['creators/creator-curls-outdoor.jpg', P.capsule],
-    seed: 33,
-  },
-  {
-    id: 'jade-okafor',
-    name: 'Jade Okafor',
-    handle: 'jadeokafor',
-    img: 'creators/creator-ring-light-phone.jpg',
-    brandId: 'northfield-naturals',
-    campaigns: ['Morning routine'],
-    fb: true,
-    clicks: 694,
-    sales: 1867.8,
-    perWeek: 1.5,
-    quiet: 10,
-    thumbs: [P.capsule, 'creators/creator-ring-light-phone.jpg'],
-    seed: 34,
-  },
-  {
-    id: 'lena-morales',
-    name: 'Lena Morales',
-    handle: 'lenamorales',
-    img: 'creators/creator-phone-call-cream.jpg',
-    brandId: 'northfield-naturals',
-    campaigns: ['Morning routine'],
-    fb: true,
-    clicks: 731,
-    sales: 2073.35,
-    perWeek: 1.4,
-    thumbs: ['creators/creator-phone-call-cream.jpg', P.capsule],
-    seed: 35,
-  },
-  {
-    id: 'niamh-corrigan',
-    name: 'Niamh Corrigan',
-    handle: 'niamhcorrigan',
-    brandId: 'northfield-naturals',
-    campaigns: ['Morning routine'],
-    fb: false,
-    clicks: 1088,
-    sales: 3360.9,
-    perWeek: 2.2,
-    thumbs: [P.capsule, P.frosted, P.tripod],
-    seed: 36,
-  },
-];
+type Scope = { brandId?: string; creatorId?: string };
 
-const CAPTIONS: Record<string, string[]> = {
-  'Winter glow': [
-    'My winter morning routine with the Vitamin C serum',
-    'Dull December skin? This is what I changed',
-    'Get ready with me: winter glow edition',
-    'The amber bottle everyone keeps asking about',
-    'Two weeks of Vitamin C, honest update',
-    'What I put on before a 6am shoot',
-    'Glow without makeup, 3 steps',
-    'Cold wind, dry skin: my fix',
-  ],
-  'Holiday sets': [
-    'Unboxing the Haverly holiday set',
-    'Gift guide: the set I am giving my sister',
-    'Under $50 skincare gifts that look expensive',
-    "What's inside the holiday set, piece by piece",
-    'Wrapping gifts and talking skincare',
-    'Stocking stuffers for the skincare person',
-  ],
-  'Retinol launch': [
-    'Retinol for beginners: how I started',
-    'Night 1 with the new Haverly retinol',
-    'Day 10 on retinol, close-up check',
-    'How I layer retinol without the flaking',
-    'Answering your retinol questions',
-  ],
-  'Morning routine': [
-    'My 7am morning routine, start to finish',
-    'What is on my supplement shelf',
-    'Morning smoothie and my daily capsules',
-    '30 days of a calmer morning',
-    'Slow morning, real breakfast',
-    'The counter jar everyone asks about',
-  ],
-};
+const isUuid = (v: string) => /^[0-9a-f-]{36}$/i.test(v);
 
-const TIMES = ['7:12 am', '8:40 am', '11:05 am', '12:30 pm', '5:48 pm', '6:15 pm', '7:42 pm', '8:20 pm', '9:05 pm'];
+/** a uuid[] literal for `= any(...)`: the ids come from our own queries, and each is checked before it's inlined */
+function uuidArray(ids: string[]) {
+  if (ids.some((id) => !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))) {
+    throw new Error('expected creator ids');
+  }
+  return sql.raw(`'{${ids.join(',')}}'::uuid[]`);
+}
 
-function rng(seed: number) {
-  let a = seed * 2654435761;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+function window_(): { start: string; end: string; days: string[]; dates: string[] } {
+  const end = rangeToday();
+  const start = addDays(end, -(HELD - 1));
+  const days = dayNames(HELD, new Date(start + 'T12:00:00'));
+  const dates = days.map((d, i) => d + ', ' + addDays(start, i).slice(0, 4));
+  return { start, end, days, dates };
+}
+
+function empty(): MediaData {
+  const { start, days, dates } = window_();
+  return { start, days, dates, brands: [], campaigns: [], creators: [], posts: [] };
+}
+
+/** whole days from `start` to `iso` */
+const dayIndex = (start: string, iso: string) =>
+  Math.round((Date.parse(iso + 'T00:00:00Z') - Date.parse(start + 'T00:00:00Z')) / 86_400_000);
+
+/** the posting day (YYYY-MM-DD) and time ("7:12 pm") in the platform's timezone */
+function localDayTime(at: Date, timeZone: string): { day: string; time: string } {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  }).formatToParts(at);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
+  return {
+    day: get('year') + '-' + get('month') + '-' + get('day'),
+    time: get('hour') + ':' + get('minute') + ' ' + get('dayPeriod').toLowerCase(),
   };
 }
 
-/** share of a post's lifetime views gained on each day after posting */
-const CURVE = (() => {
-  const w = [0.27, 0.2, 0.13, 0.09, 0.065];
-  while (w.length < HELD) w.push(w[w.length - 1] * 0.82);
-  return w;
-})();
+type PairRow = {
+  creator_id: string;
+  brand_id: string;
+  slug: string;
+  name: string;
+  handle: string | null;
+  photo_key: string | null;
+  brand_slug: string;
+  brand_name: string;
+  /** how many brands the creator works with in all (before any brand filter), for posts matched to no campaign */
+  brand_count: number;
+  accounts: { platform: MediaPlatform; name: string }[];
+};
 
-/** the last 30 days follow the brand's own daily sales (Nov 3 to Dec 2), so the newest, still settling days run
-    lower here just as they do on the overview */
-const SALES_MEAN = SALES.reduce((a, b) => a + b, 0) / SALES.length;
-function shape(d: number): number {
-  const i = d - (HELD - SALES.length);
-  return i >= 0 ? SALES[i] / SALES_MEAN : 1;
+/** the creator and brand pairs the screens show, with each creator's connected accounts */
+async function pairsFor(scope: Scope, from: string): Promise<PairRow[]> {
+  return (await db().execute(sql`
+    with pairs as (
+      select cc.creator_id, ca.brand_id from campaign_creators cc join campaigns ca on ca.id = cc.campaign_id
+      where cc.status = 'active'
+      union
+      select p.creator_id, ca.brand_id from social_posts p join campaigns ca on ca.id = p.campaign_id
+      where p.posted_at >= ${from}::date
+    ), counted as (
+      select pr.creator_id, pr.brand_id, count(*) over (partition by pr.creator_id)::int as brand_count
+      from pairs pr join brands b on b.id = pr.brand_id where b.archived_at is null
+    )
+    select c.creator_id, c.brand_id, cr.slug, cr.name, cr.handle, cr.photo_key, b.slug as brand_slug,
+      b.name as brand_name, c.brand_count,
+      (select json_agg(json_build_object('platform', a.platform, 'name', a.name) order by a.platform desc, a.name)
+        from social_accounts a where a.creator_id = c.creator_id and a.active) as accounts
+    from counted c join creators cr on cr.id = c.creator_id join brands b on b.id = c.brand_id
+    where exists (select 1 from social_accounts a where a.creator_id = c.creator_id and a.active)
+      ${scope.brandId ? sql`and c.brand_id = ${scope.brandId}` : sql``}
+      ${scope.creatorId ? sql`and c.creator_id = ${scope.creatorId}` : sql``}
+    order by b.name, cr.name`)) as unknown as PairRow[];
 }
 
-const ALPHA = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_';
+type PostRow = {
+  id: string;
+  creator_id: string;
+  platform: MediaPlatform;
+  account: string;
+  caption: string;
+  permalink: string | null;
+  thumbnail_url: string | null;
+  posted_at: string | Date;
+  length_sec: number | null;
+  campaign: string | null;
+  campaign_brand_id: string | null;
+  /** the post's summary: the first day read, and lifetime views on each day from it */
+  days_from: string | null;
+  daily_views: (string | number)[] | null;
+  views: number | null;
+  reach: number | null;
+  likes: number | null;
+  comments: number | null;
+  shares: number | null;
+  saves: number | null;
+  avg_watch_ms: number | null;
+};
 
-function build(start: string): MediaData {
-  const days = dayNames(HELD, new Date(start + 'T12:00:00'));
-  const dates = days.map((d, i) => d + ', ' + addDays(start, i).slice(0, 4));
-  const creators: MediaCreator[] = [];
-  const posts: MediaPost[] = [];
-  const { cur } = spans(HELD, 30);
+/** the creators' posts in the window with their summaries (one row per post: lib/server/meta/summary.ts) */
+async function postsFor(creatorIds: string[], from: string): Promise<PostRow[]> {
+  if (!creatorIds.length) return [];
+  return (await db().execute(sql`
+    select p.id, p.creator_id, p.platform, a.name as account, p.caption, p.permalink, p.thumbnail_url, p.posted_at,
+      p.length_sec, ca.name as campaign, ca.brand_id as campaign_brand_id, p.days_from::text as days_from,
+      p.daily_views, p.views, p.reach, p.likes, p.comments, p.shares, p.saves, p.avg_watch_ms
+    from social_posts p
+    join social_accounts a on a.id = p.account_id
+    left join campaigns ca on ca.id = p.campaign_id
+    where p.creator_id = any(${uuidArray(creatorIds)})
+      and p.posted_at >= ${from}::date - interval '1 day'
+    order by p.posted_at desc`)) as unknown as PostRow[];
+}
 
-  for (const s of SPECS) {
-    const r = rng(s.seed);
-    const key = s.id + '@' + s.brandId;
-    const brandName = BRANDS.find((b) => b.id === s.brandId)!.name;
-    const accounts: { platform: MediaPlatform; handle: string }[] = [{ platform: 'instagram', handle: '@' + s.handle }];
-    if (s.fb) accounts.push({ platform: 'facebook', handle: s.name });
-    const mine: MediaPost[] = [];
-    const first = s.startDay ?? 0;
-    const lastDay = HELD - 1 - (s.quiet ?? 0);
-    let n = 0;
-    for (let d = first; d <= lastDay; d++) {
-      const chance = s.perWeek / 7;
-      let k = r() < chance ? 1 : 0;
-      if (k && r() < 0.14) k = 2;
-      for (let j = 0; j < k; j++) {
-        const fb = s.fb && r() < 0.3;
-        const campaign = s.campaigns.length > 1 && d >= 44 && r() < 0.5 ? s.campaigns[1] : s.campaigns[0];
-        const pool = CAPTIONS[campaign];
-        const thumb = s.thumbs[n % s.thumbs.length];
-        const viral = r() < 0.08 ? 3 + r() * 2 : 1;
-        const life = (fb ? 0.55 : 1) * (0.55 + r() * 0.9) * viral;
-        const views: number[] = [];
-        for (let k2 = 0; d + k2 < HELD; k2++) views.push(life * CURVE[k2] * (0.85 + r() * 0.3));
-        const code = Array.from({ length: 11 }, () => ALPHA[Math.floor(r() * ALPHA.length)]).join('');
-        mine.push({
-          id: s.id + '-' + s.brandId.split('-')[0] + '-' + d + '-' + j,
-          creatorKey: key,
-          brandId: s.brandId,
-          campaign,
-          platform: fb ? 'facebook' : 'instagram',
-          account: fb ? s.name : '@' + s.handle,
-          caption: pool[Math.floor(r() * pool.length)],
-          thumb,
-          thumbAlt: thumb.startsWith('creators/') ? s.name + ' filming for ' + brandName : ALT[thumb],
-          day: d,
-          time: TIMES[Math.floor(r() * TIMES.length)],
-          views,
-          reachRate: 0.68 + r() * 0.2,
-          likeRate: fb ? 0.016 + r() * 0.012 : 0.032 + r() * 0.026,
-          commentRate: 0.0011 + r() * 0.0026,
-          shareRate: 0.0018 + r() * 0.004,
-          saveRate: fb ? 0.001 + r() * 0.002 : 0.004 + r() * 0.007,
-          watch: 0,
-          length: 0,
-          url: fb
-            ? 'https://www.facebook.com/' +
-              s.name.toLowerCase().replace(/[^a-z]/g, '') +
-              '/videos/' +
-              String(Math.floor(1e14 + r() * 8.9e14))
-            : 'https://www.instagram.com/reel/' + code + '/',
-        });
-        const length = 14 + Math.floor(r() * 46);
-        const last = mine[mine.length - 1];
-        last.length = length;
-        last.watch = Math.round(length * (0.28 + r() * 0.32));
-        n++;
-      }
-    }
+/** link sales per creator, brand and day in the window, in cents */
+async function salesFor(
+  creatorIds: string[],
+  start: string,
+  end: string,
+): Promise<{ creator_id: string; brand_id: string; day: string; cents: string | number }[]> {
+  if (!creatorIds.length) return [];
+  return (await db().execute(sql`
+    select l.creator_id, l.brand_id, d.day::text as day, sum(d.sales_cents)::bigint as cents
+    from link_daily_metrics d join tracking_links l on l.id = d.link_id
+    where l.creator_id = any(${uuidArray(creatorIds)})
+      and d.day between ${start}::date and ${end}::date
+    group by l.creator_id, l.brand_id, d.day`)) as unknown as {
+    creator_id: string;
+    brand_id: string;
+    day: string;
+    cents: string | number;
+  }[];
+}
 
-    /* scale views so the creator's last 30 days sit at their clicks over a 0.7% to 1.3% click rate */
-    const target = s.clicks / (0.007 + r() * 0.006);
-    let got = 0;
-    for (const p of mine) for (let d = Math.max(cur.from, p.day); d <= cur.to; d++) got += p.views[d - p.day];
-    const k = (s.quiet ?? 0) >= 30 ? target / 6 / Math.max(1, got) : target / Math.max(1, got);
-    for (const p of mine) p.views = p.views.map((v) => Math.round(v * k));
-    posts.push(...mine);
+function altFor(thumb: string, name: string, brandName: string): string {
+  if (thumb.startsWith('creators/')) return name + ' filming for ' + brandName;
+  if (/^https:\/\//.test(thumb)) return 'Video by ' + name;
+  return ALT[thumb] ?? 'Video by ' + name;
+}
 
-    /* link sales follow the views a day behind, over a steady base; the last 30 days add up to the table's sales */
-    const daily = new Array<number>(HELD).fill(0);
-    for (const p of mine) p.views.forEach((v, i) => (daily[p.day + i] += v));
-    const mean = daily.reduce((a, b) => a + b, 0) / Math.max(1, HELD - first);
-    const raw = daily.map((_, d) =>
-      d < first ? 0 : (0.45 + (0.55 * (daily[d - 1] ?? mean)) / Math.max(1, mean)) * (0.85 + r() * 0.3) * shape(d),
-    );
-    let rawCur = 0;
-    for (let d = cur.from; d <= cur.to; d++) rawCur += raw[d];
-    const sales = raw.map((v) => Math.round(((v * s.sales) / rawCur) * 100) / 100);
-    creators.push({
-      key,
-      id: s.id,
-      name: s.name,
-      handle: '@' + s.handle,
-      img: s.img,
-      brandId: s.brandId,
-      brandName,
+/** Build the screens' data for a scope. `forCreator`: the creator's own page, which keeps posts matched to no
+    campaign even when the creator works with several brands (under the first of them). */
+const build = cache(async (brandId: string, creatorId: string, forCreator: boolean): Promise<MediaData> => {
+  const scope: Scope = { brandId: brandId || undefined, creatorId: creatorId || undefined };
+  const { start, end, days, dates } = window_();
+  const [settings, pairs] = await Promise.all([getMoneySettings(), pairsFor(scope, start)]);
+  if (!pairs.length) return { start, days, dates, brands: [], campaigns: [], creators: [], posts: [] };
+
+  const ids = [...new Set(pairs.map((p) => p.creator_id))];
+  const [postRows, saleRows] = await Promise.all([postsFor(ids, start), salesFor(ids, start, end)]);
+
+  const pairKey = (creatorId: string, brandId: string) => creatorId + '|' + brandId;
+  const byPair = new Map(pairs.map((p) => [pairKey(p.creator_id, p.brand_id), p]));
+  const firstPair = new Map<string, PairRow>();
+  for (const p of pairs) if (!firstPair.has(p.creator_id)) firstPair.set(p.creator_id, p);
+  const mediaKey = (p: PairRow) => p.slug + '@' + p.brand_slug;
+
+  const creators: MediaCreator[] = pairs.map((p) => {
+    const accounts: MediaAccount[] = (p.accounts ?? []).map((a) => ({ platform: a.platform, handle: a.name }));
+    const ig = accounts.find((a) => a.platform === 'instagram');
+    return {
+      key: mediaKey(p),
+      id: p.slug,
+      name: p.name,
+      handle: p.handle ? '@' + p.handle.replace(/^@/, '') : (ig?.handle ?? ''),
+      // a photo from the image set; an uploaded photo the avatar can't place shows initials instead
+      img: p.photo_key && IMAGES[p.photo_key] ? p.photo_key : undefined,
+      brandId: p.brand_slug,
+      brandName: p.brand_name,
       accounts,
-      sales,
+      sales: new Array<number>(HELD).fill(0),
+    };
+  });
+  const creatorByKey = new Map(creators.map((c) => [c.key, c]));
+  for (const s of saleRows) {
+    const pair = byPair.get(pairKey(s.creator_id, s.brand_id));
+    const i = dayIndex(start, s.day);
+    if (!pair || i < 0 || i >= HELD) continue;
+    creatorByKey.get(mediaKey(pair))!.sales[i] = Number(s.cents) / 100;
+  }
+
+  const posts: MediaPost[] = [];
+  const usedCampaigns = new Map<string, { name: string; brandId: string }>();
+  for (const r of postRows) {
+    // the brand the post counts for
+    let pair = r.campaign_brand_id ? byPair.get(pairKey(r.creator_id, r.campaign_brand_id)) : undefined;
+    if (!pair && !r.campaign_brand_id) {
+      const only = firstPair.get(r.creator_id);
+      if (only && (only.brand_count === 1 || forCreator)) pair = only;
+    }
+    if (!pair) continue;
+    const at = r.posted_at instanceof Date ? r.posted_at : new Date(r.posted_at);
+    const local = localDayTime(at, settings.timezone);
+    const day = dayIndex(start, local.day);
+    if (day < 0 || day >= HELD) continue;
+    const views = new Array<number>(HELD - day).fill(0);
+    // each day's gain on the day before; the first reading's total lands on its own day (or the posting day), and
+    // readings after the window's last day wait for the window to move
+    if (r.days_from && r.daily_views) {
+      const first = dayIndex(start, r.days_from);
+      let before = 0;
+      r.daily_views.forEach((v, k) => {
+        const total = Number(v);
+        const at = first + k;
+        if (at > HELD - 1) return;
+        const i = Math.max(at, day) - day;
+        if (i < views.length) views[i] += Math.max(total - before, 0);
+        before = Math.max(before, total);
+      });
+    }
+    const total = Number(r.views ?? 0);
+    const rate = (n: number | null) => (total > 0 ? Number(n ?? 0) / total : 0);
+    const thumb = r.thumbnail_url || NO_THUMB;
+    const campaign = r.campaign ?? '';
+    if (campaign) usedCampaigns.set(pair.brand_slug + '|' + campaign, { name: campaign, brandId: pair.brand_slug });
+    posts.push({
+      id: r.id,
+      creatorKey: mediaKey(pair),
+      brandId: pair.brand_slug,
+      campaign,
+      platform: r.platform,
+      account: r.account,
+      caption: r.caption,
+      thumb,
+      thumbAlt: altFor(thumb, pair.name, pair.brand_name),
+      day,
+      time: local.time,
+      views,
+      reachRate: rate(r.reach),
+      likeRate: rate(r.likes),
+      commentRate: rate(r.comments),
+      shareRate: rate(r.shares),
+      saveRate: rate(r.saves),
+      watch: Math.round(Number(r.avg_watch_ms ?? 0) / 1000),
+      length: r.length_sec ?? 0,
+      url: r.permalink ?? '',
     });
   }
   posts.sort((a, b) => b.day - a.day);
-  return { start, days, dates, brands: BRANDS, campaigns: CAMPAIGNS, creators, posts };
-}
 
-let cache: MediaData | null = null;
-function data(): MediaData {
-  const start = addDays(rangeToday(), -(HELD - 1));
-  if (cache?.start !== start) cache = build(start);
-  return cache;
-}
+  const brands = [...new Map(pairs.map((p) => [p.brand_slug, { id: p.brand_slug, name: p.brand_name }])).values()];
+  const campaigns = [...usedCampaigns.values()].sort((a, b) => a.name.localeCompare(b.name));
+  return { start, days, dates, brands, campaigns, creators, posts };
+});
 
-/** Every post, creator and day held for one brand, or for every brand when brandId is left out. Returns stand-in
-    data. */
+/** Every post, creator and day held for one brand (its id or slug), or for every brand when brandId is left out
+    (admins only). */
 export async function getMediaData(brandId?: string): Promise<MediaData> {
-  const all = data();
-  if (!brandId) return all;
-  // the brand screens pass the brand's id; the posts are filed under its slug
-  if (/^[0-9a-f-]{36}$/i.test(brandId)) brandId = (await findBrand(brandId))?.slug ?? brandId;
-  return {
-    ...all,
-    brands: all.brands.filter((b) => b.id === brandId),
-    campaigns: all.campaigns.filter((c) => c.brandId === brandId),
-    creators: all.creators.filter((c) => c.brandId === brandId),
-    posts: all.posts.filter((p) => p.brandId === brandId),
-  };
+  if (!brandId) {
+    await requireActor('admin');
+    return build('', '', false);
+  }
+  const v = await requireActor('admin', 'brand');
+  const b = await findBrand(brandId);
+  if (!b) return empty();
+  assertBrand(v, b.id);
+  return build(b.id, '', false);
 }
 
-/** Creators (per brand) with no post in the last `days` days (7: "didn't post this week"), for one brand or all.
-    Returns stand-in data. */
+/** Creators (per brand) with an account connected and no post for that brand in the last `days` days (7: "didn't
+    post this week"), for one brand or all. One query, so the admin overview stays quick at 2,000 creators. */
 export async function countDidntPost(brandId?: string, days = 7): Promise<number> {
-  const d = await getMediaData(brandId);
-  const from = d.days.length - days;
-  const posted = new Set(d.posts.filter((p) => p.day >= from).map((p) => p.creatorKey));
-  return d.creators.filter((c) => !posted.has(c.key)).length;
+  let scopeBrand: string | null = null;
+  if (!brandId) await requireActor('admin');
+  else {
+    const v = await requireActor('admin', 'brand');
+    const b = await findBrand(brandId);
+    if (!b) return 0;
+    assertBrand(v, b.id);
+    scopeBrand = b.id;
+  }
+  const from = addDays(rangeToday(), -(days - 1));
+  const [row] = (await db().execute(sql`
+    with pairs as (
+      select distinct cc.creator_id, ca.brand_id from campaign_creators cc join campaigns ca on ca.id = cc.campaign_id
+      join brands b on b.id = ca.brand_id
+      where cc.status = 'active' and b.archived_at is null
+    ), counted as (
+      select creator_id, brand_id, count(*) over (partition by creator_id) as brand_count from pairs
+    )
+    select count(*)::int as n from counted c
+    where exists (select 1 from social_accounts a where a.creator_id = c.creator_id and a.active)
+      ${scopeBrand ? sql`and c.brand_id = ${scopeBrand}` : sql``}
+      and not exists (
+        select 1 from social_posts p left join campaigns pc on pc.id = p.campaign_id
+        where p.creator_id = c.creator_id and p.posted_at >= ${from}::date
+          and (pc.brand_id = c.brand_id or (p.campaign_id is null and c.brand_count = 1))
+      )`)) as unknown as { n: number }[];
+  return row?.n ?? 0;
 }
 
-/** One creator's own posts and accounts, across every brand they post for (Creator > Media). Returns stand-in data. */
-export async function getCreatorMediaData(creatorId: string): Promise<MediaData> {
-  const all = data();
-  const creators = all.creators.filter((c) => c.id === creatorId);
-  const keys = new Set(creators.map((c) => c.key));
-  const brandIds = new Set(creators.map((c) => c.brandId));
-  const posts = all.posts.filter((p) => keys.has(p.creatorKey));
-  const names = new Set(posts.map((p) => p.campaign));
+/** One creator's own posts and accounts, across every brand they post for (Creator > Media, and the admin's view
+    of a creator). `creatorRef` is the creator's id or slug; empty answers nothing. */
+export async function getCreatorMediaData(creatorRef: string): Promise<MediaData> {
+  if (!creatorRef) return empty();
+  const v = await requireActor('admin', 'creator');
+  const [c] = (await db().execute(
+    isUuid(creatorRef)
+      ? sql`select id from creators where id = ${creatorRef} limit 1`
+      : sql`select id from creators where slug = ${creatorRef} limit 1`,
+  )) as unknown as { id: string }[];
+  if (!c) return empty();
+  assertCreator(v, c.id);
+  return build('', c.id, true);
+}
+
+/** past this many posts in the window, admin Media shows one brand at a time (all brands would be too much to send) */
+const ADMIN_ALL_MAX = 6000;
+
+/** Admin > Media: every brand while the set is small enough to send; otherwise one brand at a time (the one asked
+    for, else the brand with the most posts), with the brands to choose from. */
+export async function getAdminMediaData(
+  brandRef?: string,
+): Promise<{ data: MediaData; pick: { current: string; brands: { id: string; name: string }[] } | null }> {
+  await requireActor('admin');
+  const { start } = window_();
+  const counts = (await db().execute(sql`
+    select b.id, b.slug, b.name, count(p.id)::int as posts
+    from brands b
+    left join campaigns ca on ca.brand_id = b.id
+    left join social_posts p on p.campaign_id = ca.id and p.posted_at >= ${start}::date
+    where b.archived_at is null
+    group by b.id, b.slug, b.name
+    order by b.name`)) as unknown as { id: string; slug: string; name: string; posts: number }[];
+  const total = counts.reduce((n, b) => n + b.posts, 0);
+  if (total <= ADMIN_ALL_MAX && !brandRef) return { data: await build('', '', false), pick: null };
+  const chosen =
+    counts.find((b) => b.slug === brandRef || b.id === brandRef) ?? [...counts].sort((a, b) => b.posts - a.posts)[0];
+  const brands = counts.map((b) => ({ id: b.slug, name: b.name }));
+  if (!chosen) return { data: empty(), pick: null };
   return {
-    ...all,
-    brands: all.brands.filter((b) => brandIds.has(b.id)),
-    campaigns: all.campaigns.filter((c) => brandIds.has(c.brandId) && names.has(c.name)),
-    creators,
-    posts,
+    data: await build(chosen.id, '', false),
+    pick: total <= ADMIN_ALL_MAX ? null : { current: chosen.slug, brands },
   };
+}
+
+/** The words and pictures of the posts on screen (a packed set sends only their numbers). Only posts the viewer may
+    see: admins any, a brand user their brands' creators' posts, a creator their own. At most 60 at a time. */
+export async function mediaDetails(ids: string[]): Promise<Record<string, MediaDetails>> {
+  const v = await requireActor('admin', 'brand', 'creator');
+  const want = [...new Set(ids)].filter((id) =>
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id),
+  );
+  if (!want.length) return {};
+  if (want.length > 60) want.length = 60;
+  const scope =
+    v.role === 'admin'
+      ? sql``
+      : v.role === 'creator'
+        ? sql`and p.creator_id = ${v.creatorId ?? '00000000-0000-0000-0000-000000000000'}`
+        : v.brandIds.length
+          ? sql`and exists (select 1 from campaign_creators cc join campaigns c2 on c2.id = cc.campaign_id
+              where cc.creator_id = p.creator_id and c2.brand_id = any(${uuidArray(v.brandIds)}))
+              and (p.campaign_id is null or ca.brand_id = any(${uuidArray(v.brandIds)}))`
+          : sql`and false`;
+  const rows = (await db().execute(sql`
+    select p.id, a.name as account, p.caption, p.thumbnail_url, p.posted_at, p.permalink, cr.name as creator,
+      coalesce(b.name, '') as brand, p.views, p.reach, p.shares, p.saves
+    from social_posts p
+    join social_accounts a on a.id = p.account_id
+    join creators cr on cr.id = p.creator_id
+    left join campaigns ca on ca.id = p.campaign_id
+    left join brands b on b.id = ca.brand_id
+    where p.id = any(${uuidArray(want)}) ${scope}`)) as unknown as {
+    id: string;
+    account: string;
+    caption: string;
+    thumbnail_url: string | null;
+    posted_at: string | Date;
+    permalink: string | null;
+    creator: string;
+    brand: string;
+    views: number | null;
+    reach: number | null;
+    shares: number | null;
+    saves: number | null;
+  }[];
+  const settings = await getMoneySettings();
+  const out: Record<string, MediaDetails> = {};
+  for (const r of rows) {
+    const total = Number(r.views ?? 0);
+    const rate = (n: number | null) => Math.round((total > 0 ? Number(n ?? 0) / total : 0) * 1e5) / 1e5;
+    const thumb = r.thumbnail_url || NO_THUMB;
+    out[r.id] = {
+      account: r.account,
+      caption: r.caption,
+      thumb,
+      thumbAlt: altFor(thumb, r.creator, r.brand),
+      time: localDayTime(r.posted_at instanceof Date ? r.posted_at : new Date(r.posted_at), settings.timezone).time,
+      reachRate: rate(r.reach),
+      shareRate: rate(r.shares),
+      saveRate: rate(r.saves),
+      url: r.permalink ?? '',
+    };
+  }
+  return out;
 }

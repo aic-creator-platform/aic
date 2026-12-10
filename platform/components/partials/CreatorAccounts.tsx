@@ -3,9 +3,12 @@
    (adds that one account) or with Facebook (adds the Pages they manage and the Instagram accounts linked to them).
    The page lists those logins, then the accounts AIC reads through them, with followers and the last 30 days of
    views and videos. An expired login stops its accounts updating until the creator reconnects. Activity keeps a
-   dated record. The round trip to Instagram or Facebook is a stand-in here; stage 13 is the Meta login. */
+   dated record. Connecting goes to /api/meta/connect (consent on Instagram's or Facebook's own page) and comes back
+   here with ?meta=<status>; Disconnect is the disconnectMetaLogin action. */
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { disconnectMetaLogin } from '@/lib/actions/forms';
+import { submit } from '@/lib/actions';
 import { Glyph } from '@/components/partials/SocialConnections';
 import { useToast } from '@/components/providers/ToastProvider';
 import { Dialog, DialogClose, DialogX } from '@/components/ui/Dialog';
@@ -31,6 +34,22 @@ const CHOICES: { platform: Platform; title: string; text: string }[] = [
   },
 ];
 
+/** what ?meta=<status> from the callback says, as a toast */
+const META_STATUS: Record<string, string> = {
+  connected: 'Connected. Your accounts are updating; figures show within a few minutes.',
+  'no-accounts':
+    "That login didn't give AIC any accounts to read. Instagram needs a Creator or Business account; Facebook needs a Page you manage.",
+  'missing-permissions':
+    'AIC needs to read your Pages and their posts. Connect again and leave every permission switched on.',
+  'account-taken': 'That account is already connected by another creator on AIC. Message the AIC team if it’s yours.',
+  unavailable: 'Connecting Instagram and Facebook isn’t open yet. Try again soon.',
+  denied: 'Nothing was connected. You can try again any time.',
+  expired: 'That took too long. Start again.',
+  busy: 'Too many tries. Wait a few minutes, then try again.',
+  failed: 'Instagram or Facebook didn’t finish the sign in. Try again.',
+  error: 'Something went wrong. Try again.',
+};
+
 export function AccountsScreen({ data }: { data: CreatorAccounts }) {
   const toast = useToast();
   const [logins, setLogins] = useState(data.logins);
@@ -42,29 +61,30 @@ export function AccountsScreen({ data }: { data: CreatorAccounts }) {
   const expired = logins.filter((l) => l.status === 'expired');
   const followers = accounts.reduce((n, a) => n + a.followers, 0);
 
-  /* stand-in for the round trip to Instagram or Facebook: the login comes back connected and its accounts update */
+  const ways = data.ways ?? ['Instagram', 'Facebook'];
+  const choices = CHOICES.filter((c) => ways.includes(c.platform));
+
+  /* the round trip to Instagram or Facebook: consent happens on their page, then the callback brings the creator
+     back here with ?meta=<status> */
   const connect = (platform: Platform) => {
     setGoing(platform);
-    window.setTimeout(() => {
-      const known = data.logins.find((l) => l.platform === platform);
-      const login: CreatorLogin = {
-        ...(known ?? { id: platform, platform, name: platform === 'Instagram' ? '@imanimakes' : 'Imani Brooks' }),
-        status: 'connected',
-        since: known?.since ?? 'Today',
-        read: 'just now',
-      };
-      setLogins((ls) => [...ls.filter((l) => l.platform !== platform), login]);
-      setAccounts((as) => {
-        const back = data.accounts.filter((a) => a.loginId === login.id).map((a) => ({ ...a, live: true }));
-        return [...as.filter((a) => a.loginId !== login.id), ...back];
-      });
-      setGoing(null);
-      setChooser(false);
-      toast(platform + ' connected. ' + (platform === 'Facebook' ? 'Imani Makes' : '@imanimakes') + ' is updating.');
-    }, 900);
+    // a full navigation: /api/meta/connect is a route handler that redirects to Instagram or Facebook, not a page
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign('/api/meta/connect?kind=' + platform.toLowerCase() + '&return=accounts');
   };
 
-  const disconnect = (l: CreatorLogin) => {
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const status = url.searchParams.get('meta');
+    if (!status) return;
+    const message = META_STATUS[status];
+    if (message) toast(message);
+    url.searchParams.delete('meta');
+    window.history.replaceState(null, '', url.pathname + url.search);
+  }, [toast]);
+
+  const disconnect = async (l: CreatorLogin) => {
+    if (!(await submit(disconnectMetaLogin, { id: l.id }))) return;
     setLogins((ls) => ls.filter((x) => x.id !== l.id));
     setAccounts((as) => as.filter((a) => a.loginId !== l.id));
     setDrop(null);
@@ -79,10 +99,12 @@ export function AccountsScreen({ data }: { data: CreatorAccounts }) {
           <Link className="a-button -secondary -sm" href={ROUTES.creatorAccounts + '?view=activity'}>
             Activity
           </Link>
-          <button type="button" className="a-button -primary -sm" onClick={() => setChooser(true)}>
-            <Icon name="i-plus" />
-            Connect an account
-          </button>
+          {choices.length > 0 && (
+            <button type="button" className="a-button -primary -sm" onClick={() => setChooser(true)}>
+              <Icon name="i-plus" />
+              Connect an account
+            </button>
+          )}
         </div>
       </div>
 
@@ -176,7 +198,7 @@ export function AccountsScreen({ data }: { data: CreatorAccounts }) {
         <div className="m-dialog__body">
           <p className="c-connect__lead">You sign in on Instagram or Facebook itself. AIC never sees your password.</p>
           <ul className="c-connect__choices">
-            {CHOICES.map((c) => (
+            {choices.map((c) => (
               <li key={c.platform}>
                 <button
                   type="button"
@@ -225,7 +247,7 @@ export function AccountsScreen({ data }: { data: CreatorAccounts }) {
         </div>
         <div className="m-dialog__foot">
           <DialogClose className="a-button -secondary">Cancel</DialogClose>
-          <button type="button" className="a-button -primary" onClick={() => drop && disconnect(drop)}>
+          <button type="button" className="a-button -primary" onClick={() => drop && void disconnect(drop)}>
             Disconnect
           </button>
         </div>
@@ -326,6 +348,9 @@ export function AccountsActivity({ events }: { events: AccountEvent[] }) {
       <div className="o-pageHead">
         <h1 className="u-title">Activity</h1>
       </div>
+      {events.length === 0 && (
+        <p className="c-empty">Nothing yet. Connecting or disconnecting an account shows here.</p>
+      )}
       <ol className="s-list c-activity">
         {events.map((e, i) => (
           <li className={cx('s-list__row c-activity__row', '-' + e.tone)} key={i}>

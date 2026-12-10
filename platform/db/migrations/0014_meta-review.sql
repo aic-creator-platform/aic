@@ -1,0 +1,2 @@
+CREATE UNIQUE INDEX "social_accounts_active_owner_uq" ON "social_accounts" USING btree ("platform","external_id") WHERE active;--> statement-breakpoint
+CREATE INDEX "social_posts_campaign_posted_idx" ON "social_posts" USING btree ("campaign_id","posted_at");

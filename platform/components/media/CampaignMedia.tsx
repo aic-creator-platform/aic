@@ -6,7 +6,18 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useDateRange } from '@/components/providers/DateRangeProvider';
 import { dollars, groups } from '@/lib/format';
-import { compact, salesAfter, viewsIn, type MediaData, type MediaFilter, type MediaPost, type Span } from '@/lib/media';
+import {
+  compact,
+  isPacked,
+  salesAfter,
+  unpackMedia,
+  viewsIn,
+  type MediaData,
+  type MediaFilter,
+  type MediaPost,
+  type PackedMedia,
+  type Span,
+} from '@/lib/media';
 import { daysBetween } from '@/lib/range';
 import { ROUTES } from '@/lib/routes';
 import { StatTiles } from './CreatorMediaParts';
@@ -14,10 +25,13 @@ import { Img } from './Img';
 import { MediaDrawer } from './MediaDrawer';
 import { Avatar, ago } from './MediaParts';
 import { PlatformIcon } from './PlatformIcon';
+import { useMediaDetails } from './useMediaDetails';
 
 const TOP = 5;
 
-export function CampaignMedia({ data, campaign }: { data: MediaData; campaign: string }) {
+export function CampaignMedia({ data: sent, campaign }: { data: MediaData | PackedMedia; campaign: string }) {
+  const data = useMemo(() => unpackMedia(sent), [sent]);
+  const packed = isPacked(sent);
   const { range, comparison, vs } = useDateRange();
   const [open, setOpen] = useState<MediaPost | null>(null);
   const [opener, setOpener] = useState<HTMLElement | null>(null);
@@ -39,6 +53,8 @@ export function CampaignMedia({ data, campaign }: { data: MediaData; campaign: s
     .filter((r) => r.v > 0)
     .sort((a, b) => b.v - a.v)
     .slice(0, TOP);
+  const full = useMediaDetails(packed, [...top.map((r) => r.p), ...(open ? [open] : [])]);
+  const topFull = top.map((r) => ({ ...r, p: full(r.p) }));
   const creators = new Set(posts.filter((p) => p.day >= cur.from).map((p) => p.creatorKey)).size;
 
   return (
@@ -65,7 +81,7 @@ export function CampaignMedia({ data, campaign }: { data: MediaData; campaign: s
         <p className="m-mediaList__empty">No videos for {campaign} gained views in this range.</p>
       ) : (
         <ul className="m-mediaGrid c-campMedia__grid" aria-label={campaign + ', most viewed videos'}>
-          {top.map(({ p, v }) => {
+          {topFull.map(({ p, v }) => {
             const c = byKey.get(p.creatorKey);
             const s = salesAfter(p, c);
             return (
@@ -109,7 +125,7 @@ export function CampaignMedia({ data, campaign }: { data: MediaData; campaign: s
         </ul>
       )}
       <MediaDrawer
-        post={open}
+        post={open ? full(open) : null}
         creator={open ? byKey.get(open.creatorKey) : undefined}
         days={data.days}
         dates={data.dates}

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { AdminMediaScreen } from '@/components/media/MediaScreen';
-import { getMediaData } from '@/lib/data';
+import { getAdminMediaData } from '@/lib/data';
+import { packMedia } from '@/lib/media';
 import { requireArea } from '@/lib/server/viewer';
 
 export const metadata: Metadata = {
@@ -9,14 +10,15 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-export default async function Page() {
+/* every brand at once while that's small enough to send; at 2,000 creators one brand at a time (?brand=<slug>) */
+export default async function Page({ searchParams }: { searchParams: Promise<{ brand?: string }> }) {
   await requireArea('admin');
-  const data = await getMediaData();
+  const { data, pick } = await getAdminMediaData((await searchParams).brand);
   return (
     <main className="o-appMain" id="main" tabIndex={-1}>
       <div className="t-app t-media">
         <div className="o-appCol">
-          <AdminMediaScreen data={data} />
+          <AdminMediaScreen data={packMedia(data)} pick={pick} />
         </div>
       </div>
     </main>

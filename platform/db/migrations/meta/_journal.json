@@ -92,6 +92,27 @@
       "when": 1796672879646,
       "tag": "0012_supabase-api-lockdown",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796847637398,
+      "tag": "0013_meta-social",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796881972276,
+      "tag": "0014_meta-review",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796896389552,
+      "tag": "0015_post-summary",
+      "breakpoints": true
     }
   ]
 }

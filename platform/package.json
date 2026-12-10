@@ -14,7 +14,9 @@
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run test:unit && npm run build",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=.env.local db/migrate.ts",
-    "db:seed": "tsx --env-file-if-exists=.env.local db/seed/index.ts && node --env-file-if-exists=.env.local db/seed/mock-amazon-tokens.mjs && npm run db:statements",
+    "db:seed": "tsx --env-file-if-exists=.env.local db/seed/index.ts && node --env-file-if-exists=.env.local db/seed/mock-amazon-tokens.mjs && npm run db:meta && npm run db:statements",
+    "db:scale": "tsx --env-file-if-exists=.env.local db/seed/scale.ts",
+    "db:meta": "tsx --env-file-if-exists=.env.local db/seed/mock-meta.ts",
     "db:statements": "tsx --tsconfig db/tsconfig.scripts.json --env-file-if-exists=.env.local db/seed/statements.ts",
     "db:reset": "tsx --env-file-if-exists=.env.local db/reset.ts",
     "test:unit": "vitest run"

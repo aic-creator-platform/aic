@@ -7,7 +7,7 @@ import { Money } from '@/components/ui/Money';
 import { Tab, TabPanel, Tabs } from '@/components/ui/Tabs';
 import { getBrand, getBrandOverview, getDiscordPreview, getPlatformSettings, listBrands } from '@/lib/data';
 import { totals } from '@/lib/overview';
-import { STANDIN } from '@/lib/routes';
+import { ROUTES, STANDIN } from '@/lib/routes';
 import { options } from '@/lib/tables';
 import { SubscriptionHook } from './_components/SubscriptionHook';
 import { CreateKeyDialog } from '@/components/partials/CreateKeyDialog';
@@ -50,7 +50,7 @@ export default async function Page() {
   ]);
   return (
     <main className="o-appMain" id="main" tabIndex={-1}>
-      <Dialogs ids={['create-key', 'revoke-key']}>
+      <Dialogs ids={['create-key', 'revoke-key', 'rotate-secret']}>
         <div className="t-app t-adminSettings">
           <div className="o-appCol">
             <div className="o-pageHead">
@@ -124,7 +124,12 @@ export default async function Page() {
                       Create key
                     </DialogOpen>
                   </div>
-                  <p className="o-settings__body">Each key belongs to one brand.</p>
+                  <p className="o-settings__body">
+                    Each key belongs to one brand.{' '}
+                    <a className="a-link" href={ROUTES.adminApiDocs}>
+                      How to use the API
+                    </a>
+                  </p>
                   <div className="m-card o-settings__section">
                     <ApiKeys brandId={STANDIN.brandId} />
                     <ApiKeys brandId={STANDIN.brandId} others />
@@ -140,7 +145,10 @@ export default async function Page() {
                 <TabPanel className="o-settings__panel" id="sp-sub" tab="subscriptions" tabIndex={0}>
                   <h2 className="o-settings__title">Subscription hooks</h2>
                   <p className="o-settings__body">
-                    Send subscription events to your billing system when AIC is sold to other brands and agencies.
+                    Send subscription events to your billing system when AIC is sold to other brands and agencies.{' '}
+                    <a className="a-link" href={ROUTES.adminApiDocs + '#events'}>
+                      Events and signatures
+                    </a>
                   </p>
                   <SubscriptionHook url={ps.subscriptions.endpointUrl} />
                 </TabPanel>

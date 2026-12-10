@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { BrandMediaScreen } from '@/components/media/MediaScreen';
 import { getBrand, getMediaData } from '@/lib/data';
+import { packMedia } from '@/lib/media';
 import { pageBrand } from '../_components/pageBrand';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,7 +20,7 @@ export default async function Page() {
     <main className="o-appMain" id="main" tabIndex={-1}>
       <div className="t-app t-media">
         <div className="o-appCol">
-          <BrandMediaScreen data={data} />
+          <BrandMediaScreen data={packMedia(data)} />
         </div>
       </div>
     </main>

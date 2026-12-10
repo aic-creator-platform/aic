@@ -2,14 +2,14 @@
    checklist, Instagram and Facebook connections, and reusable invite links. Campaigns, briefs, links and figures
    come from the database through the same helpers as creator.ts, so Home, Links, Campaigns and the placement
    figures agree. Only the signed-in creator's own campaigns are ever listed or opened (an admin may open any).
-   Instagram and Facebook (connections, Accounts) wait for the Meta connection: until it is built, only the example
-   creator has accounts, and everyone else shows as not connected. */
+   Instagram and Facebook (connections, Accounts) come from the logins and accounts read through Meta
+   (lib/server/meta). */
 import 'server-only';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { brands, campaigns } from '@/db/schema';
-import { creatorCampaignRoute, STANDIN } from '@/lib/routes';
+import { creatorCampaignRoute } from '@/lib/routes';
 import { db } from '@/lib/server/db';
-import { productPhoto, shortDate } from '@/lib/server/display';
+import { ago, longDate, productPhoto, shortDate } from '@/lib/server/display';
 import { isUuid } from '@/lib/server/money/sqlx';
 import { campaignRates, creatorCampaignRates } from '@/lib/server/rates';
 import { getViewer, requireActor } from '@/lib/server/viewer';
@@ -31,8 +31,8 @@ import {
   type CreatorRecord,
   type CreatorTally,
 } from './creator';
-import { getCreatorMediaData } from './media';
 import type {
+  AccountEvent,
   CampaignBrief,
   CreatorAccounts,
   CreatorCampaign,
@@ -261,35 +261,112 @@ export async function getCreatorKpis(creatorId: string): Promise<CreatorKpis> {
   };
 }
 
-/* ---- Instagram and Facebook: these wait for the Meta connection ---- */
+/* ---- Instagram and Facebook, read through Meta (lib/server/meta) ---- */
 
-/** The creator's Instagram and Facebook connections. They wait for the Meta connection: the example creator keeps
-    their stand-in accounts, everyone else shows as not connected (never anyone else's accounts). */
-export async function listCreatorConnections(creatorId: string): Promise<SocialConnection[]> {
-  const c = await signedInCreator(creatorId);
-  if (c.slug !== STANDIN.creatorId)
-    return [
-      { platform: 'Instagram', status: 'not-connected' },
-      { platform: 'Facebook', status: 'not-connected' },
-    ];
-  return [
-    { platform: 'Instagram', status: 'connected', handle: '@imanimakes', followers: 48200, syncedAgo: '12 min ago' },
-    {
-      platform: 'Facebook',
-      status: 'expired',
-      handle: '@imanimakes',
-      page: 'Imani Makes',
-      followers: 12600,
-      syncedAgo: 'Nov 28',
-    },
-  ];
+type LoginRow = {
+  id: string;
+  kind: 'instagram' | 'facebook';
+  name: string;
+  status: 'connected' | 'expired' | 'revoked';
+  connected_at: Date;
+  last_read_at: Date | null;
+  expired_at: Date | null;
+};
+type AccountRow = {
+  id: string;
+  login_id: string;
+  platform: 'instagram' | 'facebook';
+  name: string;
+  followers: number;
+  updated_at: Date;
+  views30: string | number;
+  videos30: number;
+};
+
+const PLATFORM = { instagram: 'Instagram', facebook: 'Facebook' } as const;
+
+/** the creator's logins (not the disconnected ones) and the accounts read through them, with the last 30 days */
+async function socialOf(creatorId: string): Promise<{ logins: LoginRow[]; accounts: AccountRow[] }> {
+  const from = new Date(Date.now() - 30 * 86_400_000);
+  const fromDay = from.toISOString().slice(0, 10);
+  const [logins, accounts] = await Promise.all([
+    db().execute(sql`
+      select id, kind, name, status, connected_at, last_read_at, expired_at from meta_logins
+      where creator_id = ${creatorId} and status in ('connected', 'expired')
+      order by connected_at`) as unknown as Promise<LoginRow[]>,
+    db().execute(sql`
+      with p as (
+        select po.account_id,
+          count(*) filter (where po.posted_at >= ${from.toISOString()}::timestamptz)::int as videos30,
+          coalesce(sum(greatest(coalesce(last.views, 0) - coalesce(base.views, 0), 0)), 0)::bigint as views30
+        from social_posts po
+        left join lateral (select d.views from social_post_days d where d.post_id = po.id
+          order by d.day desc limit 1) last on true
+        left join lateral (select d.views from social_post_days d where d.post_id = po.id and d.day < ${fromDay}::date
+          order by d.day desc limit 1) base on true
+        where po.creator_id = ${creatorId}
+        group by po.account_id
+      )
+      select a.id, a.login_id, a.platform, a.name, a.followers, a.updated_at,
+        coalesce(p.views30, 0) as views30, coalesce(p.videos30, 0) as videos30
+      from social_accounts a
+      join meta_logins l on l.id = a.login_id and l.status in ('connected', 'expired')
+      left join p on p.account_id = a.id
+      where a.creator_id = ${creatorId} and a.active
+      order by a.platform desc, a.followers desc`) as unknown as Promise<AccountRow[]>,
+  ]);
+  // raw queries hand timestamps back as text
+  const when = (d: Date | string | null) => (d === null ? null : new Date(d));
+  return {
+    logins: logins.map((l) => ({
+      ...l,
+      connected_at: when(l.connected_at)!,
+      last_read_at: when(l.last_read_at),
+      expired_at: when(l.expired_at),
+    })),
+    accounts,
+  };
 }
 
-/** Handles of creators with an expired Instagram or Facebook connection (the admin creators filter). Admins only.
-    The example creators' stand-in until the Meta connection is built. */
+/** The creator's Instagram and Facebook connections (Profile, the admin creator page): for each platform, the
+    account read through a working login, else the one whose login expired, else not connected. */
+export async function listCreatorConnections(creatorId: string): Promise<SocialConnection[]> {
+  const c = await signedInCreator(creatorId);
+  const { logins, accounts } = await socialOf(c.id);
+  const loginOf = (a: AccountRow) => logins.find((l) => l.id === a.login_id);
+  const pick = (platform: 'instagram' | 'facebook'): SocialConnection => {
+    const mine = accounts.filter((a) => a.platform === platform);
+    const live = mine.find((a) => loginOf(a)?.status === 'connected');
+    const a = live ?? mine[0];
+    if (!a) return { platform: PLATFORM[platform], status: 'not-connected' };
+    const l = loginOf(a);
+    const ig = accounts.find((x) => x.platform === 'instagram' && x.login_id === a.login_id);
+    return {
+      platform: PLATFORM[platform],
+      status: live ? 'connected' : 'expired',
+      handle: platform === 'instagram' ? a.name : (ig?.name ?? l?.name),
+      page: platform === 'facebook' ? a.name : undefined,
+      followers: a.followers,
+      syncedAgo: live ? ago(l?.last_read_at ?? l?.connected_at) : l?.expired_at ? shortDate(l.expired_at) : undefined,
+    };
+  };
+  return [pick('instagram'), pick('facebook')];
+}
+
+/** Handles of creators with an expired Instagram or Facebook login and no working one (the admin creators filter).
+    Admins only. */
 export async function listExpiredConnectionHandles(): Promise<string[]> {
   await requireActor('admin');
-  return ['@imanimakes', '@hugobellamy', '@samandmilo'];
+  const rows = (await db().execute(sql`
+    select distinct coalesce('@' || nullif(cr.handle, ''), a.name) as handle
+    from meta_logins l
+    join creators cr on cr.id = l.creator_id
+    left join social_accounts a on a.login_id = l.id and a.platform = 'instagram'
+    where l.status = 'expired'
+      and not exists (select 1 from meta_logins x where x.creator_id = l.creator_id and x.status = 'connected')`)) as unknown as {
+    handle: string | null;
+  }[];
+  return rows.map((r) => r.handle).filter((h): h is string => !!h);
 }
 
 /** The Home setup checklist: connect an account, join a campaign, get your links. */
@@ -339,74 +416,97 @@ export async function listInviteLinks(_campaignId: string): Promise<InviteLink[]
   ];
 }
 
-/** Creator > Accounts: logins, the accounts they let AIC read (with the last 30 days of views and videos from the
-    media data) and their activity. These wait for the Meta connection: the example creator keeps their stand-in
-    logins, everyone else has none yet (never anyone else's). */
+/** Creator > Accounts: the logins, the accounts AIC reads through them (followers, the last 30 days of views and
+    videos), and their activity from the audit trail. The signed-in creator's own only. */
 export async function getCreatorAccounts(creatorId: string): Promise<CreatorAccounts> {
   const c = await signedInCreator(creatorId);
-  if (c.slug !== STANDIN.creatorId) return { logins: [], accounts: [], activity: [] };
-  const media = await getCreatorMediaData(c.slug);
-  const from = media.days.length - 30;
-  const sum = (platform: 'instagram' | 'facebook') => {
-    let views = 0;
-    let videos = 0;
-    for (const p of media.posts) {
-      if (p.platform !== platform) continue;
-      for (let d = Math.max(from, p.day); d < p.day + p.views.length; d++) views += p.views[d - p.day] ?? 0;
-      if (p.day >= from) videos++;
-    }
-    return { views, videos };
-  };
-  const ig = sum('instagram');
-  const fb = sum('facebook');
+  const [{ logins, accounts }, ways] = await Promise.all([socialOf(c.id), metaWays()]);
+  const ids = logins.map((l) => l.id);
+  const events = ids.length
+    ? ((await db().execute(sql`
+        select a.action, a.entity_id, a.after, a.at as created_at from audit_log a
+        where a.entity_type = 'meta_login' and a.entity_id in (${sql.join(
+          ids.map((i) => sql`${i}`),
+          sql`, `,
+        )})
+        order by a.at desc limit 50`)) as unknown as {
+        action: string;
+        entity_id: string;
+        after: { kind?: string; pages?: number } | null;
+        created_at: Date;
+      }[])
+    : [];
+  const namesOf = (loginId: string) =>
+    accounts
+      .filter((a) => a.login_id === loginId)
+      .map((a) => a.name)
+      .join(' and ') || 'Its accounts';
+  const activity: AccountEvent[] = [];
+  for (const e of events) {
+    const l = logins.find((x) => x.id === e.entity_id);
+    if (!l) continue;
+    const p = PLATFORM[l.kind];
+    const date = longDate(new Date(e.created_at));
+    // the Pages come from the accounts as they are now: the audit trail holds counts, never names read from Meta
+    const added = e.after?.pages
+      ? accounts.filter((a) => a.login_id === l.id && a.platform === 'facebook').map((a) => a.name)
+      : [];
+    if (e.action === 'meta.connect')
+      activity.push({
+        date,
+        tone: 'good',
+        text:
+          p +
+          ' connected as ' +
+          l.name +
+          '.' +
+          (added.length ? ' Added the Page' + (added.length > 1 ? 's ' : ' ') + added.join(' and ') + '.' : ''),
+      });
+    else if (e.action === 'meta.reconnect')
+      activity.push({ date, tone: 'good', text: p + ' reconnected as ' + l.name + '.' });
+    else if (e.action === 'meta.expired')
+      activity.push({
+        date,
+        tone: 'warn',
+        text: 'Your ' + p + ' login expired. ' + namesOf(l.id) + ' stopped updating.',
+      });
+    else if (e.action === 'meta.deauthorized')
+      activity.push({
+        date,
+        tone: 'warn',
+        text: 'AIC was removed in your ' + p + ' settings. ' + namesOf(l.id) + ' stopped updating.',
+      });
+  }
   return {
-    logins: [
-      {
-        id: 'ig-imanimakes',
-        platform: 'Instagram',
-        name: '@imanimakes',
-        status: 'connected',
-        since: 'Sep 22',
-        read: '12 min ago',
-      },
-      {
-        id: 'fb-imani',
-        platform: 'Facebook',
-        name: 'Imani Brooks',
-        status: 'expired',
-        since: 'Sep 22',
-        read: 'Nov 28',
-      },
-    ],
-    accounts: [
-      {
-        id: 'acc-ig',
-        platform: 'Instagram',
-        name: '@imanimakes',
-        kind: 'Instagram account',
-        loginId: 'ig-imanimakes',
-        followers: 48200,
-        views30: ig.views,
-        videos30: ig.videos,
-        live: true,
-      },
-      {
-        id: 'acc-fb',
-        platform: 'Facebook',
-        name: 'Imani Makes',
-        kind: 'Facebook Page',
-        loginId: 'fb-imani',
-        followers: 12600,
-        views30: fb.views,
-        videos30: fb.videos,
-        live: false,
-      },
-    ],
-    activity: [
-      { date: 'Nov 28, 2026', text: 'Your Facebook login expired. Imani Makes stopped updating.', tone: 'warn' },
-      { date: 'Nov 3, 2026', text: 'Imani Makes passed 12,000 followers.', tone: 'neutral' },
-      { date: 'Sep 22, 2026', text: 'Facebook connected as Imani Brooks. Added the Page Imani Makes.', tone: 'good' },
-      { date: 'Sep 22, 2026', text: 'Instagram connected as @imanimakes.', tone: 'good' },
-    ],
+    logins: logins.map((l) => ({
+      id: l.id,
+      platform: PLATFORM[l.kind],
+      name: l.name,
+      status: l.status === 'connected' ? 'connected' : 'expired',
+      since: shortDate(l.connected_at),
+      read:
+        l.status === 'connected'
+          ? ago(l.last_read_at ?? l.connected_at).replace(/^Just now$/, 'just now')
+          : shortDate(l.expired_at ?? l.connected_at),
+    })),
+    accounts: accounts.map((a) => ({
+      id: a.id,
+      platform: PLATFORM[a.platform],
+      name: a.name,
+      kind: a.platform === 'instagram' ? 'Instagram account' : 'Facebook Page',
+      loginId: a.login_id,
+      followers: Number(a.followers),
+      views30: Number(a.views30),
+      videos30: Number(a.videos30),
+      live: logins.find((l) => l.id === a.login_id)?.status === 'connected',
+    })),
+    activity,
+    ways,
   };
+}
+
+/** the sign-ins offered on Accounts: none until AIC's Meta app is set up (or the mock on this machine and staging) */
+async function metaWays(): Promise<('Instagram' | 'Facebook')[]> {
+  const { waysIn } = await import('@/lib/server/meta/provider');
+  return waysIn().map((k) => PLATFORM[k]);
 }

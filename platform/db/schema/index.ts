@@ -3,3 +3,4 @@ export * from './auth';
 export * from './core';
 export * from './money';
 export * from './ops';
+export * from './social';

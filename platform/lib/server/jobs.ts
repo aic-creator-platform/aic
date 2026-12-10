@@ -58,10 +58,18 @@ export function kick() {
 
 type Claimed = { id: number; kind: string; payload: Record<string, unknown>; attempts: number; max_attempts: number };
 
-export async function runDueJobs({ limit = 25, kinds }: { limit?: number; kinds?: string[] } = {}): Promise<{
+/** Run due jobs, oldest first. They are claimed one at a time, so a run with a time budget stops claiming once the
+    budget is spent and leaves the rest queued for the next run, instead of holding them locked while the host cuts
+    the request off (a Netlify function has seconds, not minutes). */
+export async function runDueJobs({
+  limit = 25,
+  kinds,
+  budgetMs,
+}: { limit?: number; kinds?: string[]; budgetMs?: number } = {}): Promise<{
   ran: number;
   failed: number;
 }> {
+  const started = Date.now();
   const d = db();
   // a job left 'running' past its lease belongs to a runner that died: put it back in the queue (long kinds such as
   // syncs get 30 minutes; handlers are written so running twice does no harm)
@@ -75,18 +83,25 @@ export async function runDueJobs({ limit = 25, kinds }: { limit?: number; kinds?
         sql`, `,
       )})`
     : sql``;
-  const claimed = (await d.execute(sql`
-    update jobs set status = 'running', locked_at = now(), attempts = attempts + 1
-    where id in (
-      select id from jobs where status = 'queued' and run_at <= now() ${kindFilter}
-      order by run_at limit ${limit} for update skip locked
-    )
-    returning id, kind, payload, attempts, max_attempts`)) as unknown as Claimed[];
+  const claimOne = async () =>
+    (
+      (await d.execute(sql`
+        update jobs set status = 'running', locked_at = now(), attempts = attempts + 1
+        where id in (
+          select id from jobs where status = 'queued' and run_at <= now() ${kindFilter}
+          order by run_at limit 1 for update skip locked
+        )
+        returning id, kind, payload, attempts, max_attempts`)) as unknown as Claimed[]
+    )[0];
 
   // loaded here, not at the top, because the handlers import modules that queue jobs themselves
   const { JOB_HANDLERS } = await import('./job-handlers');
   let failed = 0;
-  for (const job of claimed) {
+  let ran = 0;
+  while (ran < limit && (budgetMs === undefined || Date.now() - started < budgetMs)) {
+    const job = await claimOne();
+    if (!job) break;
+    ran++;
     const handler = JOB_HANDLERS[job.kind];
     try {
       if (!handler) throw new Error('no handler for job kind ' + job.kind);
@@ -109,7 +124,7 @@ export async function runDueJobs({ limit = 25, kinds }: { limit?: number; kinds?
       console.error(`[jobs] ${job.kind} #${job.id} failed (attempt ${job.attempts}): ${message}`);
     }
   }
-  return { ran: claimed.length, failed };
+  return { ran, failed };
 }
 
 /** keep finished jobs for 30 days (failed ones stay until someone looks) */

@@ -5,6 +5,8 @@ import { Icon } from '@/components/ui/Icon';
 import { StepForm, StepItem, StepSr, StepView, Steps } from '@/components/ui/Steps';
 import { createCreatorAccount, saveCreatorAccounts, saveCreatorPayout } from '@/lib/actions/forms';
 import { getCreatorOnboarding, getCreatorOnboardingForViewer } from '@/lib/data/invites';
+import { listCreatorConnections } from '@/lib/data/journey';
+import { getViewer } from '@/lib/server/viewer';
 import { ROUTES } from '@/lib/routes';
 import type { PlacementKind } from '@/lib/types';
 import { OnboardingLinks } from './_components/OnboardingLinks';
@@ -34,13 +36,25 @@ const PLACES: [PlacementKind, string, string, string][] = [
   ['link-in-bio', 'i-bio', 'Link-in-bio', 'The link page in your bio.'],
 ];
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ t?: string }> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ t?: string; meta?: string }> }) {
+  const sp = await searchParams;
   // a valid invite token, or (after the first step spent it and signed them in) the creator's own session
-  const inv = (await getCreatorOnboarding((await searchParams).t)) ?? (await getCreatorOnboardingForViewer());
+  const inv = (await getCreatorOnboarding(sp.t)) ?? (await getCreatorOnboardingForViewer());
   if (!inv) return <ExpiredLink />;
+  // back from Instagram or Facebook (?meta=...): the creator is signed in, so carry on at the profile step with the
+  // accounts they just connected
+  const v = await getViewer();
+  const back = !!sp.meta && v?.role === 'creator' && !!v.creatorId;
+  const connections =
+    v?.role === 'creator' && v.creatorId
+      ? await listCreatorConnections(v.creatorId)
+      : [
+          { platform: 'Instagram' as const, status: 'not-connected' as const },
+          { platform: 'Facebook' as const, status: 'not-connected' as const },
+        ];
   return (
     <main className="o-appMain -bare" id="main" tabIndex={-1}>
-      <Steps initial="account" order={STEPS.map(([k]) => k)}>
+      <Steps initial={back ? 'profile' : 'account'} order={STEPS.map(([k]) => k)}>
         <div className="t-onboard -creator">
           <div className="o-onboard -phone">
             <ol className="m-progress" aria-label="Progress" data-steps="">
@@ -124,12 +138,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
                   </div>
                   <div className="a-field">
                     <p className="a-field__label">Your accounts</p>
-                    <SocialConnections
-                      connections={[
-                        { platform: 'Instagram', status: 'not-connected' },
-                        { platform: 'Facebook', status: 'not-connected' },
-                      ]}
-                    />
+                    <SocialConnections connections={connections} returnTo="onboarding" />
                   </div>
                   <div className="a-field">
                     <label className="a-field__label" htmlFor="cp-pay">

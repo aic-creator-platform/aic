@@ -3,6 +3,7 @@
    day, the posts as a grid or a list with sorting and Show more, the posting calendar and the ranking; filters for
    brand (admin), campaign, creator, platform and the date range. A post opens the video drawer. The brand screen
    shares the brand's date range (DateRangeProvider); the admin screen keeps its own. */
+import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { Img } from '@/components/media/Img';
 import { DateRangeProvider, useDateRange } from '@/components/providers/DateRangeProvider';
@@ -21,8 +22,11 @@ import {
   salesAfter,
   totals,
   viewsIn,
+  isPacked,
+  unpackMedia,
   type MediaData,
   type MediaFilter,
+  type PackedMedia,
   type MediaPlatform,
   type MediaPost,
   type Span,
@@ -36,6 +40,7 @@ import { Avatar, ago } from './MediaParts';
 import { PlatformIcon } from './PlatformIcon';
 import { PostingCalendar } from './PostingCalendar';
 import { Ranking } from './Ranking';
+import { useMediaDetails } from './useMediaDetails';
 import { ViewsChart } from './ViewsChart';
 
 const PAGE = 10;
@@ -48,29 +53,54 @@ const SORTS: { value: Sort; label: string }[] = [
   { value: 'sales', label: 'Most sales after posting' },
 ];
 
-export function BrandMediaScreen({ data }: { data: MediaData }) {
-  return <Ranged data={data} admin={false} />;
+type Sent = MediaData | PackedMedia;
+
+/** the set as sent (whole, or packed when large), and whether its posts' details come later */
+function useSet(sent: Sent): { data: MediaData; packed: boolean } {
+  return useMemo(() => ({ data: unpackMedia(sent), packed: isPacked(sent) }), [sent]);
+}
+
+/** Admin > Media at 2,000 creators: one brand at a time, chosen in the Brand filter (it reloads the page) */
+export type BrandPick = { current: string; brands: { id: string; name: string }[] } | null;
+
+export function BrandMediaScreen({ data }: { data: Sent }) {
+  const set = useSet(data);
+  return <Ranged {...set} admin={false} />;
 }
 
 /** Creator > Media: the creator's own posts, statistic tiles as in Lens, and their accounts ranked */
-export function CreatorMediaScreen({ data, accounts }: { data: MediaData; accounts: TrackedAccount[] }) {
+export function CreatorMediaScreen({ data, accounts }: { data: Sent; accounts: TrackedAccount[] }) {
+  const set = useSet(data);
   return (
     <DateRangeProvider>
-      <Ranged data={data} admin={false} accounts={accounts} />
+      <Ranged {...set} admin={false} accounts={accounts} />
     </DateRangeProvider>
   );
 }
 
-export function AdminMediaScreen({ data }: { data: MediaData }) {
+export function AdminMediaScreen({ data, pick = null }: { data: Sent; pick?: BrandPick }) {
+  const set = useSet(data);
   return (
     <DateRangeProvider>
-      <Ranged data={data} admin />
+      <Ranged {...set} admin pick={pick} />
     </DateRangeProvider>
   );
 }
 
 /** the shared range (and its comparison) as day indexes into the days held, clipped to them */
-function Ranged({ data, admin, accounts }: { data: MediaData; admin: boolean; accounts?: TrackedAccount[] }) {
+function Ranged({
+  data,
+  packed,
+  admin,
+  accounts,
+  pick = null,
+}: {
+  data: MediaData;
+  packed: boolean;
+  admin: boolean;
+  accounts?: TrackedAccount[];
+  pick?: BrandPick;
+}) {
   const { range, comparison, vs } = useDateRange();
   const last = data.days.length - 1;
   const at = (iso: string) => daysBetween(data.start, iso);
@@ -90,6 +120,8 @@ function Ranged({ data, admin, accounts }: { data: MediaData; admin: boolean; ac
       rangeKey={range.start + range.end}
       admin={admin}
       accounts={accounts}
+      packed={packed}
+      pick={pick}
     />
   );
 }
@@ -147,6 +179,8 @@ function MediaScreen({
   rangeKey,
   admin,
   accounts: mineAccounts,
+  packed,
+  pick,
 }: {
   data: MediaData;
   cur: Span;
@@ -158,7 +192,11 @@ function MediaScreen({
   admin: boolean;
   /** set on Creator > Media: the creator's own accounts */
   accounts?: TrackedAccount[];
+  /** the posts' words and pictures are fetched for the ones on screen */
+  packed: boolean;
+  pick: BrandPick;
 }) {
+  const router = useRouter();
   const mine = mineAccounts !== undefined;
   const [f, setF] = useState<MediaFilter>({ brandId: '', campaign: '', creatorKey: '', platform: '' });
   const [view, setView] = useState<'grid' | 'list'>('grid');
@@ -206,7 +244,8 @@ function MediaScreen({
     return out;
   })();
 
-  const shown = rows.slice(0, count);
+  const full = useMediaDetails(packed, [...rows.slice(0, count).map((r) => r.p), ...(open ? [open] : [])]);
+  const shown = rows.slice(0, count).map((r) => ({ ...r, p: full(r.p) }));
   const brandOptions = [
     { value: '', label: 'All brands' },
     ...data.brands.map((b) => ({ value: b.id, label: b.name })),
@@ -271,9 +310,11 @@ function MediaScreen({
         {admin && (
           <Select
             label="Brand"
-            value={f.brandId}
-            onChange={(v) => set({ brandId: v, campaign: '', creatorKey: '' })}
-            options={brandOptions}
+            value={pick ? pick.current : f.brandId}
+            onChange={(v) =>
+              pick ? router.push('?brand=' + encodeURIComponent(v)) : set({ brandId: v, campaign: '', creatorKey: '' })
+            }
+            options={pick ? pick.brands.map((b) => ({ value: b.id, label: b.name })) : brandOptions}
           />
         )}
         <Select label="Campaign" value={f.campaign} onChange={(v) => set({ campaign: v })} options={campaignOptions} />
@@ -513,7 +554,7 @@ function MediaScreen({
       )}
 
       <MediaDrawer
-        post={open}
+        post={open ? full(open) : null}
         creator={open ? creatorsByKey.get(open.creatorKey) : undefined}
         days={data.days}
         dates={data.dates}
