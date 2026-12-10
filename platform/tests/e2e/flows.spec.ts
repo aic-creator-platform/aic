@@ -26,9 +26,9 @@ test.describe('sign in', () => {
 
   test('Show and Hide the password', async ({ page }) => {
     await page.goto('/sign-in');
-    await page.getByRole('button', { name: 'Show' }).click();
+    await page.getByRole('button', { name: 'Show password' }).click();
     await expect(page.locator('#si-pw')).toHaveAttribute('type', 'text');
-    await page.getByRole('button', { name: 'Hide' }).click();
+    await page.getByRole('button', { name: 'Hide password' }).click();
     await expect(page.locator('#si-pw')).toHaveAttribute('type', 'password');
   });
 });

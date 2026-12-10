@@ -9740,3 +9740,39 @@ body:has(.o-appTabs) .m-toast {
   gap: 1.2rem;
   margin-top: 3.2rem;
 }
+
+/* a password box with an eye inside its right edge (components/ui/PasswordInput.tsx) */
+.a-field__pw.-eye {
+  position: relative;
+  display: block;
+}
+.a-field__pw.-eye .a-input {
+  width: 100%;
+  padding-right: 4.8rem;
+}
+.a-field__eye {
+  position: absolute;
+  top: 50%;
+  right: 0.4rem;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.8rem;
+  background: transparent;
+  color: inherit;
+  opacity: 0.7;
+  cursor: pointer;
+}
+.a-field__eye:hover,
+.a-field__eye:focus-visible,
+.a-field__eye[aria-pressed='true'] {
+  opacity: 1;
+}
+.a-field__eye .a-svg {
+  width: 2rem;
+  height: 2rem;
+}

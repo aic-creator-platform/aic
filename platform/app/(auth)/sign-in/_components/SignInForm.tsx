@@ -5,6 +5,7 @@
    (httpOnly: the page never sees it); a good sign in goes to ?next= (where proxy.ts sent the visitor from) when the
    role may open it, otherwise to the role's home. A refused one shows the server's line. */
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { PasswordInput } from '@/components/ui/PasswordInput';
 import { fieldsOf } from '@/lib/actions';
 import { signIn, signInProviders } from '@/lib/actions/forms';
 import { landingFor } from '@/lib/auth';
@@ -16,7 +17,6 @@ const MISMATCH = "That email and password don't match. Try again, or reset your 
 export function SignInForm() {
   const email = useRef<HTMLInputElement>(null);
   const [error, setError] = useState('');
-  const [shown, setShown] = useState(false);
   const next = useSearchParam('next');
   const oauthError = useSearchParam('error');
   const [providers, setProviders] = useState<('google' | 'discord')[]>([]);
@@ -88,26 +88,7 @@ export function SignInForm() {
             Forgot password?
           </a>
         </span>
-        <span className="a-field__pw">
-          <input
-            className="a-input"
-            id="si-pw"
-            name="password"
-            type={shown ? 'text' : 'password'}
-            autoComplete="current-password"
-            required
-            aria-describedby="si-err"
-          />
-          <button
-            className="a-button -secondary -sm"
-            type="button"
-            aria-pressed={shown ? 'true' : 'false'}
-            aria-controls="si-pw"
-            onClick={() => setShown(!shown)}
-          >
-            {shown ? 'Hide' : 'Show'}
-          </button>
-        </span>
+        <PasswordInput id="si-pw" name="password" autoComplete="current-password" required aria-describedby="si-err" />
       </div>
       <p className="m-formStatus -fail" id="si-err" role="alert">
         {error ||

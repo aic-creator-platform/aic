@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { SocialConnections } from '@/components/partials/SocialConnections';
 import { CheckedInput, FieldError } from '@/components/ui/Form';
 import { Icon } from '@/components/ui/Icon';
+import { PasswordInput } from '@/components/ui/PasswordInput';
 import { StepForm, StepItem, StepSr, StepView, Steps } from '@/components/ui/Steps';
 import { createCreatorAccount, saveCreatorAccounts, saveCreatorPayout } from '@/lib/actions/forms';
 import { getCreatorOnboarding, getCreatorOnboardingForViewer } from '@/lib/data/invites';
@@ -108,7 +109,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
                     <label className="a-field__label" htmlFor="ca-pw">
                       Password
                     </label>
-                    <input className="a-input" id="ca-pw" name="password" type="password" autoComplete="new-password" />
+                    <PasswordInput id="ca-pw" name="password" autoComplete="new-password" />
                   </div>
                   <div className="o-onboard__pin">
                     <button className="a-button -primary -block" type="submit">

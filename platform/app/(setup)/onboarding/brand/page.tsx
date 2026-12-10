@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { AmazonProfileFields, type ProfileOption } from '@/components/partials/AmazonProfileFields';
 import { BrandCrop } from '@/components/partials/BrandCrop';
 import { Icon } from '@/components/ui/Icon';
+import { PasswordInput } from '@/components/ui/PasswordInput';
 import { ConnectStep, StepForm, StepItem, StepSr, StepView, Steps } from '@/components/ui/Steps';
 import { connectAmazonAds, createBrandAccount, saveAdvertiserProfile } from '@/lib/actions/forms';
 import { getAmazonConnection } from '@/lib/data/brand';
@@ -110,7 +111,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
                     <label className="a-field__label" htmlFor="ba-pw">
                       Password
                     </label>
-                    <input className="a-input" id="ba-pw" name="password" type="password" autoComplete="new-password" />
+                    <PasswordInput id="ba-pw" name="password" autoComplete="new-password" />
                   </div>
                   <button className="a-button -primary -block" type="submit">
                     Create account
