@@ -5,9 +5,8 @@ import { StaticPager } from '@/components/table/StaticPager';
 import { TableBox, TableChip } from '@/components/table/TableBox';
 import { DialogOpen, Dialogs } from '@/components/ui/Dialogs';
 import { Icon } from '@/components/ui/Icon';
-import { countUsers, getCreator, listUsers } from '@/lib/data';
+import { countUsers, listUsers } from '@/lib/data';
 import { pageLabel } from '@/lib/format';
-import { ROUTES, STANDIN } from '@/lib/routes';
 import { requireArea } from '@/lib/server/viewer';
 
 export const metadata: Metadata = {
@@ -20,7 +19,7 @@ const ROLES = ['Admin', 'Brand', 'Creator'];
 
 export default async function Page() {
   await requireArea('admin');
-  const [users, total, linked] = await Promise.all([listUsers(), countUsers(), getCreator(STANDIN.creatorId)]);
+  const [users, total] = await Promise.all([listUsers(), countUsers()]);
   return (
     <main className="o-appMain" id="main" tabIndex={-1}>
       <Dialogs ids={['invite-user']}>
@@ -65,7 +64,6 @@ export default async function Page() {
                 label="Users"
                 avatar="initials"
                 filter="Role"
-                links={linked.name + '>' + ROUTES.adminCreator}
                 cols="Name:person|Email:meta|Role:text|Brand:text|Last active:meta|Status:pill"
               />
               <StaticPager label={pageLabel(total)} />

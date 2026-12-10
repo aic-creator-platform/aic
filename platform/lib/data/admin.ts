@@ -1508,3 +1508,12 @@ export async function listBrandCreatorSlugs(brandId: string): Promise<{ name: st
     join campaign_creators cc on cc.creator_id = cr.id join campaigns ca on ca.id = cc.campaign_id
     where ca.brand_id = ${brandId}::uuid order by cr.name`);
 }
+
+/** the brand an admin screen shows when none is chosen: the first by name, or null when there are none yet */
+export async function firstBrandRef(): Promise<string | null> {
+  await requireActor('admin');
+  const [r] = (await db().execute(
+    sql`select slug from brands where archived_at is null order by name limit 1`,
+  )) as unknown as { slug: string }[];
+  return r?.slug ?? null;
+}

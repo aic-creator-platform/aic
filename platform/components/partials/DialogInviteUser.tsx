@@ -4,16 +4,16 @@ import { DialogX } from '@/components/ui/Dialog';
 import { ModalDialog } from '@/components/ui/Dialogs';
 import { CheckedForm, CheckedInput, FieldError, FormConfirm } from '@/components/ui/Form';
 import { inviteUser } from '@/lib/actions/forms';
-import { getBrand, listBrands } from '@/lib/data';
-import { STANDIN } from '@/lib/routes';
+import { firstBrandRef, getBrand, listBrands } from '@/lib/data';
 import { options } from '@/lib/tables';
 import { RoleFields } from './RoleFields';
 
 const RULES = { email: { error: 'Enter an email we can reply to.' } };
 
-export async function DialogInviteUser({ brandId = STANDIN.brandId }: { brandId?: string }) {
+export async function DialogInviteUser({ brandId }: { brandId?: string }) {
   const brandNames = options(await listBrands(), 'Brand');
-  const brand = await getBrand(brandId);
+  const ref = brandId ?? (await firstBrandRef());
+  const brand = ref ? await getBrand(ref) : null;
   return (
     <ModalDialog className="m-dialog" id="invite-user" aria-labelledby="invite-user-title">
       <CheckedForm rules={RULES} method="dialog">
@@ -46,7 +46,7 @@ export async function DialogInviteUser({ brandId = STANDIN.brandId }: { brandId?
           </div>
           <RoleFields
             brandSelect={
-              <select id="iu-brand" name="brand" defaultValue={brand.name}>
+              <select id="iu-brand" name="brand" defaultValue={brand?.name}>
                 {brandNames.map((b) => (
                   <option key={b}>{b}</option>
                 ))}

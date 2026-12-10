@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { ReportDoc } from '@/components/partials/ReportDoc';
-import { getBrandReport, getPlatformSettings } from '@/lib/data';
-import { ROUTES, STANDIN } from '@/lib/routes';
+import { redirect } from 'next/navigation';
+import { firstBrandRef, getBrandReport, getPlatformSettings } from '@/lib/data';
+import { ROUTES } from '@/lib/routes';
 import { requireArea } from '@/lib/server/viewer';
 
 export const metadata: Metadata = {
@@ -13,10 +14,9 @@ export const metadata: Metadata = {
 export default async function Page({ searchParams }: { searchParams: Promise<{ period?: string; brand?: string }> }) {
   await requireArea('admin');
   const { period, brand } = await searchParams;
-  const [report, settings] = await Promise.all([
-    getBrandReport(brand ?? STANDIN.brandId, period ?? '2026-11'),
-    getPlatformSettings(),
-  ]);
+  const ref = brand ?? (await firstBrandRef());
+  if (!ref) redirect(ROUTES.adminReports);
+  const [report, settings] = await Promise.all([getBrandReport(ref, period ?? ''), getPlatformSettings()]);
   return (
     <main className="o-appMain" id="main" tabIndex={-1}>
       <div className="t-app t-reportPrint">

@@ -5,8 +5,8 @@ import { DialogEmailPreview } from '@/components/partials/DialogEmailPreview';
 import { QuietTable } from '@/components/table/QuietTable';
 import { DialogOpen, Dialogs } from '@/components/ui/Dialogs';
 import { Icon } from '@/components/ui/Icon';
-import { listReportSettings } from '@/lib/data';
-import { ROUTES, STANDIN } from '@/lib/routes';
+import { firstBrandRef, listReportSettings } from '@/lib/data';
+import { ROUTES } from '@/lib/routes';
 import { requireArea } from '@/lib/server/viewer';
 
 export const metadata: Metadata = {
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default async function Page() {
   await requireArea('admin');
-  const reportSettings = await listReportSettings();
+  const [reportSettings, brand] = await Promise.all([listReportSettings(), firstBrandRef()]);
   return (
     <main className="o-appMain" id="main" tabIndex={-1}>
       <Dialogs ids={['email-preview']}>
@@ -31,10 +31,12 @@ export default async function Page() {
                 <h2 className="o-settings__title" id="er-title">
                   Email reports
                 </h2>
-                <DialogOpen dialog="email-preview" className="a-button -secondary">
-                  <Icon name="i-mail" />
-                  Send a test
-                </DialogOpen>
+                {brand ? (
+                  <DialogOpen dialog="email-preview" className="a-button -secondary">
+                    <Icon name="i-mail" />
+                    Send a test
+                  </DialogOpen>
+                ) : null}
               </div>
               <p className="o-settings__body">Weekly and monthly reports go to each brand&apos;s team by email.</p>
               <QuietTable
@@ -45,9 +47,9 @@ export default async function Page() {
               />
             </section>
             <ReportHistory brandId={'all'} printHref={ROUTES.adminReports + '/print'} />
-            <CsvExport admin />
+            {brand ? <CsvExport admin brandId={brand} /> : null}
           </div>
-          <DialogEmailPreview brandId={STANDIN.brandId} />
+          {brand ? <DialogEmailPreview brandId={brand} /> : null}
         </div>
       </Dialogs>
     </main>

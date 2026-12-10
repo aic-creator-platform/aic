@@ -5,9 +5,16 @@ import { DialogOpen, Dialogs } from '@/components/ui/Dialogs';
 import { Icon } from '@/components/ui/Icon';
 import { Money } from '@/components/ui/Money';
 import { Tab, TabPanel, Tabs } from '@/components/ui/Tabs';
-import { getBrand, getBrandOverview, getDiscordPreview, getPlatformSettings, listBrands } from '@/lib/data';
+import {
+  getBrand,
+  getBrandOverview,
+  getDiscordPreview,
+  firstBrandRef,
+  getPlatformSettings,
+  listBrands,
+} from '@/lib/data';
 import { totals } from '@/lib/overview';
-import { ROUTES, STANDIN } from '@/lib/routes';
+import { ROUTES } from '@/lib/routes';
 import { options } from '@/lib/tables';
 import { SubscriptionHook } from './_components/SubscriptionHook';
 import { CreateKeyDialog } from '@/components/partials/CreateKeyDialog';
@@ -41,11 +48,13 @@ function DiscordWho() {
 
 export default async function Page() {
   await requireArea('admin');
+  // the screens that show one brand take the first one; a platform with none yet shows them empty
+  const first = await firstBrandRef();
   const [ps, dp, brand, ov, brands] = await Promise.all([
     getPlatformSettings(),
     getDiscordPreview(),
-    getBrand(STANDIN.brandId),
-    getBrandOverview(STANDIN.brandId),
+    first ? getBrand(first) : null,
+    first ? getBrandOverview(first) : null,
     listBrands(),
   ]);
   return (
@@ -131,8 +140,14 @@ export default async function Page() {
                     </a>
                   </p>
                   <div className="m-card o-settings__section">
-                    <ApiKeys brandId={STANDIN.brandId} />
-                    <ApiKeys brandId={STANDIN.brandId} others />
+                    {first ? (
+                      <>
+                        <ApiKeys brandId={first} />
+                        <ApiKeys brandId={first} others />
+                      </>
+                    ) : (
+                      <p className="c-empty">Add a brand first, then create its keys here.</p>
+                    )}
                   </div>
                 </TabPanel>
                 <TabPanel className="o-settings__panel" id="sp-wl" tab="white-label" tabIndex={0}>
@@ -140,7 +155,7 @@ export default async function Page() {
                   <p className="o-settings__body">
                     Change the name, logo and colours people see when AIC runs under another brand or agency.
                   </p>
-                  <WhiteLabel wl={ps.whiteLabel} figure={<Money v={totals(ov, 'sales').fin} />} />
+                  <WhiteLabel wl={ps.whiteLabel} figure={<Money v={ov ? totals(ov, 'sales').fin : 0} />} />
                 </TabPanel>
                 <TabPanel className="o-settings__panel" id="sp-sub" tab="subscriptions" tabIndex={0}>
                   <h2 className="o-settings__title">Subscription hooks</h2>
@@ -156,7 +171,7 @@ export default async function Page() {
             </Tabs>
           </div>
           <DialogRevoke />
-          <CreateKeyDialog brands={options(brands, 'Brand')} brand={brand.name} />
+          <CreateKeyDialog brands={options(brands, 'Brand')} brand={brand?.name ?? ''} />
         </div>
       </Dialogs>
     </main>
