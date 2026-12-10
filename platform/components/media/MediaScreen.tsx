@@ -8,6 +8,8 @@ import { useMemo, useState } from 'react';
 import { Img } from '@/components/media/Img';
 import { DateRangeProvider, useDateRange } from '@/components/providers/DateRangeProvider';
 import { DateRangeButton } from '@/components/ui/DateRange';
+import { Glyph } from '@/components/partials/SocialConnections';
+import { Dropdown } from '@/components/ui/Dropdown';
 import { Icon } from '@/components/ui/Icon';
 import { Seg } from '@/components/ui/Seg';
 import { dollars, groups, moneyText } from '@/lib/format';
@@ -326,14 +328,15 @@ function MediaScreen({
             options={creatorOptions}
           />
         )}
-        <Select
+        <Dropdown
+          className="-pill m-mediaBar__select"
           label="Platform"
           value={f.platform}
           onChange={(v) => set({ platform: v as '' | MediaPlatform })}
           options={[
             { value: '', label: 'Instagram and Facebook' },
-            { value: 'instagram', label: 'Instagram' },
-            { value: 'facebook', label: 'Facebook' },
+            { value: 'instagram', label: 'Instagram', icon: <Glyph platform="Instagram" /> },
+            { value: 'facebook', label: 'Facebook', icon: <Glyph platform="Facebook" /> },
           ]}
         />
         {clipped && <span className="m-mediaBar__dates">Post figures start {data.dates[0]}</span>}

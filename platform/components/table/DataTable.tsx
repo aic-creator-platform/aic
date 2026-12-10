@@ -5,6 +5,7 @@
    bulk bar, and the active table's rows are what Export CSV writes. A row with a side sheet opens it from its name
    or anywhere on the row; on phones a wide table fades at the right edge while there is more to the side.
    Rows hide with the hidden attribute rather than leaving the DOM, so :last-child rules keep their rows. */
+import { ApplicationLinkButton } from '@/components/partials/ApplicationLinkButton';
 import {
   Fragment,
   useCallback,
@@ -34,6 +35,8 @@ import { RIGHT, UNSORTED, readSpec, rowId, slug, sortValue, type Col, type Table
 import { useTableActive, useTableBox } from './TableBox';
 
 export type DataTableProps = TableSpec & {
+  /** rows with this Status get a "Copy invite link" button (approved applications) */
+  copyInvite?: string;
   data: TableData;
   /** creator name to their stock portrait (listFeaturedCreators) */
   portraits: Record<string, string>;
@@ -513,7 +516,14 @@ export function DataTable(props: DataTableProps) {
     if (!a) return null;
     const r = row.values;
     const show = !row.noAction && (a.col === null || a.values.includes(r[a.col].trim()));
-    if (!show) return null;
+    if (!show) {
+      // an approved application: the setup link, for the admin to send
+      const statusAt = head.indexOf('Status');
+      const idAt = head.indexOf('Id');
+      return props.copyInvite && statusAt > -1 && idAt > -1 && r[statusAt].trim() === props.copyInvite ? (
+        <ApplicationLinkButton id={r[idAt]} name={r[cols[0].i]} />
+      ) : null;
+    }
     const who = <span className="sr-only">{' ' + r[cols[0].i]}</span>;
     if (a.href)
       return (

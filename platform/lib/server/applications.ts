@@ -42,8 +42,9 @@ async function openApplication(tx: Tx, id: string) {
   return app;
 }
 
-export async function approveApplication(actor: Viewer, id: string): Promise<{ name: string }> {
+export async function approveApplication(actor: Viewer, id: string): Promise<{ name: string; url?: string }> {
   return db().transaction(async (tx) => {
+    let url: string | undefined;
     const app = await openApplication(tx, id);
     let [creator] = await tx.select().from(creators).where(eq(creators.email, app.email)).limit(1);
     if (!creator) {
@@ -104,8 +105,10 @@ export async function approveApplication(actor: Viewer, id: string): Promise<{ n
           { label: 'Set up your account', href: inv.url },
         ),
       );
+      url = inv.url;
     }
-    return { name: app.fullName };
+    // the admin can also send the same link themselves (the email only reaches addresses the mail service accepts)
+    return { name: app.fullName, url };
   });
 }
 
@@ -131,6 +134,28 @@ export async function declineApplication(actor: Viewer, id: string): Promise<{ n
       ]),
     );
     return { name: app.fullName };
+  });
+}
+
+/** A fresh setup link for an approved applicant who hasn't made their account yet, for the admin to send. The link
+    sent before stops working (one open invite per person). Admins only (the action checks). */
+export async function applicationSetupLink(actor: Viewer, id: string): Promise<{ name: string; url: string }> {
+  return db().transaction(async (tx) => {
+    const [app] = await tx.select().from(applications).where(eq(applications.id, id)).limit(1);
+    if (!app || app.status !== 'approved') throw new ActionError('Approve the application first.', 'conflict');
+    const [creator] = await tx.select().from(creators).where(eq(creators.email, app.email)).limit(1);
+    if (!creator) throw new ActionError('That creator no longer exists.', 'not-found');
+    if (creator.userId) throw new ActionError('They already have an account. They can sign in.', 'conflict');
+    const inv = await createInvite(tx, {
+      kind: 'creator',
+      email: app.email,
+      name: app.fullName,
+      creatorId: creator.id,
+      createdBy: actor.userId,
+    });
+    // the link itself is never recorded
+    await audit(tx, actor, { action: 'application.invite_link', entityType: 'application', entityId: id });
+    return { name: app.fullName, url: inv.url };
   });
 }
 

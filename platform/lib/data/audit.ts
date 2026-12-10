@@ -97,6 +97,7 @@ const ACTION: Record<string, [key: string, label: string]> = {
   'application.create': ['application.create', 'Applied'],
   'application.review': ['application.review', 'Under review'],
   'application.approve': ['invite.accepted', 'Approved'],
+  'application.invite_link': ['invite.sent', 'Invite link made'],
   'application.decline': ['application.decline', 'Declined'],
   'access_request.create': ['access_request.create', 'Access requested'],
   'brand.create': ['brand.create', 'Brand added'],

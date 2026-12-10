@@ -50,6 +50,7 @@ export default async function Page() {
                 filter="Status"
                 rowdata="Anything else?"
                 action="Review@Status=New,Under review"
+                copyInvite="Approved"
                 cols="Creator:person|Social accounts:text|Placements:places|Applied:meta|Status:pill|Waiting:wait"
               />
               {/* Pinned checklist card (Worth's inverse card) */}

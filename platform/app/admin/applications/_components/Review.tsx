@@ -2,13 +2,14 @@
 /* AIC Creator Platform: reviewing an application. Review opens the panel filled from its row (and marks a new
    application Under review); Approve and Decline (after its own confirm) are saved on the server first (by the
    row's hidden Id), then change the row's pill, take the Review button away, and put focus on the row's name.
-   Approving emails the creator a link to set up their account. */
+   Approving emails the creator a link to set up their account, and shows it for the admin to copy and send. */
 import { useEffect, useState } from 'react';
 import { useToast } from '@/components/providers/ToastProvider';
 import { placeNames } from '@/components/table/cells';
 import { useTableBox, type RowAction } from '@/components/table/TableBox';
+import { InviteLinkDialog } from '@/components/partials/InviteLinkDialog';
 import { Dialog, DialogClose, DialogX } from '@/components/ui/Dialog';
-import { submit } from '@/lib/actions';
+import { send, submit } from '@/lib/actions';
 import { approveApplication, declineApplication, reviewApplication } from '@/lib/actions/forms';
 
 export function Review({ first }: { first: string }) {
@@ -20,6 +21,7 @@ export function Review({ first }: { first: string }) {
   const name = shown?.row.Creator ?? first;
 
   const [busy, setBusy] = useState(false);
+  const [link, setLink] = useState<{ name: string; url: string } | null>(null);
 
   // opening a New application marks it Under review, here and on the server
   useEffect(() => {
@@ -33,16 +35,22 @@ export function Review({ first }: { first: string }) {
 
   async function decide(a: RowAction, status: 'Approved' | 'Declined'): Promise<boolean> {
     setBusy(true);
-    const ok = await submit(status === 'Approved' ? approveApplication : declineApplication, { id: a.row.Id ?? '' });
+    const answer = await send(status === 'Approved' ? approveApplication : declineApplication, { id: a.row.Id ?? '' });
     setBusy(false);
-    if (!ok) return false;
-    box.patch([a.key], { Status: status, __noAction: '1', __decided: '1' });
+    if (!answer.ok) {
+      toast(answer.error);
+      return false;
+    }
+    if ('url' in answer && answer.url) setLink({ name: a.row.Creator ?? 'them', url: answer.url as string });
+    // an approved row keeps its "Copy invite link" button; a declined one has no action left
+    box.patch([a.key], { Status: status, __noAction: status === 'Declined' ? '1' : '', __decided: '1' });
     box.setFocusRow(a.key);
     return true;
   }
 
   return (
     <>
+      <InviteLinkDialog name={link?.name ?? ''} url={link?.url ?? null} onClose={() => setLink(null)} />
       <Dialog
         className="m-dialog"
         id="review"
@@ -91,7 +99,7 @@ export function Review({ first }: { first: string }) {
               const a = reviewing;
               if (!(await decide(a, 'Approved'))) return;
               box.setAction(null);
-              toast(a.row.Creator + ' is approved. We emailed them a link to set up their account.');
+              toast(a.row.Creator + ' is approved.');
             }}
           >
             Approve

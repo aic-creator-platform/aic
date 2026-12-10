@@ -25,9 +25,22 @@ export async function revealApiKey(_f: Fields): Promise<{ ok: true; key: string 
 /* ---- applications ---- */
 const byId = z.object({ id: uuid });
 
-export async function approveApplication(f: Fields): Promise<Answer> {
+export async function approveApplication(
+  f: Fields,
+): Promise<{ ok: true; url?: string } | { ok: false; error: string }> {
   return runAction('approveApplication', byId, f, async ({ id }) => {
-    await apps.approveApplication(await requireActor('admin'), id);
+    const { url } = await apps.approveApplication(await requireActor('admin'), id);
+    return { url };
+  });
+}
+
+/** "Copy invite link" on an approved application: a fresh setup link for the admin to send */
+export async function applicationLink(f: Fields): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
+  return runAction('applicationLink', byId, f, async ({ id }) => {
+    const actor = await requireActor('admin');
+    await limit('application-link:' + actor.userId, 30, 3600);
+    const { url } = await apps.applicationSetupLink(actor, id);
+    return { url };
   });
 }
 

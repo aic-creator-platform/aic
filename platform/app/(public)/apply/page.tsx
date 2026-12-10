@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { CheckedInput, FieldError } from '@/components/ui/Form';
+import { Glyph } from '@/components/partials/SocialConnections';
+import { Dropdown } from '@/components/ui/Dropdown';
 import { Icon } from '@/components/ui/Icon';
 import { StepForm, StepItem, StepSr, StepView, Steps } from '@/components/ui/Steps';
 import { applyAsCreator } from '@/lib/actions/forms';
@@ -106,13 +108,15 @@ export default function Page() {
                     <label className="a-field__label" htmlFor="ap-platform">
                       Platform
                     </label>
-                    <span className="a-select -field">
-                      <select id="ap-platform" name="platform">
-                        <option>Instagram</option>
-                        <option>Facebook</option>
-                      </select>
-                      <Icon name="i-chev" />
-                    </span>
+                    <Dropdown
+                      id="ap-platform"
+                      name="platform"
+                      defaultValue="Instagram"
+                      options={[
+                        { value: 'Instagram', label: 'Instagram', icon: <Glyph platform="Instagram" /> },
+                        { value: 'Facebook', label: 'Facebook', icon: <Glyph platform="Facebook" /> },
+                      ]}
+                    />
                   </div>
                   <div className="a-field">
                     <label className="a-field__label" htmlFor="ap-handle">
