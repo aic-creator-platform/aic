@@ -35,7 +35,9 @@ export function InviteCreatorsForm({
   const rates = camp?.rates ?? d.rates;
   const campaignName = camp?.name ?? d.campaign;
   const endsOn = camp?.endsOn ?? d.endsOn;
-  const [picked, setPicked] = useState(() => new Set(d.candidates.filter((c) => c.picked).map((c) => c.handle)));
+  const [picked, setPicked] = useState(
+    () => new Set(d.candidates.filter((c) => c.picked).map((c) => c.id ?? c.handle)),
+  );
   const [q, setQ] = useState('');
   const n = picked.size;
   const v = q.trim().toLowerCase();
@@ -92,19 +94,19 @@ export function InviteCreatorsForm({
           {d.candidates.map((c) => {
             const sub = '@' + c.handle + ', ' + c.campaigns.join(', ');
             return (
-              <li key={c.handle} hidden={!!v && (c.name + sub).toLowerCase().indexOf(v) < 0}>
+              <li key={c.id ?? c.handle} hidden={!!v && (c.name + sub).toLowerCase().indexOf(v) < 0}>
                 <label className="m-pick">
                   <input
                     className="a-check"
                     type="checkbox"
                     name="creators"
                     value={c.id ?? '@' + c.handle}
-                    checked={picked.has(c.handle)}
+                    checked={picked.has(c.id ?? c.handle)}
                     onChange={(e) =>
                       setPicked((s) => {
                         const next = new Set(s);
-                        if (e.target.checked) next.add(c.handle);
-                        else next.delete(c.handle);
+                        if (e.target.checked) next.add(c.id ?? c.handle);
+                        else next.delete(c.id ?? c.handle);
                         return next;
                       })
                     }

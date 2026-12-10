@@ -25,7 +25,11 @@ import { createBrandUserFromInvite, createCreatorFromInvite } from '@/lib/server
 import { ActionError, requireActor } from '@/lib/server/viewer';
 import type { Answer, Fields } from './types';
 
-const token = z.string().min(20, 'This link has expired. Ask the AIC team for a new one.').max(200);
+const LINK_SPENT = 'This link has been used. If you already made your account, sign in.';
+const token = z
+  .string({ error: LINK_SPENT })
+  .min(20, 'This link has expired. Ask the AIC team for a new one.')
+  .max(200);
 const newPassword = z
   .string()
   .min(10, 'Use at least 10 characters for your password.')
@@ -168,7 +172,11 @@ export async function saveProfile(f: Fields): Promise<Answer> {
       )
       .optional(),
     payout_email: email('Enter the email your payouts go to.').optional(),
+    placements: list(z.enum(PLACEMENTS)).optional(),
   });
+  // placements changed on the profile go through the same save as onboarding (links for new placements follow)
+  const placed = f.placements === undefined ? null : await saveCreatorPayout({ placements: f.placements });
+  if (placed && !placed.ok) return placed;
   return runAction('saveProfile', schema, f, async (input) => {
     const { v, creatorId } = await myCreator();
     await db().transaction(async (tx) => {

@@ -66,6 +66,7 @@ export function ProfileForm({
               autoComplete="email"
               key={session.email}
               defaultValue={session.email}
+              readOnly
               aria-invalid={check.invalid('email')}
               aria-describedby="pf-email-err"
             />

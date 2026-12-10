@@ -47,6 +47,7 @@ const TARGET: Record<string, AuditTargetType> = {
   tracking_link: 'Tracking link',
   social_account: 'Social account',
   meta_connection: 'Social account',
+  meta_login: 'Social account',
   amazon_connection: 'Amazon Ads',
   amazon: 'Amazon Ads',
   api_key: 'API key',

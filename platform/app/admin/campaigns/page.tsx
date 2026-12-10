@@ -130,7 +130,7 @@ export default async function Page() {
                   className="a-button -primary"
                   dialog="create-campaign"
                   action={createCampaign}
-                  then="invite-creators"
+                  toast="Campaign created. Use Invite creators on it to add creators."
                 >
                   Create campaign
                 </FormConfirm>

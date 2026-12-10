@@ -19,7 +19,12 @@ export async function runAction<S extends z.ZodType, R extends object | void>(
 ): Promise<Answer<R extends object ? R : object>> {
   const parsed = schema.safeParse(fields ?? {});
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message || 'Check the form and try again.' };
+    const issue = parsed.error.issues[0];
+    // our own messages read as sentences; zod's built-in wording ("Invalid input: expected string, received
+    // undefined", "Invalid option: ...") never reaches a person
+    const raw =
+      !issue?.message || /^Invalid (input|option)|^Too (small|big)|^Expected|received undefined/i.test(issue.message);
+    return { ok: false, error: raw ? 'Check the form and try again.' : issue.message };
   }
   try {
     const result = await fn(parsed.data);

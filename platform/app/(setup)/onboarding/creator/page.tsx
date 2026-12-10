@@ -53,16 +53,25 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
           { platform: 'Instagram' as const, status: 'not-connected' as const },
           { platform: 'Facebook' as const, status: 'not-connected' as const },
         ];
+  // no token means they're signed in with the account made already (or back from Instagram or Facebook): start after
+  // the account step, never offer it again
+  const start = back || !inv.token ? 'profile' : 'account';
+  const startAt = STEPS.findIndex(([k]) => k === start);
   return (
     <main className="o-appMain -bare" id="main" tabIndex={-1}>
-      <Steps initial={back ? 'profile' : 'account'} order={STEPS.map(([k]) => k)}>
+      <Steps initial={start} order={STEPS.map(([k]) => k)}>
         <div className="t-onboard -creator">
           <div className="o-onboard -phone">
             <ol className="m-progress" aria-label="Progress" data-steps="">
               {STEPS.map(([step, label], i) => (
-                <StepItem key={step} step={step} className="m-progress__step" startNow={i === 0}>
+                <StepItem
+                  key={step}
+                  step={step}
+                  className={i < startAt ? 'm-progress__step is-done' : 'm-progress__step'}
+                  startNow={step === start}
+                >
                   <span>{label}</span>
-                  <StepSr start={i === 0 ? ', Current step' : ', Not started'} />
+                  <StepSr start={i === startAt ? ', Current step' : i < startAt ? ', Done' : ', Not started'} />
                 </StepItem>
               ))}
             </ol>

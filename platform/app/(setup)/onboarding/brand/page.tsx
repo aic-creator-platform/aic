@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { AmazonProfileFields, type ProfileOption } from '@/components/partials/AmazonProfileFields';
 import { BrandCrop } from '@/components/partials/BrandCrop';
 import { Icon } from '@/components/ui/Icon';
@@ -31,10 +32,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
   const inv = (await getBrandOnboarding((await searchParams).t)) ?? (await getBrandOnboardingForViewer());
   if (!inv) return <ExpiredLink />;
   const profiles = await profileChoices();
+  // no token means they're signed in with the account made already: start after the account step, never offer it again
+  const start = inv.token ? 'account' : 'connect';
+  const startAt = STEPS.findIndex(([k]) => k === start);
   return (
     <main className="o-appMain -bare" id="main" tabIndex={-1}>
       <Steps
-        initial="account"
+        initial={start}
         order={STEPS.map(([k]) => k)}
         fromUrl={[
           { param: 'step', value: '2', step: 'connect' },
@@ -56,13 +60,18 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
               </p>
               <ol className="m-checklist__list" data-steps="">
                 {STEPS.map(([step, label], i) => (
-                  <StepItem key={step} step={step} className="m-checklist__item" startNow={i === 0}>
+                  <StepItem
+                    key={step}
+                    step={step}
+                    className={i < startAt ? 'm-checklist__item is-done' : 'm-checklist__item'}
+                    startNow={step === start}
+                  >
                     <span className="m-checklist__tile">
                       <Icon name="i-check" />
                     </span>
                     <span>
                       {label}
-                      <StepSr start={i === 0 ? ', Current step' : ', Not started'} />
+                      <StepSr start={i === startAt ? ', Current step' : i < startAt ? ', Done' : ', Not started'} />
                     </span>
                   </StepItem>
                 ))}
@@ -154,18 +163,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
                   {profiles.length > 0 ? (
                     <AmazonProfileFields profiles={profiles} idPrefix="bp" />
                   ) : (
-                    <div className="a-field">
-                      <label className="a-field__label" htmlFor="bp-prof">
-                        Advertiser profile
-                      </label>
-                      <span className="a-select -field">
-                        <select id="bp-prof" name="advertiser_profile">
-                          {inv.profiles.map((o) => (
-                            <option key={o}>{o}</option>
-                          ))}
-                        </select>
-                        <Icon name="i-chev" />
-                      </span>
+                    // Amazon didn't list the profiles (or one is already saved): nothing to choose from here
+                    <div className="m-banner">
+                      <Icon name="i-info" />
+                      <p className="m-banner__text">
+                        {inv.profiles.length
+                          ? 'Your advertiser profile is saved. You can change it any time in Settings.'
+                          : 'Amazon didn’t list your advertiser profiles just now. Reload this page to try again, or choose one later in Settings.'}
+                      </p>
                     </div>
                   )}
                   <div className="a-field">
@@ -181,9 +186,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
                       <Icon name="i-chev" />
                     </span>
                   </div>
-                  <button className="a-button -primary -block" type="submit">
-                    Finish setup
-                  </button>
+                  {profiles.length > 0 ? (
+                    <button className="a-button -primary -block" type="submit">
+                      Finish setup
+                    </button>
+                  ) : (
+                    <Link className="a-button -primary -block" href="/brand">
+                      Go to your dashboard
+                    </Link>
+                  )}
                 </StepForm>
               </StepView>
               <StepView as="section" step="connected" aria-labelledby="h-done">

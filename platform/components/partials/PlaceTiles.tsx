@@ -1,4 +1,5 @@
-/* AIC Creator Platform: the three placements as tiles to tick (profile), all on to start with. */
+/* AIC Creator Platform: the three placements as tiles to tick (profile), ticked as the creator saved them (all, when
+   none are saved yet). */
 import { Icon } from '@/components/ui/Icon';
 
 const TILES: [string, string, string, string][] = [
@@ -7,7 +8,7 @@ const TILES: [string, string, string, string][] = [
   ['link-in-bio', 'i-bio', 'Link-in-bio', 'The link page in your bio.'],
 ];
 
-export function PlaceTiles() {
+export function PlaceTiles({ picked }: { picked?: string[] }) {
   return (
     <div className="m-placeTiles">
       {TILES.map(([value, icon, name, desc]) => (
@@ -19,7 +20,12 @@ export function PlaceTiles() {
             <span className="m-placeTile__name">{name}</span>
             <span className="m-placeTile__desc">{desc}</span>
           </span>
-          <input type="checkbox" name="placements" value={value} defaultChecked />
+          <input
+            type="checkbox"
+            name="placements"
+            value={value}
+            defaultChecked={!picked?.length || picked.includes(value)}
+          />
         </label>
       ))}
     </div>
