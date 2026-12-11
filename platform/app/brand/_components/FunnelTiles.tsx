@@ -1,5 +1,5 @@
 'use client';
-/* AIC Creator Platform: the funnel tiles (Plausible chip, Keel segmented strip); each one switches the chart. A
+/* AIC Creator Platform: the funnel tiles, in one segmented strip; each one switches the chart. A
    change on the previous period is only true of final figures, so inside the 14 days only clicks (counted at the
    click) compare; the other tiles hide their change (is-noDelta). */
 import { Icon } from '@/components/ui/Icon';

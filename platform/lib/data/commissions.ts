@@ -1,5 +1,5 @@
-/* AIC Creator Platform: commission rules (R07, R25): every creator for the picker (one entry per creator and
-   campaign they're on: rates are per campaign, Varun 7 Dec), the default rates per brand and per campaign, each creator's own rates per brand, and the change
+/* AIC Creator Platform: commission rules: every creator for the picker (one entry per creator and
+   campaign they're on: rates are per campaign), the default rates per brand and per campaign, each creator's own rates per brand, and the change
    history (from the audit log). Admins only. Rules are effective-dated rows in commission_rules; the newest row of
    each scope is what the screen shows and edits, and saving adds a row from the chosen date (lib/server/commissions). */
 import { sql } from 'drizzle-orm';

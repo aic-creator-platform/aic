@@ -1,5 +1,5 @@
-/* AIC Creator Platform: the creator chrome (Lens pass, 4 Dec). One bar: the mark alone at the left, then sync state,
-   notifications and the account, which carries the creator's name and photo (7 Dec: the name sat too close to the mark); the section tabs under it on wider screens. Phones keep the bottom tab bar, the
+/* AIC Creator Platform: the creator chrome. One bar: the mark alone at the left, then sync state,
+   notifications and the account, which carries the creator's name and photo; the section tabs under it on wider screens. Phones keep the bottom tab bar, the
    audit's favourite mobile pattern. */
 import { MeAvatar, MeName, MeSub } from '@/components/session/Me';
 import { ROUTES } from '@/lib/routes';
@@ -46,7 +46,7 @@ export function CreatorChrome({ chrome }: { chrome: CreatorChromeData }) {
         <div className="o-tabs__wide">
           <SectionTabs tabs={CREATOR_TABS} home={ROUTES.creator} />
         </div>
-        {/* copy.md, 2c update: creator home notifications panel */}
+        {/* creator home notifications panel */}
         <Panel id="panel-notes" title="Notifications" className="-notes">
           <NoteLists notes={chrome.notes} />
         </Panel>

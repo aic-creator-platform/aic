@@ -1,6 +1,6 @@
-/* AIC Creator Platform: creator styles (Lens simplification pass, 4 Dec). Loaded after globals.css, so rules here win at equal specificity. */
+/* AIC Creator Platform: creator styles. Loaded after globals.css, so rules here win at equal specificity. */
 
-/* ==== Home: setup checklist, KPI row, next payout (R22) ==== */
+/* ==== Home: setup checklist, KPI row, next payout ==== */
 .m-setup {
   display: flex;
   flex-wrap: wrap;
@@ -168,7 +168,7 @@
   }
 }
 
-/* ==== Campaigns list (R21) ==== */
+/* ==== Campaigns list ==== */
 .o-campList {
   margin-top: 2.4rem;
 }
@@ -235,7 +235,7 @@
   }
 }
 
-/* ==== Campaign page (R21) ==== */
+/* ==== Campaign page ==== */
 .o-campHead {
   display: flex;
   flex-wrap: wrap;
@@ -444,7 +444,7 @@
   font-size: var(--t-small);
 }
 
-/* ==== Link tools (R31): full URL on tap, Share, Ended disclosure ==== */
+/* ==== Link tools: full URL on tap, Share, Ended disclosure ==== */
 .m-linkRow:has(.m-linkRow__share) {
   grid-template-columns: 2.8rem minmax(0, 1fr) auto auto;
 }
@@ -548,7 +548,7 @@
   outline-offset: 2px;
 }
 
-/* ==== Instagram and Facebook connections (R13) ==== */
+/* ==== Instagram and Facebook connections ==== */
 .m-conn {
   list-style: none;
 }
@@ -676,7 +676,7 @@
   margin-top: 1.6rem;
 }
 
-/* ==== Invite links in the Invite creators dialog, and the invite page's facts (R14) ==== */
+/* ==== Invite links in the Invite creators dialog, and the invite page's facts ==== */
 .m-inviteMode {
   padding-bottom: 0;
 }

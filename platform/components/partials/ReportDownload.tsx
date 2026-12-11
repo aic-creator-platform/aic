@@ -1,6 +1,6 @@
 'use client';
 
-/* R16: pick a week or month (and, for admin, a brand) and open its printable report in a new tab. */
+/* pick a week or month (and, for admin, a brand) and open its printable report in a new tab. */
 import { useId, useState } from 'react';
 import { Dropdown } from '@/components/ui/Dropdown';
 

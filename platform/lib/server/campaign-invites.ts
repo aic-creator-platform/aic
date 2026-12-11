@@ -22,7 +22,7 @@ export interface InviteTerms {
   message: string | null;
 }
 
-/** the offer, saved as the creator's rates for this one campaign from today (Varun, 7 Dec: invite rates are per
+/** the offer, saved as the creator's rates for this one campaign from today (invite rates are per
     campaign), so a later invite to another campaign never changes what this one pays */
 async function recordOffer(
   tx: Tx,

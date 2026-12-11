@@ -1,4 +1,4 @@
-/* AIC Creator Platform: an unknown brand address, inside the brand shell (R09). The catch-all [...missing] route sends
+/* AIC Creator Platform: an unknown brand address, inside the brand shell. The catch-all [...missing] route sends
    every unmatched path here; real routes always win over it. */
 import type { Metadata } from 'next';
 import { AppNotFound } from '@/components/partials/AppNotFound';

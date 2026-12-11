@@ -1,5 +1,5 @@
 'use client';
-/* AIC Creator Platform: the top bar and its panels (checkpoint 2c note 6): search, notifications, account and the
+/* AIC Creator Platform: the top bar and its panels: search, notifications, account and the
    date range. One panel at a time (ChromeProvider). A panel closes on Esc, its close button, a click outside, or
    focus leaving it; Esc and the close button send focus back to the button that opened it. Phones get a sheet
    over a scrim; wider screens a popover. */

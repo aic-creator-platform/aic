@@ -1,4 +1,4 @@
-/* AIC Creator Platform: which commission rates and retainer are in force (R25).
+/* AIC Creator Platform: which commission rates and retainer are in force.
 
    For a link's sales on a day, the most specific terms win (each rule: the latest whose effectiveFrom is on or
    before the day):
@@ -13,7 +13,7 @@
      7. nothing: 0%, and the statement line shows it by its rate
    A rule is taken whole: a creator rule with 0% for one placement pays 0% there, it doesn't fall through.
 
-   Retainers (Varun, 7 Dec) are paid only for months the creator is active on the brand's campaigns. A statement's
+   Retainers are paid only for months the creator is active on the brand's campaigns. A statement's
    retainer is the creator's brand rule retainer (level 2, in force on the 1st) when they are active on at least one
    of the brand's campaigns that month, plus each creator + campaign rule's retainer (level 1, in force on the 1st)
    for the campaigns they are active on. Campaign, brand and platform rules carry no retainer onto statements.

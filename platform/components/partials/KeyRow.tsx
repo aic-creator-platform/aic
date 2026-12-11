@@ -1,6 +1,6 @@
 'use client';
 /* AIC Creator Platform: one API key, shown by its name and prefix ("aic_live_3kF9••••"). The full key is shown once,
-   when it's created (CreateKeyDialog), and never stored, so there's nothing to reveal or copy later (Varun, 7 Dec).
+   when it's created (CreateKeyDialog), and never stored, so there's nothing to reveal or copy later.
    Revoke asks first (the revoke-key dialog, which sends this key's id) and the row leaves once it is revoked. */
 import { DialogOpen, useDialogDone } from '@/components/ui/Dialogs';
 

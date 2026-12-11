@@ -1,7 +1,7 @@
 'use server';
 /* AIC Creator Platform: the admin and brand settings forms: brands, campaigns, invites, commission rules, settings, API keys, report recipients.
 
-   Each still answers OK without saving, until its slice replaces it (build/backend/plan.md). */
+   Each checks its fields and hands over to lib/server through runAction. */
 import { z } from 'zod';
 import { checkbox, dollarsCents, email, isoDate, list, percentBps, runAction, text, uuid } from '@/lib/server/action';
 import { inviteCreatorsToCampaign } from '@/lib/server/campaign-invites';
@@ -17,7 +17,7 @@ import { ActionError, requireActor } from '@/lib/server/viewer';
 import type { InviteLink } from '@/lib/types';
 import type { Answer, Fields } from './types';
 
-/** Brand API keys are shown once, when they're created (Varun, 7 Dec): a saved key can't be revealed again. */
+/** Brand API keys are shown once, when they're created: a saved key can't be revealed again. */
 export async function revealApiKey(_f: Fields): Promise<{ ok: true; key: string } | { ok: false; error: string }> {
   return { ok: false, error: 'A saved key can’t be shown again. Create a new key, and revoke this one if it’s lost.' };
 }
@@ -290,7 +290,7 @@ export async function revokeApiKey(f: Fields): Promise<Answer> {
   });
 }
 
-/* ---- reusable campaign invite links (R14) ---- */
+/* ---- reusable campaign invite links ---- */
 export async function listInviteLinksFor(
   f: Fields,
 ): Promise<{ ok: true; links: InviteLink[] } | { ok: false; error: string }> {

@@ -1,14 +1,13 @@
-/* AIC Creator Platform: the simpler screens (client ask, 4 Dec: "simpler, more like Lens"). One calm system for every
+/* AIC Creator Platform: the simpler screens. One calm system for every
    overview: a hero (small label, one big figure, one quiet line, a soft area of the period behind it), one slim row
    of figures without sub-lines, and "Show details" for everything else. Lists sit in one quiet container. Light,
-   navy and blue: AIC's own brand, not a dark copy of the inspiration. */
+   navy and blue: AIC's own brand. */
 
 /* ==== Hero ====
-   Set up like Lens's overview (5 Dec), with every part in its own place (Varun, 5 Dec: proper spacing, nothing
-   overlapping, at every width). Top to bottom: the tools in their own row at the right (as Lens's date and Export sit
-   above its chart); the period's shape in a band of its own, as wide as the content column; then the lead (label,
+   Every part in its own place, with proper spacing and nothing overlapping, at every width. Top to bottom: the tools
+   in their own row at the right (the date and Export sit above the chart); the period's shape in a band of its own, as wide as the content column; then the lead (label,
    heavy figure, one quiet line). The line keeps to the band, so it never meets a button, the label or the figure
-   whatever the data; only its soft fill carries on behind the figure and fades out, which keeps Lens's depth. */
+   whatever the data; only its soft fill carries on behind the figure and fades out, for depth. */
 .s-hero {
   --band: 16rem;
   --fade: 22rem;
@@ -283,7 +282,7 @@ button.s-kpi[aria-pressed='true'] {
   margin-top: 2.4rem;
 }
 
-/* ==== One quiet list (Lens's single container), for short lists on overviews ==== */
+/* ==== One quiet list (a single container), for short lists on overviews ==== */
 .s-list {
   margin: 0;
   padding: 0;

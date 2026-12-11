@@ -1,5 +1,5 @@
 /* AIC Creator Platform: the brand reports for the screens: the weekly and monthly emails (Send a test), who gets them,
-   the printable report (R16) and the send history. Figures come from the database through lib/server/reports/data.ts.
+   the printable report and the send history. Figures come from the database through lib/server/reports/data.ts.
 
    Scope: an admin may open any brand; a brand user only their own (a brand they belong to). A brand is named by its
    id or URL slug; with none given, the brand the viewer has open (activeBrandId). */

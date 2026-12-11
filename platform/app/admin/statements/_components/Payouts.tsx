@@ -1,5 +1,5 @@
 'use client';
-/* AIC Creator Platform: the payout workflow (Lens pass R08, R27). The provider holds the payout batches from the
+/* AIC Creator Platform: the payout workflow. The provider holds the payout batches from the
    server; the Statements tab's bulk "Mark as paid" and the Reconciliation drill-down record a payout through the
    markStatementsPaid action (no money moves: AIC pays outside the platform), then the page reloads its figures.
    The dialog asks for the paid date, the method and a reference. */

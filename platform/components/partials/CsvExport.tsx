@@ -24,7 +24,7 @@ export async function CsvExport({ admin = false, brandId = STANDIN.brandId }: { 
     <CsvExportCard
       series={series}
       tables={{
-        /* R26: all 38 creators, one row each */
+        /* all 38 creators, one row each */
         'sales-by-creator': {
           ...creators,
           rows: creators.rows.concat(

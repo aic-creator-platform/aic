@@ -1,6 +1,6 @@
 'use client';
 /* AIC Creator Platform: the section tabs under the top bar and, for a group with several pages, the sub tabs above
-   the page (Lens pass, 4 Dec). Links move inside the app without a full reload, and Next prefetches them, so a tab
+   the page. Links move inside the app without a full reload, and Next prefetches them, so a tab
    opens at once. The lit tab follows the path (nav.ts decides which routes belong to it). */
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -92,7 +92,7 @@ export function BottomTabs({ tabs, home }: { tabs: SectionTab[]; home: string })
   );
 }
 
-/** Ctrl K or Cmd K opens search from anywhere, as in Lens */
+/** Ctrl K or Cmd K opens search from anywhere */
 export function SearchHotkey({ panel = 'panel-search' }: { panel?: string }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

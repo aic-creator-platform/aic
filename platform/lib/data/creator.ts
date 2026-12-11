@@ -5,7 +5,7 @@
    (lib/routes.ts) is also the public Home's example creator: anyone who may not see that record gets the fixed
    example figures at the end of this file instead, never a real person's.
 
-   Figures follow the money rules (lib/server/money, build/backend/money.md): commission is the creator's rate in
+   Figures follow the money rules (lib/server/money): commission is the creator's rate in
    force on each day times that day's sales base, rounded once per link and rate; a day is final once its 14-day
    window has closed (day + 14 < today); the retainer is the creator's own for the month. Home's period is the 30
    days to yesterday. */

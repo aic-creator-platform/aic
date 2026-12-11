@@ -1,6 +1,6 @@
 'use client';
 /* AIC Creator Platform: who gets the email reports. "Add a recipient" opens a one-field form; Save adds the row
-   (copy.md labels only) once addReportRecipient answers OK. Each row's Remove takes that email off the reports once
+   once addReportRecipient answers OK. Each row's Remove takes that email off the reports once
    removeReportRecipient answers OK. */
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useToast } from '@/components/providers/ToastProvider';

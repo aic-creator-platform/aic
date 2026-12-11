@@ -24,7 +24,7 @@ export const metadata: Metadata = {
       'Creator sales on Amazon, tracked to the payout. A tracking link for every creator, campaign and placement.',
   },
   /* set here, not as a hand-written tag: Next derives a "summary" card from openGraph otherwise, and the page then
-     carried two twitter:card tags (stage 12 run 2, head check) */
+     carried two twitter:card tags */
   twitter: {
     card: 'summary_large_image',
     title: 'AIC Creator Platform',

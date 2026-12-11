@@ -20,11 +20,11 @@ import { brands, campaigns, creators, payoutMethodEnum, placementEnum, rateColum
 const ts = (name: string) => timestamp(name, { withTimezone: true, mode: 'date' });
 
 /** Commission rates and retainer, from a date on. Scopes, most specific first: a creator's rates for one campaign
-    (brand + campaign + creator: what an invite offers, and what the rules screen edits; Varun, 7 Dec), a creator's
+    (brand + campaign + creator: what an invite offers, and what the rules screen edits), a creator's
     rates for the whole brand (brand + creator), a campaign's default (brand + campaign), the brand's default (brand
     only), the platform default (none). The rule in force on a day is the most specific scope with a rule whose
-    effectiveFrom is on or before it; older rows are the history (R25). Retainers come only from creator rules, and
-    are paid only for months the creator is active on one of the brand's campaigns (Varun, 7 Dec). */
+    effectiveFrom is on or before it; older rows are the history. Retainers come only from creator rules, and
+    are paid only for months the creator is active on one of the brand's campaigns. */
 export const commissionRules = pgTable(
   'commission_rules',
   {

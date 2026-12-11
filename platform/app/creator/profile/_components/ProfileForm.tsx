@@ -1,6 +1,6 @@
 'use client';
 /* AIC Creator Platform: the creator's profile: about you, social accounts, placements and the payout email. Save
-   checks the email and that at least one placement stays on (checkpoint 3 a5, copy.md update 3), then saves. */
+   checks the email and that at least one placement stays on, then saves. */
 import type { FormEvent, ReactNode } from 'react';
 import Link from 'next/link';
 import { ROUTES } from '@/lib/routes';
@@ -27,7 +27,7 @@ export function ProfileForm({
 }) {
   const toast = useToast();
   const check = useFormCheck(RULES);
-  /* the signed-in account's name and email (R03); the creator record's until the session is read */
+  /* the signed-in account's name and email; the creator record's until the session is read */
   const session = useSession('creator');
   const save = async (e: FormEvent<HTMLButtonElement>) => {
     const form = e.currentTarget.form!;

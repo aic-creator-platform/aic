@@ -16,7 +16,7 @@ export default function Page() {
   return (
     <main id="main" tabIndex={-1}>
       <div className="t-public u-onNavy">
-        {/* CLIENT COPY REQUIRED: the client's own Terms of use and legal entity name replace this stand-in before go-live (ruling 1) */}
+        {/* Pending from AIC: their own terms of use and legal entity name replace this text. */}
         <article className="u-container o-legal u-onLight">
           <h1 className="o-legal__title">Terms of use</h1>
           <p className="o-legal__intro">

@@ -1,8 +1,7 @@
 'use server';
 /* AIC Creator Platform: statements, adjustments and payouts. Admins only: each action checks the signed-in admin
    before it reads the fields, then hands over to lib/server/money (which checks the role again, works in one
-   transaction and writes the audit log). Bulk actions change every statement or none, and say how many changed.
-   The fields and answers are listed in build/backend/money.md. */
+   transaction and writes the audit log). Bulk actions change every statement or none, and say how many changed. */
 import { z } from 'zod';
 import { dollarsCents, isoDate, list, runAction, text, uuid } from '@/lib/server/action';
 import { isMonthKey, isRealDate } from '@/lib/server/money/dates';

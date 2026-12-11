@@ -1,6 +1,6 @@
 'use client';
-/* AIC Creator Platform: top bar search. Matches names, handles, campaigns and placements in the stand-in data
-   (copy.md, 2c update). Before anything is typed it shows its suggestions (server-rendered, passed as children).
+/* AIC Creator Platform: top bar search. Matches names, handles, campaigns and placements.
+   Before anything is typed it shows its suggestions (server-rendered, passed as children).
    The arrow keys move between the field and the results; Enter follows the focused link. */
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { focusablesIn } from '@/lib/hooks/useFocus';

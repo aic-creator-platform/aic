@@ -1,4 +1,4 @@
-/* AIC Creator Platform: audit trail rows (R24), shared by Admin > Audit log and Brand > Settings > Activity.
+/* AIC Creator Platform: audit trail rows, shared by Admin > Audit log and Brand > Settings > Activity.
    One row per change: who, the action, the target, the value before and after, and when. At 390 each row stacks
    into a card so nothing scrolls sideways. */
 import { Icon } from '@/components/ui/Icon';

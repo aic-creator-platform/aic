@@ -1,5 +1,5 @@
 'use client';
-/* AIC Creator Platform: one metric of a trend table as a bar chart (R17). A y-axis with light gridlines, the value
+/* AIC Creator Platform: one metric of a trend table as a bar chart. A y-axis with light gridlines, the value
    on every bar, and a tip with the exact figure on hover or focus (one tab stop, arrow keys between bars). Final in
    the chart ink; the settling part as a pale bar with a dotted top (the settling grammar). Inside a date range
    provider, the bars outside the chosen range step back. */

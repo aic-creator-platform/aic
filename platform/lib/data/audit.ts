@@ -1,4 +1,4 @@
-/* AIC Creator Platform: the audit trail (R24). Who changed what and when, with the value before and after, read
+/* AIC Creator Platform: the audit trail. Who changed what and when, with the value before and after, read
    from audit_log (written in the same transaction as each change). The rows are turned into the display shape the
    audit log and a brand's Activity tab show: actor, action label, target, brand, before and after as short text. */
 import 'server-only';

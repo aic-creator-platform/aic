@@ -1,5 +1,5 @@
 'use client';
-/* AIC Creator Platform: a middle ellipsis that reads as one string (2b note 5): "amazon.com/dp/B0…_9_129".
+/* AIC Creator Platform: a middle ellipsis that reads as one string: "amazon.com/dp/B0…_9_129".
 
    The CSS fallback truncates the start box, which can leave a gap before the kept end. Here the start is cut to what
    fits, measured with the element's own font, and the ellipsis is part of the same text. It refits when the fonts

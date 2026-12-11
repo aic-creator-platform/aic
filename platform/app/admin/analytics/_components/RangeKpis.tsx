@@ -1,5 +1,5 @@
 'use client';
-/* AIC Creator Platform: admin analytics, the chosen range's totals across all brands (R15, R32). Worked out from
+/* AIC Creator Platform: admin analytics, the chosen range's totals across all brands. Worked out from
    the weekly trend figures (each week spread over its days), with the monthly figures for days outside those weeks,
    so the tiles agree with the charts and tables below. Each delta names its comparison ("vs Oct 4 to Nov 2"). */
 import { useDateRange } from '@/components/providers/DateRangeProvider';

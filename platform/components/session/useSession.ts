@@ -1,5 +1,5 @@
 'use client';
-/* AIC Creator Platform: the signed-in person for the header, the account menu and Profile (R03), from the session
+/* AIC Creator Platform: the signed-in person for the header, the account menu and Profile, from the session
    the area's layout read on the server (SessionProvider). Outside a signed-in area there is no session, and the
    role's stand-in account is shown (only the public previews use that). */
 import { useContext } from 'react';

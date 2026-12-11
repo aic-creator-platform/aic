@@ -27,7 +27,7 @@ export function InviteCreatorsForm({
 }: {
   draft: InviteDraft;
   head: ReactNode;
-  /** reusable invite links for the campaign (Lens pass R14) */
+  /** reusable invite links for the campaign */
   inviteLinks?: InviteLink[];
 }) {
   const [mode, setMode] = useState<'pick' | 'link'>('pick');

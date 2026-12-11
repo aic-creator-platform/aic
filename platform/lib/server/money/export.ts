@@ -1,4 +1,4 @@
-/* AIC Creator Platform: the finance export and reconciliation (R08, R27), for admins only.
+/* AIC Creator Platform: the finance export and reconciliation, for admins only.
 
    - financeExport(): one month's statements as CSV for the finance team: creator, email, brand, month, commission,
      retainer, adjustments, total, status, paid on, method, reference. Amounts are plain numbers ("1206.80"); text is

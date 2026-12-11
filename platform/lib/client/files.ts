@@ -42,7 +42,7 @@ export function downloadText(text: string, name: string, type = 'text/csv'): voi
 
 const MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
-/** R26: a cell as a spreadsheet reads it. Money and counts as raw numbers ("$5,495.16" to 5495.16, "2,410" to
+/** a cell as a spreadsheet reads it. Money and counts as raw numbers ("$5,495.16" to 5495.16, "2,410" to
     2410), dates as ISO ("Nov 3 2026" or "Nov 3, 2026" to 2026-11-03; "Nov 3" takes `year`); anything else as is. */
 export function csvValue(v: string | number, year?: number): string | number {
   if (typeof v === 'number') return Number.isFinite(v) ? Math.round(v * 100) / 100 : '';

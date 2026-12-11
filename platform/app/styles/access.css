@@ -1,8 +1,5 @@
-/* AIC Creator Platform: the front door (Varun, 5 Dec: the split sign-in, with a big navy panel holding two small
-   cards, and the half-empty Apply and Request access pages "don't look good"; Apply asked for too much). Leaders
-   captured in references/auth/: Lens, Mercury, Linear and Ramp sign in on one card in the middle of a quiet field;
-   Levanta and impact.com fill both halves of a split, the pitch on one side and the form on the other. Rebuilt in
-   AIC's own navy and white: light cards on the logo's night ground, the dot field from the Home hero. */
+/* AIC Creator Platform: the front door. Sign in is one card in the middle of a quiet field; Apply and Request
+   access fill both halves of a split, the pitch on one side and the form on the other. AIC's own navy and white: light cards on the logo's night ground, the dot field from the Home hero. */
 
 /* ==== Sign in, forgot and reset password: one light card in the middle of the navy dot field ==== */
 .t-auth {
@@ -316,7 +313,7 @@
   transform: scale(0.97);
 }
 
-/* sign in: Google and Discord first, each with its own mark, then "or", then email and password (Varun, 11 Dec) */
+/* sign in: Google and Discord first, each with its own mark, then "or", then email and password */
 .o-auth__social {
   display: grid;
   gap: 1.2rem;

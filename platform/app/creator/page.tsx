@@ -35,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/* Creator Home, the simpler version (client ask, 4 Dec): one hero figure with the period's shape behind it, one
+/* Creator Home, the simpler version: one hero figure with the period's shape behind it, one
    slim row of figures, the setup step as one line, and everything else under Show details. */
 export default async function Page() {
   const id = (await requireArea('creator')).creatorId ?? '';

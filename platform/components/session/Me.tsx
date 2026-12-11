@@ -1,6 +1,6 @@
 'use client';
 /* AIC Creator Platform: the signed-in person's name, email, initials and avatar, for the header, the account menu
-   and Profile (R03). Each takes the role area it sits in, so the server HTML shows that role's stand-in account
+   and Profile. Each takes the role area it sits in, so the server HTML shows that role's stand-in account
    until the browser has read the session (components/session/useSession.ts). */
 import { Img } from '@/components/media/Img';
 import type { Role } from '@/lib/auth';

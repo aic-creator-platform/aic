@@ -130,7 +130,7 @@ export default async function Page() {
                 <h1 className="u-title">Campaigns</h1>
               </div>
               <div className="m-gapS" />
-              {/* each row opens its campaign; at 390 the rows stack as cards (checkpoint 3 a2) */}
+              {/* each row opens its campaign; at 390 the rows stack as cards */}
               <div className="m-campList">
                 <QuietTable
                   data={campaigns}

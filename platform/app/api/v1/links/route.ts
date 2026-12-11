@@ -1,4 +1,4 @@
-/* AIC Creator Platform: GET /api/v1/links, the key's brand's tracking links (build/backend/api.md). */
+/* AIC Creator Platform: GET /api/v1/links, the key's brand's tracking links. */
 import { apiGet } from '../_lib/http';
 import { listLinks } from '../_lib/queries';
 

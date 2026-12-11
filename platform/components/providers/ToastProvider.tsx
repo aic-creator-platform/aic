@@ -2,7 +2,7 @@
 /* AIC Creator Platform: the one toast ("Saved", "Your CSV is downloading.", "Sync failed").
 
    A message shows for 2.4s, fades, and the region empties 300ms later. Each new message cancels every timer of
-   the one before it, so an earlier fade can never empty a newer message (the stage 12 toast race, fixed by design).
+   the one before it, so an earlier fade can never empty a newer message (a toast race, fixed by design).
    The region is placed by each layout (<ToastRegion />); useToast() works anywhere under the provider. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { DeniedToast } from '@/components/session/DeniedToast';

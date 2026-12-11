@@ -1,5 +1,5 @@
 'use client';
-/* AIC Creator Platform: the switcher at the left of the top bar (Lens pass, 4 Dec; R29). It names where you are
+/* AIC Creator Platform: the switcher at the left of the top bar. It names where you are
    (all brands, a brand, a creator) and, for admins, jumps to any brand or campaign: type a few letters to narrow
    the list, arrows move, Enter opens, Esc closes. */
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';

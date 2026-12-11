@@ -1,5 +1,5 @@
 'use client';
-/* AIC Creator Platform: the Dark mode switch (client ask, 5 Dec: dark is the default). It flips data-theme on <html>
+/* AIC Creator Platform: the Dark mode switch (dark is the default). It flips data-theme on <html>
    and keeps the choice for a year in the aic_theme cookie, which the head script in app/layout.tsx reads before
    paint. Sits in each account menu and in the public footer. It reads the theme from <html> itself, so every switch
    on the page stays in step. */

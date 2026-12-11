@@ -1,6 +1,6 @@
 /* AIC Creator Platform: development data. `npm run db:reset && npm run db:seed`.
    The same world the screens were designed around (the ten brands, fourteen campaigns, 214 creators, the AIC team and
-   the brand teams from copy.md), with daily Amazon figures generated from a fixed seed, so every run gives the same
+   the brand teams), with daily Amazon figures generated from a fixed seed, so every run gives the same
    numbers. Recent days are partly reported, as Amazon's 14-day window leaves them, and links under 10 lifetime clicks
    are masked, as Amazon masks them.
 
@@ -340,7 +340,7 @@ async function main() {
     for (const o of setup.overrides) {
       const cid = creatorId[o.creator];
       if (!cid) continue;
-      // rates are per campaign (Varun, 7 Dec): the creator's own rates go on their first campaign with the brand
+      // rates are per campaign: the creator's own rates go on their first campaign with the brand
       const firstCampaign = [...(enrol.get(o.creator) ?? [])][0];
       const brand = firstCampaign ? campaignInfo[firstCampaign].brand : null;
       if (!brand) continue;

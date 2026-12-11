@@ -1,5 +1,5 @@
-/* AIC Creator Platform: an image from public/images with its WebP widths, as the static build wrote it
-   (site/tools/build.py img_tag): a picture with a WebP source whose srcset lists the real derivatives, and the
+/* AIC Creator Platform: an image from public/images with its WebP widths:
+   a picture with a WebP source whose srcset lists the real derivatives, and the
    original as the img fallback with its true width and height. Never upscaled; sizes come from the layout. */
 import manifest from '@/lib/data/source/image-manifest.json';
 import type { ImageEntry } from '@/lib/types';

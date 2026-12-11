@@ -1,8 +1,8 @@
 /* AIC Creator Platform: the accounts people sign in with, so the header, the account menu and Profile show the
-   person who actually signed in (R03). Returns stand-in data; it agrees with the Users and roles list
+   person who actually signed in. Returns stand-in data; it agrees with the Users and roles list
    (listUsers in ./admin.ts), the brand's Team tab and the creator record (getCreator in ./creator.ts).
    Plain data with no server imports: the session hooks (components/session) read it in the browser.
-   Stage 13 replaces this with the signed-in user's record from the session. */
+   lib/server/me.ts builds the signed-in person's Account from the database. */
 import type { Role } from '@/lib/auth';
 import { roleForEmail } from '@/lib/auth';
 

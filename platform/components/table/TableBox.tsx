@@ -51,7 +51,7 @@ type Box = {
   /** a table lends the box its rows as they show now (patches applied), so bulk actions can read them */
   registerRows: (table: string, rows: (key: string) => Record<string, string> | undefined) => void;
   statusOf: (key: string) => string | undefined;
-  /** a row as it shows now, by its key (Lens pass R08: the payout dialog totals the picked statements) */
+  /** a row as it shows now, by its key (the payout dialog totals the picked statements) */
   rowOf: (key: string) => Record<string, string> | undefined;
   exportCsv: (name: string) => void;
   focusSelectAll: () => void;

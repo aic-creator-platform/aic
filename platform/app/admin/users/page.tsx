@@ -35,7 +35,7 @@ export default async function Page() {
                   </DialogOpen>
                 </div>
               </div>
-              {/* Roles: one card per role, laid out so a fourth fits (ruling 4) */}
+              {/* Roles: one card per role, laid out so a fourth fits */}
               <ul className="m-roles">
                 <li className="m-roles__card">
                   <span className="a-status -neutral">Admin</span>

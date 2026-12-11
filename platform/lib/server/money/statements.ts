@@ -81,7 +81,7 @@ type SalesRow = {
   base: string;
 };
 
-/** The campaigns each creator is active on in the month (Varun, 7 Dec): enrolment 'active' and joined by the month's
+/** The campaigns each creator is active on in the month: enrolment 'active' and joined by the month's
     last day (in the money timezone), the campaign's dates overlapping the month, the creator not inactive, the brand
     not archived. */
 export async function activeCampaigns(

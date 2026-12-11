@@ -1,5 +1,5 @@
-/* AIC Creator Platform: saving commission rules (R07, R25). One save writes one rule from an effective date, at one
-   of three levels: a creator's rates for one campaign (Varun, 7 Dec: rates are per campaign), a campaign's default,
+/* AIC Creator Platform: saving commission rules. One save writes one rule from an effective date, at one
+   of three levels: a creator's rates for one campaign (rates are per campaign), a campaign's default,
    or a brand's default. Admins only. The audit row
    lists each field that changed against the rule in force at that date, which is what the history shows. The
    brand's open statements are recomputed (the money slice queues it), so new rates reach the figures. */

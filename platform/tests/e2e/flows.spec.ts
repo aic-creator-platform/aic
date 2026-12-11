@@ -35,7 +35,7 @@ test.describe('sign in', () => {
 
 test.describe('onboarding', () => {
   test('creator stepper: account, profile, placements, links', async ({ page }) => {
-    test.fixme(true, 'Written for the stand-in data; rewrite against the e2e seed (build/backend/plan.md)');
+    test.fixme(true, 'Written for the old demo data; rewrite against the e2e seed');
     await page.goto('/onboarding/creator');
     const now = page.locator('.m-progress .is-now');
     await expect(now).toContainText('Account');
@@ -60,7 +60,7 @@ test.describe('onboarding', () => {
   });
 
   test('brand stepper: account, connect, profile', async ({ page }) => {
-    test.fixme(true, 'Written for the stand-in data; rewrite against the e2e seed (build/backend/plan.md)');
+    test.fixme(true, 'Written for the old demo data; rewrite against the e2e seed');
     await page.goto('/onboarding/brand');
     const form = page.locator('form:visible').first();
     for (const input of await form.locator('input:not([readonly])').all()) {
@@ -77,7 +77,7 @@ test.describe('onboarding', () => {
   });
 
   test('?step=2 opens the brand stepper on Connect', async ({ page }) => {
-    test.fixme(true, 'Written for the stand-in data; rewrite against the e2e seed (build/backend/plan.md)');
+    test.fixme(true, 'Written for the old demo data; rewrite against the e2e seed');
     await page.goto('/onboarding/brand?step=2');
     await expect(page.getByRole('button', { name: /Connect Amazon Ads/ })).toBeVisible();
   });

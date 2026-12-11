@@ -1,6 +1,6 @@
-/* AIC Creator Platform: money styles (Lens simplification pass, 4 Dec). Loaded after globals.css, so rules here win at equal specificity. */
+/* AIC Creator Platform: money styles. Loaded after globals.css, so rules here win at equal specificity. */
 
-/* ==== R05, R08, R27: statements, payouts, reconciliation, how this is calculated ==== */
+/* ==== statements, payouts, reconciliation, how this is calculated ==== */
 .a-status.-paid {
   background: var(--c-final-tint);
   color: var(--c-final);
@@ -139,8 +139,8 @@
   }
 }
 
-/* ==== R16, R33: printable reports and statements ==== */
-/* R16 reports page: download a PDF for any week or month, and the history of report emails */
+/* ==== printable reports and statements ==== */
+/* reports page: download a PDF for any week or month, and the history of report emails */
 .m-reportHist {
   margin-top: 2.4rem;
 }
@@ -244,7 +244,7 @@
   }
 }
 
-/* R16 printable report: a white paper document in the app column, coloured from the white-label settings */
+/* printable report: a white paper document in the app column, coloured from the white-label settings */
 .r-reportWrap {
   max-width: 86rem;
   margin: 0 auto;
@@ -481,7 +481,7 @@
   }
 }
 
-/* ==== R24: audit trail ==== */
+/* ==== audit trail ==== */
 .m-audit__bar {
   margin-bottom: 1.2rem;
 }

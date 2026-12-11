@@ -7,7 +7,7 @@ import { brands } from './core';
 
 const ts = (name: string) => timestamp(name, { withTimezone: true, mode: 'date' });
 
-/** A brand's API key. Only the SHA-256 hash is stored; the key is shown once, when it's created (Varun, 7 Dec). */
+/** A brand's API key. Only the SHA-256 hash is stored; the key is shown once, when it's created. */
 export const apiKeys = pgTable(
   'api_keys',
   {
@@ -27,7 +27,7 @@ export const apiKeys = pgTable(
   (t) => [index('api_keys_brand_idx').on(t.brandId)],
 );
 
-/** Who changed what (R24). Written in the same transaction as the change it records, and append-only (a trigger
+/** Who changed what. Written in the same transaction as the change it records, and append-only (a trigger
     refuses updates, deletes and truncation). Users and brands are never hard-deleted (they're deactivated or
     archived, and a person's details are scrubbed in place if they must be erased), so the references hold. */
 export const auditLog = pgTable(

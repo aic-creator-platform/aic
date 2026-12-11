@@ -1,5 +1,5 @@
 'use client';
-/* AIC Creator Platform: the 14-day thread across the hero panel (2b note 2), played once when it is in view, and
+/* AIC Creator Platform: the 14-day thread across the hero panel, played once when it is in view, and
    never before the load sequence has set the windows down (about 1.3s). Day 1 lands with the link's Copied flip,
    days 2 and 3 with the purchase, then the window runs out to Locked. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';

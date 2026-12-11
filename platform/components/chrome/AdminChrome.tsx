@@ -1,4 +1,4 @@
-/* AIC Creator Platform: the admin chrome (Lens pass, 4 Dec). One navy bar: the switcher (all brands, any brand or
+/* AIC Creator Platform: the admin chrome. One navy bar: the switcher (all brands, any brand or
    campaign, with search), search in the middle (Ctrl K), then sync state, notifications and account. Under it one
    row of section tabs; a section with several pages adds a light row of sub tabs above the page. The sidebar and
    its drawer are gone, so the content takes the full width. */
@@ -87,7 +87,7 @@ export function AdminChrome({ search, chrome }: { search: SearchIndex; chrome: A
           </div>
         </div>
         <SectionTabs tabs={tabs} home={ROUTES.admin} />
-        {/* copy.md update 2: admin search panel */}
+        {/* admin search panel */}
         <Panel id="panel-search" title="Search" className="-search">
           <SearchPanelBody index={search} placeholder={SEARCH}>
             <p className="m-search__line">

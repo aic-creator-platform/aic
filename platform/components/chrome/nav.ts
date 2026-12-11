@@ -1,4 +1,4 @@
-/* AIC Creator Platform: the section tabs for each role (Lens pass, 4 Dec). One row of short tabs under the top bar
+/* AIC Creator Platform: the section tabs for each role. One row of short tabs under the top bar
    replaces the sidebar; a group with more than one page gets a second, lighter row of sub tabs on its pages.
    `match` lists every route prefix that lights the tab, so a detail page keeps its section lit. */
 import { ROUTES as R } from '@/lib/routes';

@@ -1,5 +1,5 @@
 'use client';
-/* AIC Creator Platform: the parts only Creator > Media has, set up as Lens's media statistics (4 Dec).
+/* AIC Creator Platform: the parts only Creator > Media has.
    StatTiles: up to four statistic tiles (Views, Likes, Comments to start); the pressed one draws the chart, and
    "Add a statistic" offers the rest by group. YourAccounts: the creator's Instagram and Facebook accounts ranked by
    views, likes, videos or followers in the range. */

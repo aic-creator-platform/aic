@@ -1,10 +1,10 @@
-/* AIC Creator Platform: shell styles (Lens pass, 4 Dec). The sidebar becomes a two-row navy header: the bar
+/* AIC Creator Platform: shell styles. The sidebar becomes a two-row navy header: the bar
    (switcher, search, status, account) and one row of section tabs; sub tabs sit above the page. Loaded after
    globals.css, so rules here win at equal specificity. */
 
 :root {
   --side-w: 0rem; /* no sidebar: every rule that offset by it (top bar, main, toasts, bulk bar) now centres */
-  --app-col: 128rem; /* content uses the width (audit R18, R34): 1280 at 1440 */
+  --app-col: 128rem; /* content uses the width: 1280 at 1440 */
   --bar-h: 6rem;
   --tabs-h: 4.4rem;
 }
@@ -225,7 +225,7 @@
   font-size: var(--t-small);
 }
 
-/* search: a wide pill in the middle (Lens), an icon on phones */
+/* search: a wide pill in the middle, an icon on phones */
 .o-bar__search {
   display: inline-grid;
   place-items: center;

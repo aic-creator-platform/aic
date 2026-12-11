@@ -48,8 +48,8 @@ export default function Page() {
           <p>Welcome to AIC Attribution (“AIC,” “we,” “our,” or “us”).</p>
           <p>
             AIC Attribution is a software platform designed to help brands, agencies, and content creators manage
-            influencer marketing campaigns, monitor creator performance, track attributable sales, and analyze
-            marketing results across supported integrations.
+            influencer marketing campaigns, monitor creator performance, track attributable sales, and analyze marketing
+            results across supported integrations.
           </p>
           <p>We respect your privacy and are committed to protecting the personal information entrusted to us.</p>
           <p>
@@ -59,7 +59,9 @@ export default function Page() {
           <p>By using AIC Attribution, you acknowledge the practices described in this Privacy Policy.</p>
 
           <h2>2. Information We Collect</h2>
-          <p>Depending on how you interact with our platform, we may collect the following categories of information.</p>
+          <p>
+            Depending on how you interact with our platform, we may collect the following categories of information.
+          </p>
           <h3>A. Account Information</h3>
           <p>When you register for an account or use our services, we may collect:</p>
           <ul>
@@ -95,7 +97,9 @@ export default function Page() {
             We access Amazon information only through authorized integrations and subject to applicable Amazon policies
             and permissions.
           </p>
-          <p>AIC Attribution is an independent platform and is not affiliated with, endorsed by, or sponsored by Amazon.</p>
+          <p>
+            AIC Attribution is an independent platform and is not affiliated with, endorsed by, or sponsored by Amazon.
+          </p>
           <h3>D. Facebook and Instagram Data</h3>
           <p>
             When you choose to connect a Facebook or Instagram account, we may collect or access information authorized
@@ -231,7 +235,9 @@ export default function Page() {
           </p>
 
           <h2>7. Data Storage and Security</h2>
-          <p>We use administrative, technical, and organizational safeguards designed to protect personal information.</p>
+          <p>
+            We use administrative, technical, and organizational safeguards designed to protect personal information.
+          </p>
           <p>These may include:</p>
           <ul>
             <li>Encrypted communications using HTTPS.</li>

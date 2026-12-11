@@ -1,5 +1,5 @@
 'use client';
-/* AIC Creator Platform: the quiet table (Mercury). Real <table> markup, one look everywhere.
+/* AIC Creator Platform: the quiet table. Real <table> markup, one look everywhere.
 
    Header buttons sort (aria-sort). Inside a <TableBox> the rows follow its filters, a checkbox column feeds its
    bulk bar, and the active table's rows are what Export CSV writes. A row with a side sheet opens it from its name
@@ -138,7 +138,7 @@ export function DataTable(props: DataTableProps) {
         const p = box?.patches[key];
         const values = p ? head.map((h, i) => (h in p ? p[h] : r[i])) : r;
         const extraValue = extra ? (p?.[extra.head] ?? extra.value) : '';
-        /* R19: "all three" placements match a ManyChat, Link-in-bio or Facebook bio button filter */
+        /* "all three" placements match a ManyChat, Link-in-bio or Facebook bio button filter */
         const places = cols
           .filter((c) => c.type === 'places')
           .map((c) => placeNames(r[c.i] ?? '').join(' '))
@@ -174,7 +174,7 @@ export function DataTable(props: DataTableProps) {
 
   const visible = rows.filter(shown);
 
-  /* R18: a table that pages itself (pageSize) pages the sorted, filtered rows; ?page=2 opens the second page, and
+  /* a table that pages itself (pageSize) pages the sorted, filtered rows; ?page=2 opens the second page, and
      a new filter or sort goes back to the first */
   const pageParam = useSearchParam('page');
   const size = props.pageSize ?? 0;
@@ -187,7 +187,7 @@ export function DataTable(props: DataTableProps) {
   const onPage = new Set(size ? shownOrdered.slice(page * size, (page + 1) * size).map((r) => r.key) : []);
   const inPage = (row: Row) => !size || onPage.has(row.key);
 
-  /* R23: on admin phones every wide table is a card list (name, key metric, status) unless it chose its cards */
+  /* on admin phones every wide table is a card list (name, key metric, status) unless it chose its cards */
   const path = usePathname() ?? '';
   const cards = useMemo(() => {
     if (spec.cards.size > 0 || !path.startsWith('/admin') || props.heat || cols.length < 4) return spec.cards;
@@ -197,7 +197,7 @@ export function DataTable(props: DataTableProps) {
     return new Set([cols[0].shown, metric?.shown, status?.shown, extra?.head].filter((x): x is string => !!x));
   }, [spec.cards, path, props.heat, cols, extra]);
 
-  /* R35: heatmap columns, shaded by value against the largest cell */
+  /* heatmap columns, shaded by value against the largest cell */
   const heat = useMemo(() => new Set(props.heat ? props.heat.split('|').map((h) => h.trim()) : []), [props.heat]);
   const heatMax = useMemo(() => {
     let m = 0;
@@ -230,7 +230,7 @@ export function DataTable(props: DataTableProps) {
   /* what Export CSV writes: the shown columns, as the cells read on screen */
   const csv = useCallback(
     (selectedOnly: boolean) => {
-      /* R26: one row per record (every page), raw numbers, ISO dates, the sub line (a handle) in its own column
+      /* one row per record (every page), raw numbers, ISO dates, the sub line (a handle) in its own column
          and Form as words ("up,flat,down") */
       const year = +rangeToday().slice(0, 4);
       const subHead = spec.sub !== null ? head[spec.sub] : null;
@@ -286,7 +286,7 @@ export function DataTable(props: DataTableProps) {
     });
   }, [box, tkey, rows, head, extra]);
 
-  /* wide tables on phones: a right-edge fade says there is more to the side (checkpoint 3 a6) */
+  /* wide tables on phones: a right-edge fade says there is more to the side */
   useEffect(() => {
     const sc = scrollRef.current;
     if (!sc) return;
@@ -392,7 +392,7 @@ export function DataTable(props: DataTableProps) {
         );
         const key = v.trim();
         const joined = spec.join[key];
-        /* R35: a row the join gives no product art (a new campaign) gets a branded tile with its initials */
+        /* a row the join gives no product art (a new campaign) gets a branded tile with its initials */
         const fallback = (line: string) => (
           <span className="m-table__prod">
             <span className="a-thumb m-table__thumb m-artTile" aria-hidden="true">

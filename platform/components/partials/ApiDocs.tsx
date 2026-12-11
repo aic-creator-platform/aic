@@ -1,6 +1,6 @@
 /* AIC Creator Platform: how to use the brand API (v1), for the people who make keys: brand teams (Settings, API
-   keys) and AIC admins, who also get the subscription hook's events and how to check their signature. The contract
-   is build/backend/api.md; the code is app/api/v1 and lib/server/webhooks.ts. Server-rendered, no data. */
+   keys) and AIC admins, who also get the subscription hook's events and how to check their signature. The code
+   is in app/api/v1 and lib/server/webhooks.ts. Server-rendered, no data. */
 import type { ReactNode } from 'react';
 
 type Param = [name: string, text: string];

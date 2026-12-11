@@ -1,7 +1,7 @@
 'use client';
 /* AIC Creator Platform: the overview chart, full column width. The head rewrites to the day under the pointer
-   (Mercury) and the crosshair snaps to it; the arrow keys, Home and End read each day, and a live line says it.
-   The last 14 days are dotted, the estimate dashed over a faint band (2b note 3). */
+   and the crosshair snaps to it; the arrow keys, Home and End read each day, and a live line says it.
+   The last 14 days are dotted, the estimate dashed over a faint band. */
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { BAND_TIP, LineChart, dayAt } from '@/components/ui/LineChart';
 import { InfoTip } from '@/components/ui/InfoTip';
@@ -69,7 +69,7 @@ export function OverviewChart({
     const pv = o.estimateAt(metric as Exclude<Metric, 'clicks'>, i);
     const age = 30 - i;
     const est = 'about ' + (meta.money ? '$' : '') + groups(round10(pv));
-    /* copy.md 2c update: two meta lines, so the 390 head breaks between the facts; Projected leads with the estimate */
+    /* two meta lines, so the 390 head breaks between the facts; Projected leads with the estimate */
     const head =
       view === 'projected' ? (
         <>

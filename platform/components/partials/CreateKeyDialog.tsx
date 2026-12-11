@@ -1,6 +1,6 @@
 'use client';
 /* AIC Creator Platform: Create key. Picks the brand and a name, then shows the new key once, with Copy: only its
-   hash is kept, so it can't be shown again (Varun, 7 Dec). Done closes the dialog and refreshes the list. */
+   hash is kept, so it can't be shown again. Done closes the dialog and refreshes the list. */
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { useToast } from '@/components/providers/ToastProvider';

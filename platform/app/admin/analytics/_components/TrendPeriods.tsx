@@ -1,5 +1,5 @@
 'use client';
-/* AIC Creator Platform: analytics trends by week or by month; the toggle swaps the panels (Opta's sliding pill). */
+/* AIC Creator Platform: analytics trends by week or by month; the toggle swaps the panels (a sliding pill). */
 import { useState, type ReactNode } from 'react';
 import { Seg } from '@/components/ui/Seg';
 

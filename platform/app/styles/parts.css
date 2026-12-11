@@ -1,6 +1,6 @@
-/* AIC Creator Platform: parts styles (Lens simplification pass, 4 Dec). Loaded after globals.css, so rules here win at equal specificity. */
+/* AIC Creator Platform: parts styles. Loaded after globals.css, so rules here win at equal specificity. */
 
-/* ==== R15: the date picker (components/ui/DateRange.tsx) ==== */
+/* ==== the date picker (components/ui/DateRange.tsx) ==== */
 .m-headRange {
   display: flex;
   flex-wrap: wrap;
@@ -262,7 +262,7 @@
   }
 }
 
-/* ==== R32: info tips (components/ui/InfoTip.tsx) ==== */
+/* ==== info tips (components/ui/InfoTip.tsx) ==== */
 .a-infoTip {
   position: relative;
   display: inline-flex;
@@ -321,7 +321,7 @@
   display: block;
 }
 
-/* ==== R15, R32: admin analytics range totals ==== */
+/* ==== admin analytics range totals ==== */
 .m-rangeKpis {
   display: grid;
   gap: 1.2rem;
@@ -369,7 +369,7 @@
   color: var(--c-adjust);
 }
 
-/* ==== R17: readable charts ==== */
+/* ==== readable charts ==== */
 .m-chartAxis__grid {
   stroke: rgb(var(--ink) / 0.1);
   stroke-width: 1;
@@ -567,7 +567,7 @@
   }
 }
 
-/* ==== R18: tables ==== */
+/* ==== tables ==== */
 .m-table__sortIco {
   opacity: 0.35;
 }
@@ -620,7 +620,7 @@
   }
 }
 
-/* ==== R35: cohort heatmap and the campaign art tile ==== */
+/* ==== cohort heatmap and the campaign art tile ==== */
 .m-table__t td.-heat {
   background: rgb(11 99 206 / var(--heat));
 }
@@ -651,7 +651,7 @@
   justify-items: center;
   gap: 0.6rem;
   border-radius: var(--r-sm, 0.6rem);
-  background: var(--c-deep); /* flat: no UI gradients (rebrand 2026-12-03) */
+  background: var(--c-deep); /* flat: no UI gradients */
   color: var(--c-on-deep);
   overflow: hidden;
 }
@@ -674,7 +674,7 @@
   display: block;
 }
 
-/* ==== R23: card lists keep inside the card at 390 ==== */
+/* ==== card lists keep inside the card at 390 ==== */
 @media (max-width: 640px) {
   .m-table.-cards .m-table__t td[data-card] {
     box-sizing: border-box;

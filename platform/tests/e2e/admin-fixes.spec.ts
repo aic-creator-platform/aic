@@ -1,5 +1,5 @@
-/* Agent A's admin fixes: Applications tabs (R06), commission rules (R07, R25), API keys behind the password (R04),
-   the signed-in person (R03) and the in-shell 404 (R09). */
+/* Admin fixes: Applications tabs, commission rules, API keys behind the password,
+   the signed-in person and the in-shell 404. */
 import { expect, test } from './fixtures';
 
 test('Applications: a tab filters, its badge equals the rows, and a refresh keeps it', async ({ page }) => {

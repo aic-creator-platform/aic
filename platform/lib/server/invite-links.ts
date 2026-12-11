@@ -1,8 +1,8 @@
-/* AIC Creator Platform: reusable campaign invite links (R14). One link lets creators who already have an AIC account
+/* AIC Creator Platform: reusable campaign invite links. One link lets creators who already have an AIC account
    join a campaign on set terms until its cap, its expiry or a revoke. The token is random; lookups use its hash, and
    it's also kept encrypted so an admin can copy the link again. The cap holds under a rush: the count goes up in one
    statement that only succeeds while used < cap. Joining saves the link's terms as the creator's rates for that
-   campaign (Varun, 7 Dec: rates are per campaign) and makes their tracking links. */
+   campaign (rates are per campaign) and makes their tracking links. */
 import 'server-only';
 import { and, desc, eq, gt, isNull, lt, sql } from 'drizzle-orm';
 import { brands, campaignCreators, campaigns, commissionRules, creators, inviteLinks } from '@/db/schema';

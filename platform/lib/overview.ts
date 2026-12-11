@@ -29,7 +29,7 @@ export const METRIC = Object.fromEntries(FUNNEL.map((f) => [f.m, f])) as Record<
 
 /** everything the overview shows for one date range */
 export function overviewFor(d: BrandOverviewData, days: number) {
-  /* R15: a range longer than the 30-day series (Last quarter) reads as its last 30 days */
+  /* a range longer than the 30-day series (Last quarter) reads as its last 30 days */
   const range = Math.max(1, Math.min(30, Math.round(days) || 30));
   const FIN = d.finalDays;
   const from = 30 - range;
@@ -57,7 +57,7 @@ export function overviewFor(d: BrandOverviewData, days: number) {
     proj: ratio(sales.proj, sales30.proj),
     clk: ratio(clicks.fin + clicks.set, clicks30.fin + clicks30.set),
   };
-  /* Last 7 and Last 14 days have nothing final yet (checkpoint 3 a1) */
+  /* Last 7 and Last 14 days have nothing final yet */
   const noneFinal = sales.fin === 0;
 
   function valueFor(m: Metric, view: View): number {

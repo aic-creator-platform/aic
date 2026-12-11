@@ -1,5 +1,5 @@
 'use client';
-/* AIC Creator Platform: a button whose only answer is a copy.md toast ("Test message sent to Discord"). */
+/* AIC Creator Platform: a button whose only answer is a toast ("Test message sent to Discord"). */
 import type { ComponentPropsWithoutRef } from 'react';
 import { useToast } from '@/components/providers/ToastProvider';
 

@@ -1,12 +1,12 @@
 'use client';
-/* AIC Creator Platform: row side sheets (checkpoint 3 a3, copy.md update 3). Rows that led nowhere open a sheet of
+/* AIC Creator Platform: row side sheets. Rows that led nowhere open a sheet of
    their own figures: every word is here, and the values come from the row (the same cell markup as the table,
    without its controls). A row the sheet has no value for leaves its line out; the first line that shows drops
-   its top rule (checkpoint 3 final a9).
+   its top rule.
 
    brandCreator   brand creators and each campaign's Creators tab. Brands never see earnings, rates or statements.
    adminCreator   admin creators: Active, Invited and Applied each show their own lines (Social accounts on Applied
-                  sheets: checkpoint 3 final a9, copy.md update 5). Imani Brooks's row opens her full page instead.
+                  sheets). Imani Brooks's row opens her full page instead.
    adminStatement admin statements: no Approve or Lock here, the page's bulk actions do that. */
 import Link from 'next/link';
 import { useRef, type ReactNode } from 'react';

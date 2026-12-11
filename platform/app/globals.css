@@ -1,12 +1,11 @@
 /* ==========================================================================
    AIC Creator Platform: global stylesheet
-   Imported once by app/layout.tsx, so every route (public and app) gets it. Ported unchanged from the static
-   front end (site/assets/global.css, stage 12); the behaviour that used to live in global.js now lives in
+   Imported once by app/layout.tsx, so every route (public and app) gets it. Interactive behaviour lives in
    the React components (docs/architecture.md).
-   Order: @font-face, tokens (pasted from design/tokens.css, keep them in sync), reset, type, containers,
+   Order: @font-face, tokens, reset, type, containers,
    reveal system, atoms, public chrome, app chrome, Home sections in page order, brand overview,
    creator overview, reduced motion.
-   Every value comes from design/design-spec.md and design/tokens.css. Font files are served from public/fonts.
+   Font files are served from public/fonts.
    ========================================================================== */
 
 /* ===== Fonts: Host Grotesk variable, SIL OFL 1.1 (licence in public/fonts/OFL.txt) ===== */
@@ -43,11 +42,11 @@
     U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* ===== Tokens (from design/tokens.css, rebrand 2026-12-03; keep them in sync) ===== */
+/* ===== Tokens ===== */
 /* ===== Light scope: dashboards' content, documents, and every white window or card ===== */
 :root,
 .u-onLight {
-  /* ---- ink: one cool navy-slate hue at alphas for every hairline, wash and fill (Mercury's method, logo hue) ---- */
+  /* ---- ink: one cool navy-slate hue at alphas for every hairline, wash and fill (the logo's hue) ---- */
   --ink: 70 84 130; /* rgb triplet; use as rgb(var(--ink) / .06 | .10 | .14 | .22) */
   --shade: 11 18 51; /* NEW: shadow colour triplet (was rgb(16 26 21) written by hand) */
   --window: 11 99 206; /* NEW: 14-day window bar segments, rgb triplet used at the day's alpha (was rgb(20 67 47) by hand) */
@@ -106,7 +105,7 @@
 :root {
   /* ---- grounds (fixed: a ground does not change with the scope it sits in) ---- */
   --c-white: #ffffff; /* white grounds and white text on fixed navy fills */
-  --c-surface: #ffffff; /* cards, tiles, menus, inputs and the page: white in light, raised navy in dark (5 Dec) */
+  --c-surface: #ffffff; /* cards, tiles, menus, inputs and the page: white in light, raised navy in dark */
   --c-cream: #f6f5f1; /* light bands on public pages, statement document ground (V's warm cream, cooled one step) */
   --c-night: #060a1f; /* NEW: public page ground, matched to the logo file's own ground (#05081B to #08091D) so the lockup sits without a seam */
   --c-night-2: #0d1544; /* NEW: raised navy surface: the Home hero panel and cards on navy */
@@ -147,8 +146,8 @@
   --w-mid: 500;
   --w-strong: 600; /* headline stress, buttons */
   --w-wordmark: 700; /* NEW */
-  --w-figure: 700; /* figures in tiles and cards, bold like Lens's (5 Dec) */
-  --w-hero: 800; /* the hero figure, heavy like Lens's overview figure (5 Dec) */
+  --w-figure: 700; /* figures in tiles and cards, bold */
+  --w-hero: 800; /* the hero figure, heavy */
   --track-wordmark: 0.08em; /* NEW */
   --t-micro: 1.1rem; /* in-card caps labels, 600, tracking .07em */
   --t-meta: 1.2rem; /* table heads, axis, counts: line 2rem, tracking .015em */
@@ -171,7 +170,7 @@
   --track-display: -0.035em;
   --track-figure: -0.03em;
   --track-caps: 0.07em;
-  --cents-size: 0.73em; /* raised cents (Mercury) */
+  --cents-size: 0.73em; /* raised cents */
   --cents-lift: -0.193em;
 
   /* ---- spacing ---- */
@@ -205,11 +204,11 @@
   --r-pill: 99.9rem; /* buttons, status pills, chips, toggles */
 
   /* ---- motion ---- */
-  --ease-settle: cubic-bezier(0.32, 0.72, 0, 1); /* reveals and sheets: Mercury's sheet curve */
-  --ease-snap: cubic-bezier(0.38, 0.41, 0.27, 1); /* toggle pill and FLIP rows: Opta */
-  --ease-fill: cubic-bezier(0.05, 0, 0, 1); /* chip fill: FotMob */
-  --ease-nav: ease-out; /* sidebar rows: Mercury */
-  --d-instant: 0s; /* app hovers (Mercury) */
+  --ease-settle: cubic-bezier(0.32, 0.72, 0, 1); /* reveals and sheets: a soft settle */
+  --ease-snap: cubic-bezier(0.38, 0.41, 0.27, 1); /* toggle pill and FLIP rows */
+  --ease-fill: cubic-bezier(0.05, 0, 0, 1); /* chip fill */
+  --ease-nav: ease-out; /* sidebar rows */
+  --d-instant: 0s; /* app hovers */
   --d-nav: 0.16s;
   --d-toggle: 0.2s;
   --d-chart: 0.18s; /* crossfade on metric change */
@@ -273,7 +272,7 @@ picture {
 }
 picture > source {
   display: none;
-} /* critic, checkpoint 3 final: with picture as contents, Chromium let each source take a flex gap slot, so portrait rows sat 10px right of initials rows */
+} /* with picture as contents, Chromium let each source take a flex gap slot, so portrait rows sat 10px right of initials rows */
 img {
   display: block;
   width: 100%;
@@ -315,7 +314,7 @@ svg {
 .u-hide {
   display: none !important;
 }
-/* scope classes set their own text colour: custom properties resolve where they are declared (rebrand 2026-12-03) */
+/* scope classes set their own text colour: custom properties resolve where they are declared */
 .u-onLight,
 .u-onNavy {
   color: var(--c-text);
@@ -373,7 +372,7 @@ svg {
   color: var(--c-text-3);
   text-wrap: pretty;
 }
-/* Home section headings: Varun's two weights in one headline (360 row, then a 600 row), no caps, no colour change */
+/* Home section headings: two weights in one headline (360 row, then a 600 row), no caps, no colour change */
 .u-h2 {
   font-size: var(--t-h2);
   line-height: 1.06;
@@ -468,7 +467,7 @@ svg {
    Atoms
    ========================================================================== */
 
-/* ---- buttons (Varun's pills; app density from Mercury) ---- */
+/* ---- buttons (pills; denser in the app) ---- */
 /* The fill is drawn by ::after, so the V hover (the pill breathes 4px wider each side) never pushes neighbouring buttons. */
 .a-button {
   --_bg: var(--c-fill);
@@ -603,7 +602,7 @@ svg {
 .a-button.-onDark:focus-visible {
   outline-color: var(--c-focus-dark);
 }
-/* App buttons: 36px at desktop and instant hovers (Mercury); the arrow nudge stays short */
+/* App buttons: 36px at desktop and instant hovers; the arrow nudge stays short */
 /* (the top bar sits outside the page wrapper, so it is named beside .t-app) */
 .t-app .a-button,
 .o-appTop .a-button,
@@ -764,7 +763,7 @@ svg {
   stroke-width: 2;
 }
 
-/* ---- amounts: raised cents (Mercury), settling grammar (Concept 1) ---- */
+/* ---- amounts: raised cents, settling grammar ---- */
 .a-amount {
   letter-spacing: var(--track-figure);
   white-space: nowrap;
@@ -804,7 +803,7 @@ svg {
   color: var(--c-money);
 }
 
-/* ---- filter chip (FotMob fill) ---- */
+/* ---- filter chip ---- */
 .a-chip {
   display: inline-flex;
   align-items: center;
@@ -842,7 +841,7 @@ svg {
   }
 }
 
-/* ---- segmented toggle (Opta: the pill lives on the wrapper and slides) ---- */
+/* ---- segmented toggle (the pill lives on the wrapper and slides) ---- */
 .a-seg {
   --i: 0;
   --n: 3;
@@ -947,7 +946,7 @@ svg {
 } /* rebrand: halo removed, no UI glow */
 
 /* ---- wordmark: typeset, no symbol (swap list) ---- */
-/* rebrand 2026-12-03: the client's mark (an image, never redrawn, recoloured or animated) beside "AIC" in Montserrat (spec 3b) */
+/* the client's mark (an image, never redrawn, recoloured or animated) beside "AIC" in Montserrat */
 .a-wordmark {
   display: inline-flex;
   align-items: center;
@@ -988,7 +987,7 @@ svg {
   color: var(--c-on-dark-2);
 }
 
-/* ---- form pills (FotMob: solid, legible, a tick under the latest week) ---- */
+/* ---- form pills (solid, legible, a tick under the latest week) ---- */
 .a-form {
   display: inline-flex;
   gap: 0.6rem;
@@ -1030,7 +1029,7 @@ svg {
 
 /* ---- middle ellipsis for tracking links ---- */
 /* Without JS the start truncates with CSS and the last characters stay. With JS (is-fitted) MidTrunc writes
-   the start that fits plus the ellipsis as one string, so no gap opens between them (2b note 5). */
+   the start that fits plus the ellipsis as one string, so no gap opens between them. */
 .a-midTrunc {
   display: flex;
   min-width: 0;
@@ -1050,7 +1049,7 @@ svg {
   text-overflow: clip;
 }
 
-/* ---- 14-day window bar (Concept 1 signature) ---- */
+/* ---- 14-day window bar ---- */
 .m-window14 {
   width: 100%;
 }
@@ -1061,7 +1060,7 @@ svg {
 }
 .m-window14__bar.-seven {
   grid-template-columns: repeat(7, minmax(0, 1fr));
-} /* Last 7 days on the brand overview (checkpoint 3 a1) */
+} /* Last 7 days on the brand overview */
 .m-window14__day {
   position: relative;
   height: 1rem;
@@ -1107,7 +1106,7 @@ svg {
 }
 
 /* ==========================================================================
-   Public chrome: header and 390 menu (Ramp's quiet bar)
+   Public chrome: header and 390 menu (a quiet bar)
    ========================================================================== */
 .o-siteHeader {
   position: fixed;
@@ -1221,7 +1220,7 @@ svg {
   }
 }
 
-/* ---- 390 menu sheet (Ramp: full screen, hairline rows, buttons pinned to the bottom) ---- */
+/* ---- 390 menu sheet (full screen, hairline rows, buttons pinned to the bottom) ---- */
 .m-menuSheet {
   position: fixed;
   top: 5.6rem;
@@ -1304,7 +1303,7 @@ svg {
 }
 
 /* ==========================================================================
-   App chrome: shell, sidebar, top bar, drawer, creator tab bar (Mercury)
+   App chrome: shell, sidebar, top bar, drawer, creator tab bar
    ========================================================================== */
 .o-appSide {
   position: fixed;
@@ -1508,7 +1507,7 @@ svg {
   }
 }
 
-/* ---- drawer scrim (Mercury has none; added so focus and taps have somewhere to land) ---- */
+/* ---- drawer scrim (so focus and taps have somewhere to land) ---- */
 .m-scrim {
   position: fixed;
   inset: 0;
@@ -1637,9 +1636,9 @@ svg {
   }
 }
 
-/* ---- top bar panels: search, notifications, account, date range (checkpoint 2c note 6) ---- */
+/* ---- top bar panels: search, notifications, account, date range ---- */
 /* Phones: a sheet from the bottom with its title and a scrim. 641 and up: a popover under the top bar, the title
-   left to the dialog's accessible name (copy.md: "the visible title shows only on phones"). */
+   left to the dialog's accessible name (the visible title shows only on phones). */
 .o-appTop__bell {
   position: relative;
 }
@@ -2160,9 +2159,9 @@ svg {
 }
 .m-tile__head.-end {
   justify-content: flex-end;
-} /* Home placements crop: no title, the card above names it (checkpoint 2c note 3) */
+} /* Home placements crop: no title, the card above names it */
 
-/* ---- creator bottom tab bar (Varun's 2a choice: white, hairline, no glass, no badges) ---- */
+/* ---- creator bottom tab bar (white, hairline, no glass, no badges) ---- */
 .o-appTabs {
   position: fixed;
   left: 0;
@@ -2260,7 +2259,7 @@ svg {
 }
 
 /* ==========================================================================
-   Home: hero (Ramp structure, rebuilt as live AIC screens)
+   Home: hero (live AIC screens)
    ========================================================================== */
 .t-home {
   background: var(--c-night);
@@ -2371,7 +2370,7 @@ svg {
   font-size: var(--t-small);
   font-weight: var(--w-strong);
   line-height: 2rem;
-} /* checkpoint 3 final a4: brand onboarding's card heading, sentence case per copy.md update 5 (caps would run to two lines) */
+} /* brand onboarding's card heading, in sentence case (caps would run to two lines) */
 .m-heroPanel .a-amount__cents {
   font-size: max(1.1rem, 0.73em);
 }
@@ -2611,7 +2610,7 @@ svg {
   overflow: visible;
 }
 
-/* (3) the 14-day thread: one sale's days, from the tapped link to Locked (2b note 2) */
+/* (3) the 14-day thread: one sale's days, from the tapped link to Locked */
 .m-heroThread {
   z-index: 4;
   display: grid;
@@ -2955,7 +2954,7 @@ svg {
     top: 10.4rem;
     width: 28.8rem;
     z-index: 3;
-  } /* critic 3 Dec: at 14rem its link row sat under the fixed counter strip on a 900px screen (was 14rem) */
+  } /* at 14rem its link row sat under the fixed counter strip on a 900px screen */
   .m-heroBrowser {
     display: block;
     left: 33.2rem;
@@ -3121,7 +3120,7 @@ svg {
   transition-delay: 1.18s;
 }
 
-/* ---- counter strip (Ramp: fixed to the first screen, docks under the panel; no ticking) ---- */
+/* ---- counter strip (fixed to the first screen, docks under the panel; no ticking) ---- */
 .o-counterStrip__slot {
   height: 8.8rem;
   margin-top: 4.8rem;
@@ -3202,7 +3201,7 @@ svg {
   }
 }
 
-/* ===== How attribution works (Ramp product track; four real UI crops under an icon and a short heading) ===== */
+/* ===== How attribution works (a product track; four real UI crops under an icon and a short heading) ===== */
 .o-homeHow {
   padding: 9.6rem 0;
   background: var(--c-surface);
@@ -3526,7 +3525,7 @@ svg {
   }
 }
 
-/* ===== For brands (Ramp 2-up cards; crops bleed off the bottom and right edges) ===== */
+/* ===== For brands (2-up cards; crops bleed off the bottom and right edges) ===== */
 .o-homeBrands {
   padding: 9.6rem 0 8rem;
   background: var(--c-cream);
@@ -3749,7 +3748,7 @@ svg {
   height: 18.7rem;
   object-fit: cover;
   border-radius: var(--r-md);
-} /* critic 3 Dec: the Kit notches read as black rectangles on the navy band, so plain radius */
+} /* the Kit notches read as black rectangles on the navy band, so plain radius */
 .m-proof__name {
   margin-top: 1.6rem;
   font-size: 1.6rem;
@@ -3885,7 +3884,7 @@ svg {
   background: rgb(var(--window) / 0.05);
   box-shadow: inset 0 0 0 1px rgb(var(--window) / 0.14);
 }
-/* (checkpoint 2c note 4, 3 Dec: "Day 14" sat under segment 12 at 390) The caption row takes the bar's own 14 columns,
+/* The caption row takes the bar's own 14 columns,
    so each label is placed on its segment: Day 1 from segment 1, Settling centred over 2 to 13, Day 14 centred on 14. */
 .o-homeLine__caps {
   display: grid;
@@ -3984,7 +3983,7 @@ svg {
   }
 }
 
-/* ===== Request access band (Varun's estimate band: centred, one button; the full AIC lockup leads it) ===== */
+/* ===== Request access band (centred, one button; the full AIC lockup leads it) ===== */
 /* rebrand note 2: on --c-night, the lockup file's own ground, so no box edge shows; 240px, no added glow or shadow */
 .o-homeAsk {
   position: relative;
@@ -4029,7 +4028,7 @@ svg {
   }
 }
 
-/* ===== Footer (Varun's footer: dark over a faint photo of the client's world, contact first) ===== */
+/* ===== Footer (dark over a faint photo of the client's world, contact first) ===== */
 .o-siteFooter {
   position: relative;
   padding: 8rem 0 calc(3.2rem + env(safe-area-inset-bottom));
@@ -4237,7 +4236,7 @@ svg {
 }
 
 /* ==========================================================================
-   Brand overview (Keel top, Opta toggle, Plausible body, FotMob board)
+   Brand overview
    ========================================================================== */
 .o-overviewHead {
   display: flex;
@@ -4245,7 +4244,7 @@ svg {
   align-items: center;
   gap: 0.4rem 1.2rem;
 }
-/* the head's range is also the date range trigger, so phones (no top bar range) can change it (checkpoint 2c note 6) */
+/* the head's range is also the date range trigger, so phones (no top bar range) can change it */
 .o-overviewHead__range {
   display: inline-flex;
   align-items: center;
@@ -4367,7 +4366,7 @@ svg {
   .m-figure__seg .a-seg {
     width: auto;
   }
-  /* Keel: the one action sits on the figure's baseline, beside it */
+  /* the one action sits on the figure's baseline, beside it */
   .m-figure__seg {
     margin-bottom: 0.2rem;
   }
@@ -4462,7 +4461,7 @@ svg {
   color: var(--c-text-2);
   font-size: var(--t-label);
   line-height: 2rem;
-} /* critic 3 Dec: wraps, "Detail page views" was cut at 390 */
+} /* wraps, so "Detail page views" isn't cut at 390 */
 .m-kpi__delta {
   display: inline-flex;
   align-items: center;
@@ -4527,7 +4526,7 @@ svg {
   }
 }
 
-/* ---- chart tile (Mercury: the chart is the header) ---- */
+/* ---- chart tile (the chart is the header) ---- */
 .m-chartTile {
   padding: 1.8rem 0 1.4rem;
   min-width: 0;
@@ -4652,7 +4651,7 @@ svg {
   stroke-dasharray: 5 4;
   stroke-linecap: butt;
 }
-/* 2b note 3: in Final and Settling the estimate shows as a faint band with a light dashed top, so a dotted tail that falls toward today never reads as falling sales */
+/* in Final and Settling the estimate shows as a faint band with a light dashed top, so a dotted tail that falls toward today never reads as falling sales */
 .m-chartTile__projBand {
   fill: rgb(11 99 206 / 0.14);
 }
@@ -4706,7 +4705,7 @@ svg {
   }
 }
 
-/* ---- placements (Plausible ranked rows, max-relative bars) ---- */
+/* ---- placements (ranked rows, max-relative bars) ---- */
 .m-placements {
   display: flex;
   flex-direction: column;
@@ -4822,7 +4821,7 @@ svg {
   }
 }
 
-/* ---- top creators (FotMob board) ---- */
+/* ---- top creators (a ranked board) ---- */
 .o-topCreators {
   margin-top: 1.6rem;
   padding: 1.6rem 0;
@@ -4953,7 +4952,7 @@ svg {
   text-decoration: none;
   border-radius: var(--r-xs);
 }
-/* the whole row is the link's tap target (Mercury rows open the record); the focus ring stays on the name */
+/* the whole row is the link's tap target (rows open the record); the focus ring stays on the name */
 .m-board__name::after {
   content: '';
   position: absolute;
@@ -5075,7 +5074,7 @@ svg {
 }
 
 /* ==========================================================================
-   Creator overview (Mercury 390 stack, bottom tab bar)
+   Creator overview (390 stack, bottom tab bar)
    ========================================================================== */
 .o-creatorHead__acts {
   display: flex;
@@ -5100,7 +5099,7 @@ svg {
   }
 }
 @media (min-width: 1025px) {
-  /* (checkpoint 2c note 5, 3 Dec: about 130px of empty card above the placements foot) The placements card is now
+  /* The placements card is
      sized to its content and the invite sits under it, pinned to the bottom, so both columns still end on one line. */
   .o-creatorGrid {
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
@@ -5131,7 +5130,7 @@ svg {
   }
 }
 
-/* ---- earnings tile (checkpoint 2c decision 1, after Mercury's balance tile) ---- */
+/* ---- earnings tile ---- */
 /* The chart bleeds off the left edge and stops 1.8rem short of the right, so the today point and the last bar
    segment have room. The 14-day bar sits under the chart's settling region: that region starts at day 16 of 30,
    which is 15/29 of the plot's width (points sit at i / 29), so the bar's left margin is that same fraction. */
@@ -5541,9 +5540,9 @@ svg {
 }
 
 /* ==========================================================================
-   Inner app screens (remaining-pages round, 3 Dec): admin, brand and creator screens after their homes.
-   Mercury's quiet system throughout: page head, toolbar with Worth's detached chips, the quiet table, tabs,
-   hairline banners, dialogs and fields. Values from design-spec.md 2b (Admin) and tokens.
+   Inner app screens: admin, brand and creator screens after their homes.
+   One quiet system throughout: page head, toolbar with detached chips, the quiet table, tabs,
+   hairline banners, dialogs and fields.
    ========================================================================== */
 
 /* ---- small atoms the inner screens add ---- */
@@ -5601,7 +5600,7 @@ svg {
   accent-color: var(--c-deep);
   cursor: pointer;
 }
-/* switch: a real checkbox with role=switch, drawn as Mercury's pill toggle */
+/* switch: a real checkbox with role=switch, drawn as a pill toggle */
 .a-switch {
   position: relative;
   display: inline-flex;
@@ -5784,7 +5783,7 @@ a.o-appTop__sync:focus-visible {
   display: none;
 }
 
-/* ---- page head (title, meta, actions on one line; Mercury) ---- */
+/* ---- page head (title, meta, actions on one line) ---- */
 .o-pageHead {
   display: flex;
   flex-wrap: wrap;
@@ -5881,7 +5880,7 @@ a.o-appTop__sync:focus-visible {
   }
 }
 
-/* ---- toolbar: Worth's detached chips with their own counts, a search field, native selects ---- */
+/* ---- toolbar: detached chips with their own counts, a search field, native selects ---- */
 .m-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -6014,7 +6013,7 @@ textarea.a-input {
   }
 }
 
-/* ---- the quiet table (Mercury): 40px head, 50px rows, hairline tops, no zebra, 6% hover wash ---- */
+/* ---- the quiet table: 40px head, 50px rows, hairline tops, no zebra, 6% hover wash ---- */
 .m-table {
   min-width: 0;
 }
@@ -6309,7 +6308,7 @@ th[aria-sort='descending'] {
   }
 }
 
-/* ---- tabs (Mercury: text tabs on a hairline, the current one underlined in ink) ---- */
+/* ---- tabs (text tabs on a hairline, the current one underlined in ink) ---- */
 .m-tabs {
   display: flex;
   gap: 2.4rem;
@@ -6744,7 +6743,7 @@ fieldset.a-field legend {
   }
 }
 
-/* ---- settings: a left tab list inside the column (spec 2b) ---- */
+/* ---- settings: a left tab list inside the column ---- */
 .o-settings {
   display: grid;
   gap: 2.4rem;
@@ -6978,7 +6977,7 @@ fieldset.a-field legend {
   }
 }
 
-/* ---- checklist card (Worth's inverse card with tile bullets) ---- */
+/* ---- checklist card (an inverse card with tile bullets) ---- */
 .m-checklist {
   padding: 2rem;
   border-radius: var(--r-lg);
@@ -7299,7 +7298,7 @@ fieldset.a-field legend {
   background: var(--c-side);
   color: var(--c-text);
 }
-/* ---- creator detail: the Kit card at the left, its records at the right (spec 2b) ---- */
+/* ---- creator detail: the Kit card at the left, its records at the right ---- */
 .o-creatorDetail {
   display: grid;
   gap: 2.4rem;
@@ -7551,7 +7550,7 @@ fieldset.a-field legend {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-/* ---- report email preview (600px, spec 2b) ---- */
+/* ---- report email preview (600px) ---- */
 .m-dialog.-email {
   width: min(68rem, 100% - 3.2rem);
 }
@@ -7595,7 +7594,7 @@ fieldset.a-field legend {
   padding: 1.6rem;
   border-radius: var(--r-md) var(--r-md) 0 0;
   background: var(--c-night);
-} /* the lockup file's own ground, so no box shows (critic 3 Dec; was --c-dark) */
+} /* the lockup file's own ground, so no box shows */
 .m-email__lockup {
   width: 16rem;
   height: auto;
@@ -7813,7 +7812,7 @@ fieldset.a-field legend {
   font-weight: var(--w-mid);
   line-height: 1.6rem;
 }
-/* checkpoint 3 final a8: the name wraps to two lines, then ends in an ellipsis (it was one line, clipped mid-word: "AIC Creator Platf") */
+/* the name wraps to two lines, then ends in an ellipsis (on one line it was clipped mid-word: "AIC Creator Platf") */
 .o-wl__wsName {
   display: -webkit-box;
   min-width: 0;
@@ -7835,7 +7834,7 @@ fieldset.a-field legend {
   font-size: 1rem;
   font-weight: var(--w-strong);
   letter-spacing: 0.04em;
-} /* typeset on purpose: it previews a swappable brand, not AIC's (rebrand decision 5) */
+} /* typeset on purpose: it previews a swappable brand, not AIC's */
 .o-wl__logoFile {
   display: flex;
   align-items: center;
@@ -8214,7 +8213,7 @@ button.m-statements__row {
   padding: 0 var(--gutter);
   background: var(--c-night);
 } /* rebrand: navy, like every public and app top bar */
-/* public and access pages sit on the logo's own ground (rebrand decision 4); the body follows so overscroll never flashes white */
+/* public and access pages sit on the logo's own ground; the body follows so overscroll never flashes white */
 body:has(.t-home),
 body:has(.t-public),
 body:has(.t-auth),
@@ -8229,7 +8228,7 @@ body:has(.t-invite) {
   margin-left: 0;
 }
 
-/* ---- sign in, forgot, reset: the form on a white card at the left third, a navy panel with the hero's windows (Ramp; rebrand decision 4) ---- */
+/* ---- sign in, forgot, reset: the form on a white card at the left third, a navy panel with the hero's windows ---- */
 .t-auth {
   background: var(--c-night);
 }
@@ -8464,7 +8463,7 @@ body:has(.t-invite) {
   font-size: var(--t-meta);
 }
 
-/* ---- onboarding: a 640px column, the checklist rail at the left at 1440, a progress row at 390 (spec 2b) ---- */
+/* ---- onboarding: a 640px column, the checklist rail at the left at 1440, a progress row at 390 ---- */
 .o-onboard {
   display: grid;
   gap: 2.4rem;
@@ -8545,7 +8544,7 @@ body:has(.t-invite) {
   border-top-color: var(--c-deep);
   color: var(--c-text);
 }
-/* the primary pill pinned above the safe area on phones (spec 2b, creator onboarding) */
+/* the primary pill pinned above the safe area on phones (creator onboarding) */
 @media (max-width: 640px) {
   .o-onboard.-phone .o-onboard__pin {
     position: sticky;
@@ -8570,7 +8569,7 @@ body:has(.t-invite) {
 /* ---- public form pages: request access, application ---- */
 .t-public {
   background: var(--c-night);
-} /* rebrand decision 4: navy ground, the form or document on a white card */
+} /* navy ground, the form or document on a white card */
 .o-formPage {
   display: grid;
   gap: 4rem;
@@ -8695,7 +8694,7 @@ body:has(.t-invite) {
   aspect-ratio: 8 / 3;
   object-fit: cover;
   object-position: 50% 0;
-} /* checkpoint 3 final a1, a2 (was 16 / 9 at 50% 45%): lid and capsules only; the blank label starts at 40.6% of the photo's height, below the 37.5% this slot shows. Keeps Accept inside 1440 x 900 */
+} /* lid and capsules only; the blank label starts at 40.6% of the photo's height, below the 37.5% this slot shows. Keeps Accept inside 1440 x 900 */
 .m-inviteCard__body {
   padding: 2.4rem 2rem 1.6rem;
 }
@@ -8792,7 +8791,7 @@ body:has(.t-invite) {
   }
 }
 
-/* ---- Terms and Privacy: one 720px reading column, 18/30 body, H2 22px (spec 2b) ---- */
+/* ---- Terms and Privacy: one 720px reading column, 18/30 body, H2 22px ---- */
 .o-legal {
   max-width: 80rem;
   margin-top: calc(5.6rem + 2.4rem);
@@ -8895,7 +8894,7 @@ body:has(.t-invite) {
   margin-top: 3.2rem;
 }
 
-/* ==== CRITIC ROUND 2 (3 Dec): fixes from the four inner-screen critics ==== */
+/* ==== Inner screens: fields, rows and tables ==== */
 /* social rows: three fields on one line, labels and controls on one top (the stacked-field margin no longer applies) */
 .m-socialRow > .a-field {
   margin-top: 0;
@@ -9003,9 +9002,9 @@ body:has(.o-appTabs) .m-toast {
   scroll-margin-top: 8rem;
 }
 
-/* ==== CHECKPOINT 3 (a) (Chief Officer for Varun, 3 Dec) ==== */
+/* ==== Campaign rows, side sheets, wide tables and onboarding cards ==== */
 
-/* ---- (a2) campaign rows: the product photo and line beside the name; each row opens its detail ---- */
+/* ---- campaign rows: the product photo and line beside the name; each row opens its detail ---- */
 .m-table__prod {
   display: flex;
   align-items: center;
@@ -9052,7 +9051,7 @@ body:has(.o-appTabs) .m-toast {
   }
 }
 /* 390: the three rows stack as cards (no sideways scroll); the name link covers the card, so the whole card opens it.
-   1025 and up (checkpoint 3 final a7): the same cards, three across, the product photo across the top (block below) */
+   1025 and up: the same cards, three across, the product photo across the top (block below) */
 @media (max-width: 640px), (min-width: 1025px) {
   .m-campList .m-table__scroll {
     overflow: visible;
@@ -9153,7 +9152,7 @@ body:has(.o-appTabs) .m-toast {
     outline-offset: 2px;
   }
 }
-/* checkpoint 3 final a7 (was a three-row table, about 70% of the 1440 screen empty): three cards across, each led by its
+/* three cards across (a three-row table left about 70% of the 1440 screen empty), each led by its
    product photo at 4:3 (about 350px wide at 1440, from the 600px derivative); the status pill sits on the photo's corner */
 @media (min-width: 1025px) {
   .m-campList .m-table__t tbody {
@@ -9207,8 +9206,8 @@ body:has(.o-appTabs) .m-toast {
   }
 }
 
-/* ---- checkpoint 3 final a5: other wide tables stack as the same cards at 390 (statements, brand creators, the campaign
-   Creators tabs). tools/tables.py marks the cells a card keeps with data-card; the rest stay one tap away in the row's
+/* ---- other wide tables stack as the same cards at 390 (statements, brand creators, the campaign
+   Creators tabs). the cells a card keeps carry data-card; the rest stay one tap away in the row's
    side sheet. The name control covers the card, so the whole card opens it, as on the campaign list ---- */
 @media (max-width: 640px) {
   .m-table.-cards .m-table__scroll {
@@ -9312,7 +9311,7 @@ body:has(.o-appTabs) .m-toast {
   }
 }
 
-/* ---- (a3) side sheets: a row's own figures, from the right at 641 and up, from the bottom on phones ---- */
+/* ---- side sheets: a row's own figures, from the right at 641 and up, from the bottom on phones ---- */
 .m-table__link.-sheet {
   padding: 0;
   border: 0;
@@ -9400,7 +9399,7 @@ body:has(.o-appTabs) .m-toast {
 .m-rowSheet__row:first-child,
 .m-rowSheet__row.is-first {
   border-top: 0;
-} /* is-first: set by RowSheet on the first row that shows (checkpoint 3 final a9) */
+} /* is-first: set by RowSheet on the first row that shows */
 .m-rowSheet__row[hidden] {
   display: none;
 }
@@ -9465,7 +9464,7 @@ body:has(.o-appTabs) .m-toast {
   }
 }
 
-/* ---- (a7) apply and brand onboarding at 1440: a built card on the right, so the page is not half blank ---- */
+/* ---- apply and brand onboarding at 1440: a built card on the right, so the page is not half blank ---- */
 .o-onboard__side {
   display: none;
 }
@@ -9493,13 +9492,13 @@ body:has(.o-appTabs) .m-toast {
   }
 }
 
-/* ---- (a6) wide tables: the right edge fades while there is more to scroll to ---- */
+/* ---- wide tables: the right edge fades while there is more to scroll to ---- */
 .m-table.is-wide:not(.is-end) .m-table__scroll {
   -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 5.6rem), rgb(0 0 0 / 0.15));
   mask-image: linear-gradient(to right, #000 calc(100% - 5.6rem), rgb(0 0 0 / 0.15));
 }
 
-/* ---- critic round after the rebrand (3 Dec) ---- */
+/* ---- table heads and other details ---- */
 /* right-aligned heads: the sort icon sits on the inside, so the label's edge meets the numbers' edge */
 .m-table__th.-r .m-table__sort {
   flex-direction: row-reverse;
@@ -9528,7 +9527,7 @@ body:has(.o-appTabs) .m-toast {
   }
 }
 
-/* ==== CHECKPOINT 3 FINAL, critic round (developer, 3 Dec) ==== */
+/* ==== Photo crops and final details ==== */
 /* Winter glow's card photo, 1025 and up: only the top 48% of the source (dropper and amber shoulder), so its blank label
    stays out of frame. Cover then scales that 600 x 288 view by about .94 at 1440, under the photo's own pixels.
    Browsers without object-view-box show the full crop, as before */
@@ -9693,7 +9692,7 @@ body:has(.o-appTabs) .m-toast {
   }
 }
 
-/* ---- responsive pass (4 Dec): small phones and touch fields ---- */
+/* ---- small phones and touch fields ---- */
 /* the white-label form and preview keep to the screen at 320 and 360 (the preview's side rail narrows) */
 .o-wl {
   grid-template-columns: minmax(0, 1fr);

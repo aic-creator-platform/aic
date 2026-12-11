@@ -1,5 +1,5 @@
 'use client';
-/* AIC Creator Platform: the audit log's filters (R24). Actor, action, target type and a date range narrow the rows;
+/* AIC Creator Platform: the audit log's filters. Actor, action, target type and a date range narrow the rows;
    Export CSV writes exactly the rows on screen, with ISO times. */
 import { useMemo, useState } from 'react';
 import { AuditTable } from '@/components/partials/AuditTable';

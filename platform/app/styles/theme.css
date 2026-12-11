@@ -1,5 +1,4 @@
-/* AIC Creator Platform: the ink pass (7 Dec, Varun). The app's colour now follows Home, the part of the site the
-   client likes: near-black grounds, crisp hairlines, the logo blue only where something should glow. This file holds
+/* AIC Creator Platform: the ink theme. The app's colour follows Home: near-black grounds, crisp hairlines, the logo blue only where something should glow. This file holds
    what both themes share: the top bar, the hero chart, and the sign-in backdrop. Loaded last, after dark.css. */
 
 /* ---- the top bar: one ink ground in both themes, so the mark, the bar and the page read as one surface ---- */

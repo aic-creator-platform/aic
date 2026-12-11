@@ -6,7 +6,7 @@
    - limits each key to 120 requests a minute (429 with Retry-After);
    - answers JSON with Cache-Control: no-store and no CORS headers (browsers on other sites get nothing);
    - turns every failure into { "error": { "code", "message" } } with a stable code and no internal detail.
-   The contract is in build/backend/api.md. */
+   Brands read the contract in Settings > API keys (components/partials/ApiDocs.tsx). */
 import 'server-only';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';

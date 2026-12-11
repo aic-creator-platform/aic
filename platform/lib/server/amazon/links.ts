@@ -4,7 +4,7 @@
      aa_campaignid = the campaign's aaCampaignId, aa_adgroupid = the enrolment's aaAdgroupId,
      aa_creativeid = the placement ('mc', 'lib', 'fb')
 
-   ensureLinks() is the one entry point (the studio lead calls it when a creator saves their placements and when
+   ensureLinks() is the one entry point (called when a creator saves their placements and when
    they accept a campaign invite). It takes the caller's transaction or the database handle, and is safe to call any
    number of times: a link is never changed once made, and the unique tag constraint makes a second insert a no-op.
 

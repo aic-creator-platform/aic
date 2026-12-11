@@ -1,4 +1,4 @@
-/* AIC Creator Platform: the audit trail (R24). Written in the same transaction as the change it records, so a change
+/* AIC Creator Platform: the audit trail. Written in the same transaction as the change it records, so a change
    and its record are saved together or not at all. Rows are append-only (a database trigger refuses edits).
    Never put secrets in before/after: pass only the fields that changed, and mask anything sensitive. */
 import 'server-only';

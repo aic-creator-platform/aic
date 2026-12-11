@@ -1,4 +1,4 @@
-/* AIC Creator Platform: the pager under a list whose further pages need the backend (stage 13): the range shown,
+/* AIC Creator Platform: the pager under a list whose further pages aren't wired yet: the range shown,
    with Previous and Next not yet live. */
 export function StaticPager({ label }: { label: string }) {
   return (

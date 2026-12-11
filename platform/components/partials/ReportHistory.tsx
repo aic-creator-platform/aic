@@ -1,4 +1,4 @@
-/* R16: download any week or month as a PDF, and the history of report emails with each one's status. */
+/* download any week or month as a PDF, and the history of report emails with each one's status. */
 import { listReportHistory, listReportPeriods, listReportSettings, slugOf } from '@/lib/data';
 import { ReportDownload } from './ReportDownload';
 

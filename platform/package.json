@@ -19,6 +19,7 @@
     "db:meta": "tsx --env-file-if-exists=.env.local db/seed/mock-meta.ts",
     "db:statements": "tsx --tsconfig db/tsconfig.scripts.json --env-file-if-exists=.env.local db/seed/statements.ts",
     "db:reset": "tsx --env-file-if-exists=.env.local db/reset.ts",
+    "db:first-admin": "tsx --tsconfig db/tsconfig.scripts.json db/first-admin.ts",
     "test:unit": "vitest run"
   },
   "dependencies": {

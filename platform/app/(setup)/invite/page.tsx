@@ -23,7 +23,7 @@ const ORDER: PlacementKind[] = ['manychat', 'link-in-bio', 'facebook-bio-button'
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ t?: string; l?: string }> }) {
   const q = await searchParams;
-  // ?t= is one creator's invite; ?l= is a reusable invite link (R14)
+  // ?t= is one creator's invite; ?l= is a reusable invite link
   const view = q.l ? await getInviteLinkView(q.l) : await getCampaignInviteView(q.t);
   if (!view) return <ClosedInvite />;
   const { inv, brief, mode, token } = view;

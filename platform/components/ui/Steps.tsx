@@ -174,7 +174,7 @@ export function StepButton({
   );
 }
 
-/** brand onboarding: Connect Amazon Ads waits for Amazon (copy.md), then the profile step. The wait is at least
+/** brand onboarding: Connect Amazon Ads waits for Amazon, then the profile step. The wait is at least
     1.6s from the press (300ms with reduced motion), however quickly the action answers. */
 export function ConnectStep({
   next,

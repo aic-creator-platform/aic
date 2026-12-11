@@ -40,7 +40,7 @@ export default async function Page() {
       adminCreatorSheet('invited', 'Invited'),
       adminCreatorSheet('applied'),
     ]);
-  /* Lens pass R13: a Connection value on each row (not a shown column) for the "Connection expired" filter */
+  /* a Connection value on each row (not a shown column) for the "Connection expired" filter */
   const expired = await listExpiredConnectionHandles();
   const hi = creators.head.indexOf('Handle');
   /* each creator's name links to their page, by slug; the earned column is named for the month it reports */

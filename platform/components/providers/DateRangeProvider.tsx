@@ -1,5 +1,5 @@
 'use client';
-/* AIC Creator Platform: the shared date range (R15). Presets (Last 7, 14 and 30 days, This month, Last month,
+/* AIC Creator Platform: the shared date range. Presets (Last 7, 14 and 30 days, This month, Last month,
    Last quarter), a custom range, and "Compare to" (the previous period, the same period last month, or none).
 
    One provider per region that redraws for the range: the brand layout holds one for the brand screens, and a

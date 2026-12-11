@@ -117,7 +117,7 @@ export function BrandOverview({ data, legend }: { data: BrandOverviewData; legen
 
   return (
     <div className="o-appCol">
-      {/* simpler screens (4 Dec): a quiet toolbar, the hero, one row of figures and the chart they switch; the
+      {/* simpler screens: a quiet toolbar, the hero, one row of figures and the chart they switch; the
          settling window, placements and top creators wait under Show details */}
       <div className="o-overviewHead">
         <h1 className="u-title sr-only">Overview</h1>

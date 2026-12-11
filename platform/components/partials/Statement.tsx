@@ -162,7 +162,7 @@ export function StatementSheet({
   );
 }
 
-/** "How this is calculated" (Lens pass R05): the period, the status split of the sales base, and how it ties to
+/** "How this is calculated": the period, the status split of the sales base, and how it ties to
     the other screens */
 function HowCalculated({ doc, basis }: { doc: StatementDoc; basis: NonNullable<StatementDoc['basis']> }) {
   const base = doc.lines.reduce((a, l) => a + l.base, 0);

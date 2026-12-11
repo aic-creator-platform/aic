@@ -1,6 +1,6 @@
 'use client';
-/* AIC Creator Platform: sign in. The role is invisible (spec): signIn (lib/actions) answers with the account's home,
-   chosen in lib/auth.ts (by email domain until stage 13). A malformed email or an empty password gets the one
+/* AIC Creator Platform: sign in. The role is invisible: signIn (lib/actions) answers with the account's home,
+   chosen in lib/auth.ts from the account's role. A malformed email or an empty password gets the one
    error line, and focus goes back to the email. The server checks the password and sets the session cookie
    (httpOnly: the page never sees it); a good sign in goes to ?next= (where proxy.ts sent the visitor from) when the
    role may open it, otherwise to the role's home. A refused one shows the server's line. */

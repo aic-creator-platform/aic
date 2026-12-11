@@ -60,7 +60,7 @@ test.describe('tables', () => {
   });
 
   test('?status= presses its chip, and the filters stay with their own tables', async ({ page }) => {
-    test.fixme(true, 'Written for the stand-in data; rewrite against the e2e seed (build/backend/plan.md)');
+    test.fixme(true, 'Written for the old demo data; rewrite against the e2e seed');
     await page.goto('/admin/statements?month=2026-10&status=Approved');
     await expect(page.locator('.a-chip', { hasText: 'Approved' }).filter({ visible: true })).toHaveAttribute(
       'aria-pressed',
@@ -72,7 +72,7 @@ test.describe('tables', () => {
   });
 
   test('bulk select counts the picks and Approve updates their pills', async ({ page }) => {
-    test.fixme(true, 'Written for the stand-in data; rewrite against the e2e seed (build/backend/plan.md)');
+    test.fixme(true, 'Written for the old demo data; rewrite against the e2e seed');
     await page.goto('/admin/statements');
     const rows = page.locator('tbody tr:visible');
     await rows.nth(0).locator('input[type="checkbox"]').check();

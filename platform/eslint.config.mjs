@@ -7,7 +7,7 @@ export default defineConfig([
   ...nextTs,
   {
     rules: {
-      /* the stand-in data functions and server actions keep stage 13's parameters, named with a leading _ */
+      /* the stand-in data functions and server actions keep their full parameters, named with a leading _ */
       '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
     },
   },

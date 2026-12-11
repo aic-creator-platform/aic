@@ -1,9 +1,8 @@
 /* AIC Creator Platform: the seed's frozen copy of the stand-in commission setup (the 214-creator roster, defaults and
    overrides the screens were designed around). Only db/seed reads it; the app reads rules from the database
-   (lib/data/commissions.ts). Originally: commission rules (R07, R25): every creator for the picker, the default rates per brand and
+   (lib/data/commissions.ts). Originally: commission rules: every creator for the picker, the default rates per brand and
    per campaign, each creator's own overrides, and the change history. Returns stand-in data that agrees with the
-   creators, campaigns and brands tables (214 creators; Haverly Skin's 38 by name). Stage 13 swaps the bodies for
-   database calls and keeps the shapes. */
+   creators, campaigns and brands tables (214 creators; Haverly Skin's 38 by name). */
 import type { CommissionRuleView } from '@/lib/types';
 
 export interface Rates {

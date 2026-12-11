@@ -1,5 +1,5 @@
 'use client';
-/* AIC Creator Platform: invite a user: the Brand field shows only when Role is Brand (copy.md). */
+/* AIC Creator Platform: invite a user: the Brand field shows only when Role is Brand. */
 import { useState, type ReactNode } from 'react';
 import { Dropdown } from '@/components/ui/Dropdown';
 

@@ -1,8 +1,8 @@
-/* R16: PDF reports for any week or month, with the history of report emails. */
+/* PDF reports for any week or month, with the history of report emails. */
 import { expect, test } from './fixtures';
 
 test('brand reports show the report history and a Download PDF control', async ({ page }) => {
-  test.fixme(true, 'Written for the stand-in data; rewrite against the e2e seed (build/backend/plan.md)');
+  test.fixme(true, 'Written for the old demo data; rewrite against the e2e seed');
   await page.goto('/brand/reports');
   const history = page.locator('section', { has: page.getByRole('heading', { name: 'Report history' }) });
   await expect(history).toBeVisible();

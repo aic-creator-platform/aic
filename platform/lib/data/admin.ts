@@ -722,7 +722,7 @@ export async function listStatements(month: string): Promise<TableData> {
   };
 }
 
-/** A payout batch: the statements paid together on one date by one method (Lens pass R08). */
+/** A payout batch: the statements paid together on one date by one method. */
 export interface PayoutBatch {
   id?: string;
   date: string;
@@ -749,7 +749,7 @@ export async function listPayoutBatches(): Promise<PayoutBatch[]> {
 }
 
 /** A month's reconciliation: locked total against paid out, and the locked statements not yet paid that make up
-    the difference (Lens pass R27). */
+    the difference. */
 export interface ReconMonth {
   month: string;
   label: string;

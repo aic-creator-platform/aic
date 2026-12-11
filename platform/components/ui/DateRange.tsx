@@ -1,5 +1,5 @@
 'use client';
-/* AIC Creator Platform: the one date picker (R15). <RangePicker> is the body: presets, a two-month calendar for a
+/* AIC Creator Platform: the one date picker. <RangePicker> is the body: presets, a two-month calendar for a
    custom range, "Compare to", then Cancel and Apply. <DateRangeButton> is the self-contained trigger with its own
    popover; it sets the nearest DateRangeProvider, or keeps a range of its own outside one.
 

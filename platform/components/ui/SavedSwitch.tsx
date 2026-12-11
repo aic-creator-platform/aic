@@ -1,6 +1,6 @@
 'use client';
-/* AIC Creator Platform: a switch whose only answer is "Saved" in the toast (copy.md shared toasts). The report,
-   alert and Discord switches have no stored setting yet; stage 13 gives them an action. */
+/* AIC Creator Platform: a switch whose only answer is "Saved" in the toast. The report
+   and sync alert switches have no stored setting yet. */
 import type { ReactNode } from 'react';
 import { useToast } from '@/components/providers/ToastProvider';
 

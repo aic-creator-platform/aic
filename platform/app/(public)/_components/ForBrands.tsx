@@ -1,4 +1,4 @@
-/* AIC Creator Platform: for brands: two cards whose crops bleed off the edges (Ramp). */
+/* AIC Creator Platform: for brands: two cards whose crops bleed off the edges. */
 import { PlacementBars } from '@/components/partials/PlacementBars';
 import { Icon } from '@/components/ui/Icon';
 import { Reveal } from '@/components/ui/Reveal';

@@ -2,7 +2,7 @@
 /* AIC Creator Platform: a 14-day window bar you can read (the brand overview's figure, the Home brand card).
    One tab stop; the arrow keys, Home and End move between days. Pointing at or focusing a day rewrites the line
    under the bar ("Nov 24, day 9 of 14: $1,464.42 reported so far"); leaving it puts the ends back.
-   `show` keeps only the newest days (a Last 7 days range hides the older ones, checkpoint 3 a1). */
+   `show` keeps only the newest days (a Last 7 days range hides the older ones). */
 import { useState, type ReactNode } from 'react';
 import { cx } from '@/lib/cx';
 import { useRovingFocus } from '@/lib/hooks/useFocus';

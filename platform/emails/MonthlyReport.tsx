@@ -10,7 +10,7 @@ import type { MonthlyReportData } from '@/lib/types';
 export function MonthlyReport({ r }: { r: MonthlyReportData }) {
   return (
     <>
-      {/* ===== Monthly report email (copy.md update 2, change 4) ===== */}
+      {/* ===== Monthly report email ===== */}
       {/* Rebrand note 5: when deployed, the lockup src must be an absolute URL on AIC's domain (not given yet). */}
       <div className="m-email">
         <p className="m-email__meta">

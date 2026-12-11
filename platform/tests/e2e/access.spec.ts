@@ -1,4 +1,4 @@
-/* Role access (R01): every role against every role area, signed out, sign in with ?next=, and sign out. */
+/* Role access: every role against every role area, signed out, sign in with ?next=, and sign out. */
 import { expect, signInAs, test } from './fixtures';
 
 test.use({ autoSession: false });

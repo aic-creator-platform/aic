@@ -73,7 +73,7 @@ test.describe('brand overview', () => {
       .locator('#panel-range')
       .getByRole('button', { name: /Last 7 days/ })
       .click();
-    /* a preset is a draft until Apply, so Compare to can change with it (R15) */
+    /* a preset is a draft until Apply, so Compare to can change with it */
     await page.locator('#panel-range').getByRole('button', { name: 'Apply' }).click();
     await expect(page.locator('#panel-range')).toBeHidden();
     await expect(trigger).toHaveAttribute('aria-label', 'Date range, last 7 days');

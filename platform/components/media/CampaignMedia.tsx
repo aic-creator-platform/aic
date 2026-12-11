@@ -1,5 +1,5 @@
 'use client';
-/* AIC Creator Platform: one campaign's Media tab on Brand > Campaigns (4 Dec), as Lens's campaign media statistics:
+/* AIC Creator Platform: one campaign's Media tab on Brand > Campaigns:
    the statistic tiles and chart for this campaign only, in the brand's date range, then its five most viewed videos.
    A video opens the same drawer as Brand > Media. */
 import Link from 'next/link';

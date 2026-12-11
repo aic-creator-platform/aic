@@ -1,4 +1,4 @@
-/* AIC Creator Platform: sales by placement, ranked by final sales with max-relative bars (Plausible), the share of
+/* AIC Creator Platform: sales by placement, ranked by final sales with max-relative bars, the share of
    each and the sales per click line: /brand/placements and the pictures of the tile on Home, request access and
    brand onboarding. The overview's own tile redraws for each view and range (app/brand/_components/PlacementTile).
    Figures come from getBrandOverview (lib/data/brand.ts). */

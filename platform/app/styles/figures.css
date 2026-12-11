@@ -1,7 +1,7 @@
-/* AIC Creator Platform: bold figures (client ask, 5 Dec: "the numbers should be bold, like Lens"). Lens sets every
-   figure heavy and tight: tile values at 700 with -0.02em tracking, the overview figure at 800 (simple.css). One rule
+/* AIC Creator Platform: bold figures. Every
+   figure is heavy and tight: tile values at 700 with -0.02em tracking, the overview figure at 800 (simple.css). One rule
    here for every figure the signed-in app shows, so they all read the same; labels stay light and quiet. Home and the
-   public pages keep their own figures (Varun's ruling, 5 Dec), so every rule is scoped to the app's main. */
+   public pages keep their own figures, so every rule is scoped to the app's main. */
 :where(.o-appMain:not(.-bare)) .s-kpi__value,
 :where(.o-appMain:not(.-bare)) .m-kpi__value,
 :where(.o-appMain:not(.-bare)) .c-stat__value,
@@ -38,7 +38,7 @@
     font-size: 2rem;
   }
 }
-/* cents in a bold figure stay a step lighter, as Lens's do */
+/* cents in a bold figure stay a step lighter */
 :where(.o-appMain:not(.-bare)) .s-kpi__value .a-amount__cents,
 :where(.o-appMain:not(.-bare)) .m-kpi__value .a-amount__cents,
 :where(.o-appMain:not(.-bare)) .c-stat__value .a-amount__cents,

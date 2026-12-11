@@ -9,7 +9,7 @@ export function PublicFooter() {
       </div>
       <div className="u-container">
         <div className="o-siteFooter__top">
-          {/* CLIENT COPY REQUIRED: AIC's contact email (and phone, if any) leads the footer once the client sends it */}
+          {/* Pending from AIC: their contact email (and phone, if any) leads the footer once they send it */}
           <div className="o-siteFooter__contact">
             <div>
               <p className="o-siteFooter__label">Brands and agencies</p>

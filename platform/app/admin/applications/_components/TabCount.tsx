@@ -1,5 +1,5 @@
 'use client';
-/* AIC Creator Platform: an Applications tab's count, read from the rows as they show now (R06). A review decision
+/* AIC Creator Platform: an Applications tab's count, read from the rows as they show now. A review decision
    changes a row's status in the table box, so the badge always equals the rows its tab shows. */
 import { useTableBox } from '@/components/table/TableBox';
 

@@ -1,11 +1,11 @@
-/* AIC Creator Platform: the Request access band (Varun's centred band, the full AIC lockup above the heading). */
+/* AIC Creator Platform: the Request access band (a centred band, the full AIC lockup above the heading). */
 import { Icon } from '@/components/ui/Icon';
 import { Reveal } from '@/components/ui/Reveal';
 
 export function AskBand() {
   return (
     <section className="o-homeAsk" aria-labelledby="ask-title">
-      {/* the one full-lockup moment on the public site (spec 3b, rebrand decision 1), on --c-night so no box edge shows */}
+      {/* the one full-lockup moment on the public site, on --c-night so no box edge shows */}
       <picture>
         <source
           type="image/webp"

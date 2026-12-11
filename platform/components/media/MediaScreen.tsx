@@ -1,5 +1,5 @@
 'use client';
-/* AIC Creator Platform: the Media screen (R10 to R12). KPI tiles with deltas against the period before, views per
+/* AIC Creator Platform: the Media screen. KPI tiles with deltas against the period before, views per
    day, the posts as a grid or a list with sorting and Show more, the posting calendar and the ranking; filters for
    brand (admin), campaign, creator, platform and the date range. A post opens the video drawer. The brand screen
    shares the brand's date range (DateRangeProvider); the admin screen keeps its own. */
@@ -70,7 +70,7 @@ export function BrandMediaScreen({ data }: { data: Sent }) {
   return <Ranged {...set} admin={false} />;
 }
 
-/** Creator > Media: the creator's own posts, statistic tiles as in Lens, and their accounts ranked */
+/** Creator > Media: the creator's own posts, statistic tiles, and their accounts ranked */
 export function CreatorMediaScreen({ data, accounts }: { data: Sent; accounts: TrackedAccount[] }) {
   const set = useSet(data);
   return (

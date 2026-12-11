@@ -1,5 +1,5 @@
 'use client';
-/* AIC Creator Platform: Creator > Accounts, set up the way Lens does it (4 Dec). A creator signs in with Instagram
+/* AIC Creator Platform: Creator > Accounts. A creator signs in with Instagram
    (adds that one account) or with Facebook (adds the Pages they manage and the Instagram accounts linked to them).
    The page lists those logins, then the accounts AIC reads through them, with followers and the last 30 days of
    views and videos. An expired login stops its accounts updating until the creator reconnects. Activity keeps a

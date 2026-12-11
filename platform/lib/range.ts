@@ -1,4 +1,4 @@
-/* AIC Creator Platform: date ranges for every screen (R15). Presets, a custom range, "Compare to", and the stand-in
+/* AIC Creator Platform: date ranges for every screen. Presets, a custom range, "Compare to", and the stand-in
    figures for any range. Pure, so the server and the client agree.
 
    Dates are ISO strings ("2026-11-03"), worked out in UTC so no time zone moves a day. The ranges end yesterday, the

@@ -1,5 +1,5 @@
 /* AIC Creator Platform: building a creator's tracking link from Amazon's non-macro template tag, under Amazon's
-   rules (build/amazon-attribution-api.md):
+   rules (Amazon Attribution API):
 
    - aa_campaignid (the AIC campaign), aa_adgroupid (the creator in it) and aa_creativeid (the placement): at most
      255 characters, and none of / & = # ? + ' " % $, even URL-escaped. We go further and allow only characters

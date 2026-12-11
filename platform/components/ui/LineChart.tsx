@@ -1,9 +1,9 @@
 'use client';
 /* AIC Creator Platform: the chart every screen shares; final days solid, the last 14 days dotted, the estimate as a
-   faint band (2b note 3). Drawn in the SVG's own pixels, so it waits for the first measure and redraws when the
+   faint band. Drawn in the SVG's own pixels, so it waits for the first measure and redraws when the
    element changes size. `cross` places the crosshair on one day (the owner handles pointer and keys).
 
-   R17: daily figures draw as steps (each day one flat stretch, no line inventing values between days), with a
+   Daily figures draw as steps (each day one flat stretch, no line inventing values between days), with a
    y-axis of round values and light gridlines, and `tip` draws a tip with the exact figures beside the crosshair.
    The small decorative charts (stretch) keep the plain line without an axis. */
 import type { Ref, RefObject } from 'react';
@@ -154,7 +154,7 @@ export function LineChart({
   return (
     <svg ref={setRef} {...props} viewBox={'0 0 ' + w + ' ' + h} preserveAspectRatio={stretch ? 'none' : undefined}>
       <defs>
-        {/* rebrand 2026-12-03: the area fill is flat (no UI gradients; glow belongs to the logo only) */}
+        {/* the area fill is flat (no UI gradients; glow belongs to the logo only) */}
         <linearGradient id={id + '-fin'} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" style={{ stopColor: 'var(--c-accent-ink)' }} stopOpacity=".08" />
           <stop offset="1" style={{ stopColor: 'var(--c-accent-ink)' }} stopOpacity=".08" />

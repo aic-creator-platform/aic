@@ -1,5 +1,5 @@
-/* R16: the printable brand report, white-labelled from the platform settings. Brand and admin print routes both
-   render it; the print stylesheet (app/styles/money.css, R16 section) hides the app chrome around it. */
+/* the printable brand report, white-labelled from the platform settings. Brand and admin print routes both
+   render it; the print stylesheet (the print section of app/styles/money.css) hides the app chrome around it. */
 import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import type { BrandReport } from '@/lib/data';

@@ -1,5 +1,5 @@
-/* AIC Creator Platform: every route, in one place (build/port/route-map.md maps the old .html files here).
-   Detail routes hold the one stand-in record the static front end showed; stage 13 lists real ids. */
+/* AIC Creator Platform: every route, in one place.
+   STANDIN names the example records the public illustrations show. */
 
 export const STANDIN = {
   brandId: 'haverly-skin',

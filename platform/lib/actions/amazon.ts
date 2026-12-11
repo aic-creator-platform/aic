@@ -2,7 +2,7 @@
 /* AIC Creator Platform: connecting and disconnecting Amazon Ads, choosing the advertiser profile, "Retry now" for the
    sync, the CSV import fallback, and the publisher per placement. The work is in lib/server/amazon; each action here
    checks the fields (Zod), who is asking (brand users for their own brand, admins for any) and answers through
-   runAction. Every change is audited in its own transaction. build/backend/amazon.md lists the fields and answers. */
+   runAction. Every change is audited in its own transaction. */
 import { cookies } from 'next/headers';
 import { z } from 'zod';
 import { PLACEMENTS } from '@/db/schema';

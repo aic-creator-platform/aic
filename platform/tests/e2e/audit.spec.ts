@@ -1,12 +1,12 @@
 import { expect, test } from './fixtures';
 
-/* R24: the audit trail. A commission rate change shows the old and new value, who made it and when; the filters
+/* the audit trail. A commission rate change shows the old and new value, who made it and when; the filters
    narrow the rows; a brand's Activity tab lists only that brand's events. */
 
 test('the audit log shows a commission rate change with old and new value, the actor and the time', async ({
   page,
 }) => {
-  test.fixme(true, 'Written for the stand-in data; rewrite against the e2e seed (build/backend/plan.md)');
+  test.fixme(true, 'Written for the old demo data; rewrite against the e2e seed');
   await page.goto('/admin/audit');
   await expect(page.getByRole('heading', { level: 1, name: 'Audit log' })).toBeVisible();
   const row = page

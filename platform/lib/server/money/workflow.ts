@@ -11,7 +11,7 @@
    The database refuses the same wrong moves on its own (db/migrations 0001, 0003, 0007, 0010); this is the
    friendly layer.
 
-   Negative months (Varun, 7 Dec): a statement whose total is below zero locks at $0. A "Carried forward" adjustment
+   Negative months: a statement whose total is below zero locks at $0. A "Carried forward" adjustment
    brings it to zero and the same balance goes onto the creator and brand's next open or final statement (created
    when there is none). Nothing negative is ever paid.
 

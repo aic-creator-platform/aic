@@ -1,6 +1,6 @@
 /* AIC Creator Platform: stand-in figures that lived in the static front end's global.js.
-   Every value is a stand-in for the client to replace (README, swap list). Only lib/data's query functions read
-   this file; pages and components never import it. Stage 13 replaces those functions, then this file goes. */
+   They feed only the public illustrations (Home, brand onboarding, the sign-in backdrop). Only lib/data's query
+   functions read this file; pages and components never import it. */
 import type { OverviewCreator, OverviewPlacement, SearchIndex } from '@/lib/types';
 import { ROUTES } from '@/lib/routes';
 
@@ -141,9 +141,9 @@ export const OVERVIEW_LAST_WEEK = {
 };
 export const OVERVIEW_AOV = 49.3;
 
-/* Creator earnings tile (checkpoint 2c decision 1). Commission by day, Nov 3 to Dec 2: stand-ins shaped on the
+/* The example creator's earnings tile (Home). Commission by day, Nov 3 to Dec 2: stand-ins shaped on the
    brand's sales and scaled to the tile's own totals ($572.20 final, $212.30 settling, $784.50 commission).
-   critic final pass, 3 Dec: the estimate follows her final-day run rate, so the last 14 days never read as
+   The estimate follows her final-day run rate, so the last 14 days never read as
    earnings halving. */
 export const COMMISSION = [
   32.43, 31.39, 32.43, 33.64, 39.74, 37.25, 32.16, 36.09, 33.43, 30.72, 39.67, 40.26, 40.54, 38.66, 36.8, 36.99, 15.8,
@@ -153,7 +153,7 @@ export const COMMISSION_P = [
   30.26, 35.52, 37.29, 34.85, 34.0, 34.11, 34.81, 30.88, 33.98, 37.33, 36.76, 35.54, 34.12, 35.75,
 ];
 
-/* Top bar search: names, handles, campaigns and placements in the stand-in data (copy.md, 2c update). */
+/* Top bar search: names, handles, campaigns and placements in the stand-in data. */
 const r = ROUTES;
 export const SEARCH: Record<'brand' | 'admin', SearchIndex> = {
   brand: {

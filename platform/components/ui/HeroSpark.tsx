@@ -1,5 +1,5 @@
 'use client';
-/* AIC Creator Platform: the hero's chart (7 Dec, Varun: "get a better graph done"). It sits under the figure, never
+/* AIC Creator Platform: the hero's chart. It sits under the figure, never
    behind it: light gridlines with their values at the right, the days along the bottom, one smooth line in the logo
    blue over a soft fill, and the last day marked. Days that can still change (settling or projected) come after
    `split`: the line turns dashed there and the zone is named, so a settling dip never reads as a fall. Hover, touch

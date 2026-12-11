@@ -1,6 +1,6 @@
 'use client';
 /* AIC Creator Platform: a card's Save button (sync alerts, settings sections): sends the card's fields through its
-   action, then "Saved" in the toast (copy.md shared toasts). The fields are the card's own, read from it at save. */
+   action, then "Saved" in the toast. The fields are the card's own, read from it at save. */
 import type { ComponentPropsWithoutRef } from 'react';
 import { useToast } from '@/components/providers/ToastProvider';
 import { submit } from '@/lib/actions';

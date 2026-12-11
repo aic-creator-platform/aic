@@ -1,13 +1,13 @@
-/* AIC Creator Platform: dark mode for the signed-in app (client ask, 5 Dec; Varun's ruling the same day: only the
+/* AIC Creator Platform: dark mode for the signed-in app (only the
    admin, brand and creator screens go dark. Home, the public pages, sign in, the forms and the invite keep their own
    navy and white design). <html data-theme="dark"> is set in the markup and the head script switches to light only
    when the person chose light (cookie aic_theme); the app chromes are the only pages with the top bar (.o-bar), so
    every rule here is scoped by it. Same brand colours: the light scope takes the values the navy scope already uses
    (white and periwinkle text, the core blue for primary pills with night text, cyan for links and lines). Grounds are
-   one step lighter than the logo's near-black (Varun, 5 Dec: "a bit too dark"): the page, then the header, then cards
+   one step lighter than the logo's near-black: the page, then the header, then cards
    and menus, then table heads and quiet fills. Screen only, so printing and Save as PDF stay light. */
 @media screen {
-  /* Ink palette (7 Dec, Varun: the mid navy made every layer merge and every colour dull). The grounds are near
+  /* Ink palette (a mid navy made every layer merge and every colour dull). The grounds are near
      black with only a trace of the logo's blue, the way Home's night reads, and each layer steps up clearly: page and
      top bar, then cards, then table heads and quiet fills. Hairlines are a cool white at alphas, so edges show without
      tinting anything blue. The logo blue is kept for the one thing that should glow: primary actions and the chart.

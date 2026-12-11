@@ -1,9 +1,9 @@
 /* AIC Creator Platform: the data the screens show.
    Two layers:
-   1. Entities, one type per thing the backend will store (stage 13 maps database rows and Amazon Ads reports to
-      these). Field names follow the README Forms table and copy.md.
-   2. Display shapes the screens render today (TableData and the series below). The stand-in query functions in
-      lib/data return these; stage 13 builds them from entities, so the pages do not change. */
+   1. Entities, one type per thing the backend stores (database rows and Amazon Ads reports map to these). Field
+      names follow the README Forms table.
+   2. Display shapes the screens render (TableData and the series below), built by the query functions in
+      lib/data, so the pages never see raw rows. */
 
 /* ==== Entities ==== */
 
@@ -147,7 +147,7 @@ export interface Notification {
 
 /* ==== Display shapes (what the screens render today) ==== */
 
-/** A table as copy.md gives it: column heads and rows of display strings ("$12,869.20, +$9,021 settling"). */
+/** A table of display copy: column heads and rows of display strings ("$12,869.20, +$9,021 settling"). */
 export interface TableData {
   head: string[];
   rows: string[][];
@@ -319,13 +319,13 @@ export interface StatementDoc {
   lockAfter?: string;
   approvedOn?: string;
   lockedOn?: string;
-  /** paid fields (Lens pass R08): "Nov 20", "PayPal" or "Bank transfer", the payout batch reference */
+  /** paid fields: "Nov 20", "PayPal" or "Bank transfer", the payout batch reference */
   paidOn?: string;
   payoutMethod?: 'PayPal' | 'Bank transfer';
   payoutRef?: string;
   /** when the next payout is expected, on the oldest unpaid statement: "Dec 20" */
   expectedPayout?: string;
-  /** how the sales base splits by status (R05): final sales through finalThrough, the rest still settling */
+  /** how the sales base splits by status: final sales through finalThrough, the rest still settling */
   basis?: { period: string; finalThrough?: string; finalSales: number; settlingSales: number; notes: string[] };
   lines: { placement: PlacementKind; rate: number; base: number; amount: number }[];
   retainer?: number;
@@ -515,9 +515,16 @@ export interface SuggestGroup {
 export interface AdminChromeData {
   me: ChromeUser;
   brands: { name: string; href: string }[];
-  /** every campaign, for the switcher's jump list (Lens pass) */
+  /** every campaign, for the switcher's jump list */
   campaigns: { name: string; brand: string; status: string; href: string }[];
-  counts: { brands: number; creators: number; applications: number; requests?: number; campaigns: number; links: number };
+  counts: {
+    brands: number;
+    creators: number;
+    applications: number;
+    requests?: number;
+    campaigns: number;
+    links: number;
+  };
   failedSyncs: number;
   syncedAgo: string;
   suggest: SuggestGroup[];
@@ -545,7 +552,7 @@ export interface CreatorChromeData {
   notes: ChromeNote[];
 }
 
-/* ==== Creator journey (Lens pass, agent D): campaigns, Home KPIs and payout, connections, invite links ==== */
+/* ==== Creator journey: campaigns, Home KPIs and payout, connections, invite links ==== */
 
 /** A creator's Instagram or Facebook account as AIC reads it through the platform's own login. */
 export interface SocialConnection {
@@ -635,7 +642,7 @@ export interface InviteLink {
   revoked?: boolean;
 }
 
-/* ---- Creator > Accounts (set up as Lens does it): the logins a creator signs in with, the accounts each login
+/* ---- Creator > Accounts: the logins a creator signs in with, the accounts each login
    lets AIC read, and what happened to them ---- */
 export interface CreatorLogin {
   id: string;

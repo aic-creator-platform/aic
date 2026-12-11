@@ -48,7 +48,7 @@ export function SubscriptionHook({ url }: { url: string }) {
             defaultValue={url}
           />
         </div>
-        {/* CLIENT COPY REQUIRED: the confirmation after "Send a test event"; the button joins Save once that line exists */}
+        {/* Pending from AIC: the confirmation line after "Send a test event"; the button joins Save once that line exists */}
         <div className="m-card__actions">
           <SaveButton
             className="a-button -primary"

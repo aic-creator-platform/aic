@@ -1,5 +1,5 @@
 'use client';
-/* AIC Creator Platform: a form whose fields are checked (copy.md error lines), with its markup left to the page.
+/* AIC Creator Platform: a form whose fields are checked, with its markup left to the page.
 
    <CheckedForm rules={...}> renders the form and holds the check; <CheckedInput name> carries aria-invalid and
    <FieldError name> shows its line. <FormConfirm> is a dialog's confirm button for such a form: it checks the

@@ -1,4 +1,4 @@
-/* AIC Creator Platform: the brand chrome (Lens pass, 4 Dec). One navy bar: the brand's name, search in the middle
+/* AIC Creator Platform: the brand chrome. One navy bar: the brand's name, search in the middle
    (Ctrl K), then sync state, the date range, notifications and account. Under it the section tabs; Links adds sub
    tabs for tracking links and placements. The admin-view banner sits above the bar when an admin looks in. */
 import { MeAvatar, MeName, MeSub } from '@/components/session/Me';
@@ -65,7 +65,7 @@ export function BrandChrome({ search, chrome }: { search: SearchIndex; chrome: B
           </div>
         </div>
         <SectionTabs tabs={BRAND_TABS} home={ROUTES.brand} />
-        {/* copy.md, 2c update: brand overview search panel */}
+        {/* brand overview search panel */}
         <Panel id="panel-search" title="Search" className="-search">
           <SearchPanelBody index={search} placeholder={SEARCH}>
             <p className="m-search__line">Type a creator&apos;s name or handle, a campaign or a placement.</p>

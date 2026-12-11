@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-/* the tabs; "" is All. The tab lives in the URL (?tab=approved), so a refresh keeps it (R06) */
+/* the tabs; "" is All. The tab lives in the URL (?tab=approved), so a refresh keeps it */
 const STATUSES = ['New', 'Under review', 'Approved', 'Declined'];
 const TABS = ['', ...STATUSES];
 
@@ -53,7 +53,7 @@ export default async function Page() {
                 copyInvite="Approved"
                 cols="Creator:person|Social accounts:text|Placements:places|Applied:meta|Status:pill|Waiting:wait"
               />
-              {/* Pinned checklist card (Worth's inverse card) */}
+              {/* Pinned checklist card (an inverse card) */}
               <aside className="m-checklist" aria-labelledby="after-title">
                 <p className="m-checklist__title" id="after-title">
                   After you approve

@@ -13,7 +13,7 @@
    action    "Label" adds a last column with a secondary button; "Label@Column=Value" only on matching rows;
              "Label>/route" makes it a link
    rows      "1-20" a slice of the rows
-   caption   a visible note under the table (copy.md text)
+   caption   a visible note under the table
    id        the table's id
    sheet     each row opens this side sheet of its own figures (see sheets.ts)
    join      { data, match, photo, line }: a lead cell gets the photo and line from another table

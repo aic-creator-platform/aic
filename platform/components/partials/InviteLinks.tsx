@@ -1,5 +1,5 @@
 'use client';
-/* AIC Creator Platform: reusable invite links in the Invite creators dialog (Lens pass R14). One link lets many
+/* AIC Creator Platform: reusable invite links in the Invite creators dialog. One link lets many
    creators join on the same terms until its usage cap or expiry; the list shows "4 of 25 used", the expiry, Copy
    and Revoke. Sits inside the dialog's form, so its controls are plain buttons, never a nested form. The list is the
    chosen campaign's links from the server; Create and Revoke are saved there (lib/server/invite-links.ts). */

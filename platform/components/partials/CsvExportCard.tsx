@@ -1,6 +1,6 @@
 'use client';
 /* AIC Creator Platform: the CSV export card. Sales by day follows the date range (the shared picker: presets, a
-   custom range); the other choices export their table as it stands. R26: raw numbers, ISO dates, Form as words,
+   custom range); the other choices export their table as it stands. Raw numbers, ISO dates, Form as words,
    every row. A real download, then the shared toast. */
 import { useState } from 'react';
 import { DateRangeProvider, useDateRange } from '@/components/providers/DateRangeProvider';

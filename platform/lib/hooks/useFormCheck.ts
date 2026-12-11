@@ -1,5 +1,5 @@
 'use client';
-/* AIC Creator Platform: form checks with copy.md's error lines, as React state.
+/* AIC Creator Platform: form checks with their error lines, as React state.
 
    A form declares its rules by field name, in the order the fields appear. check(form) runs them on submit:
    every checked field gets aria-invalid, each failing one shows its error, and focus goes to the first that

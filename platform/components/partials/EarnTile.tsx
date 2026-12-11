@@ -1,4 +1,4 @@
-/* AIC Creator Platform: the creator earnings tile (checkpoint 2c decision 1, after Mercury's balance tile): the
+/* AIC Creator Platform: the creator earnings tile: the
    figure, then the chart with a crosshair and readout, and the 14-day bar under the chart's settling region, so
    the 14 days are drawn once. Used by /creator, /creator/links and /creator/statements, for the signed-in creator.
    Daily figures come from getCreatorEarnings (lib/data/creator.ts). */

@@ -1,5 +1,5 @@
 /* AIC Creator Platform: brand API keys. A key is "aic_live_" plus 32 random characters; only its SHA-256 hash and a
-   short prefix (to tell keys apart in a list) are stored, so it's shown once, when it's created (Varun, 7 Dec), and
+   short prefix (to tell keys apart in a list) are stored, so it's shown once, when it's created, and
    a lost key is replaced, not recovered. Admins manage any brand's keys; brand users their own brand's. */
 import 'server-only';
 import { and, eq, isNull } from 'drizzle-orm';

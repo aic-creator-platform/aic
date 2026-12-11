@@ -1,5 +1,5 @@
 /* AIC Creator Platform: the quiet table's cells.
-   Display strings from copy.md ("$12,869.20, +$9,021 settling") become the table's markup: raised cents, a real
+   Display strings ("$12,869.20, +$9,021 settling") become the table's markup: raised cents, a real
    minus, "about" for estimates, settling in its own style. Each cell type also has a text form (cellText), which
    is what Export CSV writes: what the cell says on screen, without its avatar. In a side sheet (`inSheet`) a cell
    drops its controls: the name is plain text, a link has no copy button, a unit is not repeated. */
@@ -51,7 +51,7 @@ function parseAmount(text: string) {
   return m ? { est, neg, dollars: m[1], cents: m[2] } : null;
 }
 
-/** $1,234.56 with raised cents (Mercury), a real minus, and 'about' for estimates; plus puts "+" before the "$" */
+/** $1,234.56 with raised cents, a real minus, and 'about' for estimates; plus puts "+" before the "$" */
 export function amount(text: string, settling = false, plus = false): ReactNode {
   const a = parseAmount(text);
   if (!a) return text;

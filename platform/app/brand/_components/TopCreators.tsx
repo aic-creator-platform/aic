@@ -1,6 +1,6 @@
 'use client';
-/* AIC Creator Platform: top creators (FotMob board). The placement chips (a select at 390) re-rank the board, and
-   rows that change place slide to it (Opta): each row's old position is measured before the change and its move
+/* AIC Creator Platform: top creators, as a ranked board. The placement chips (a select at 390) re-rank the board, and
+   rows that change place slide to it: each row's old position is measured before the change and its move
    is played with the Web Animations API, over the CSS's own --d-sort and --ease-snap. */
 import Link from 'next/link';
 import { useLayoutEffect, useRef, type ReactNode } from 'react';

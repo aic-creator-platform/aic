@@ -14,7 +14,7 @@ export function WeeklyReport({ r }: { r: WeeklyReportData }) {
   const since = d.length > 2 ? d[0] + ' to ' + d[d.length - 1] : d.join(' and ');
   return (
     <>
-      {/* ===== Weekly report email (spec 2b: 600px single column, figure and window bar as an image-free table) ===== */}
+      {/* ===== Weekly report email (600px single column, figure and window bar as an image-free table) ===== */}
       {/* Rebrand note 5: when deployed, the lockup src must be an absolute URL on AIC's domain (not given yet). */}
       <div className="m-email">
         <p className="m-email__meta">

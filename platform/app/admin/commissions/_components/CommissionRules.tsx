@@ -1,6 +1,6 @@
 'use client';
-/* AIC Creator Platform: commission rules (R07, R25).
-   - Pick any creator on a campaign (one entry per creator and campaign: rates are per campaign, Varun 7 Dec): type 2
+/* AIC Creator Platform: commission rules.
+   - Pick any creator on a campaign (one entry per creator and campaign: rates are per campaign): type 2
      or more letters, or narrow by brand and campaign first (?creator= opens one, by name or creator:campaign key).
    - A creator starts on their campaign's default rates (or the brand's, where the campaign has none). Changing a
      field makes it an override, marked as such; "Use defaults" puts the defaults back.

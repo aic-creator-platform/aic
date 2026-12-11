@@ -1,4 +1,4 @@
-/* AIC Creator Platform: the 404 inside a role's own shell (R09). app/admin, app/brand and app/creator each render
+/* AIC Creator Platform: the 404 inside a role's own shell. app/admin, app/brand and app/creator each render
    it from their not-found.tsx, so an unknown address keeps the top bar, the section tabs and search. */
 import { Icon } from '@/components/ui/Icon';
 import type { Role } from '@/lib/auth';

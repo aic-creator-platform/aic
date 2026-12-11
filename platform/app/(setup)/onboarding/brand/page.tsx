@@ -54,7 +54,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
       >
         <div className="t-onboard">
           <div className="o-onboard -withSide">
-            {/* checklist rail (Worth's inverse card; a progress row at 390) */}
+            {/* checklist rail (an inverse card; a progress row at 390) */}
             <aside className="m-checklist o-onboard__rail" aria-labelledby="ob-title">
               <p className="m-checklist__title" id="ob-title">
                 {'Set up ' + inv.brand}
@@ -210,7 +210,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
                 </a>
               </StepView>
             </div>
-            {/* the brand overview crop (checkpoint 3 a7: the For brands card, so the 1440 page is not 60% blank) */}
+            {/* the brand overview crop (the For brands card), so the 1440 page isn't mostly blank */}
             <div className="o-onboard__side" aria-hidden="true">
               <BrandCrop cap="Your overview, once Amazon Ads is connected" capclass="-sentence" />
             </div>

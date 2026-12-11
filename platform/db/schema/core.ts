@@ -317,7 +317,7 @@ export const linkDailyMetrics = pgTable(
   (t) => [primaryKey({ columns: [t.linkId, t.day] }), index('link_daily_metrics_day_idx').on(t.day)],
 );
 
-/** Report rows whose tags don't match a link here (tags made outside AIC): the "unattributed" row (R30). */
+/** Report rows whose tags don't match a link here (tags made outside AIC): the "unattributed" row. */
 export const unmatchedDailyMetrics = pgTable(
   'unmatched_daily_metrics',
   {
@@ -401,7 +401,7 @@ export const invites = pgTable(
   (t) => [index('invites_email_idx').on(t.email)],
 );
 
-/** A reusable campaign link creators join with, on set terms, until its cap, expiry or revocation (R14). It is a
+/** A reusable campaign link creators join with, on set terms, until its cap, expiry or revocation. It is a
     share link, so the token is kept encrypted for showing again; lookups use the hash. */
 export const inviteLinks = pgTable(
   'invite_links',

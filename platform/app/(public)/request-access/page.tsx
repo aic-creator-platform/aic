@@ -64,7 +64,7 @@ export default function Page() {
       <div className="t-public u-onNavy">
         <div className="u-container o-joinPage">
           <Steps initial="form">
-            {/* Varun, 5 Dec: one composed screen, the pitch on the left and a short form on the right */}
+            {/* one composed screen: the pitch on the left and a short form on the right */}
             <StepView step="form" className="o-join">
               <div className="o-join__intro">
                 <h1 className="o-join__title">Request access to AIC</h1>

@@ -1,5 +1,5 @@
 'use client';
-/* AIC Creator Platform: the app sidebar as a drawer under 1025 (Mercury), with a scrim. Esc, the close button and
+/* AIC Creator Platform: the app sidebar as a drawer under 1025, with a scrim. Esc, the close button and
    the scrim close it, and focus goes back to the menu button; while it is open, Tab stays inside it. */
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useDrawer } from '@/components/providers/ChromeProvider';

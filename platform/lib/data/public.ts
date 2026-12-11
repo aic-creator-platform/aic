@@ -1,4 +1,4 @@
-/* AIC Creator Platform: queries behind the public pages. Each returns stand-in data (stage 12). */
+/* AIC Creator Platform: queries behind the public pages. Each returns fixed illustration data, never a real record. */
 import { FEATURED } from './source';
 import { CLICKS, SALES, SALES_P, FINAL_DAYS } from './standins';
 import { dayNames } from '@/lib/format';

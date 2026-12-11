@@ -243,7 +243,7 @@ export function change(cur: number, prev: number): number | null {
   return ((cur - prev) / prev) * 100;
 }
 
-/* ---- Creator > Media: the statistic tiles (pick up to four, as in Lens) ---- */
+/* ---- Creator > Media: the statistic tiles (pick up to four) ---- */
 export type Stat = 'views' | 'likes' | 'comments' | 'reach' | 'shares' | 'saves' | 'posts';
 export const STATS: { key: Stat; label: string; group: string; unit: string }[] = [
   { key: 'views', label: 'Views', group: 'Reach', unit: 'views' },

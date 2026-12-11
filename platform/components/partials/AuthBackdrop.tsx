@@ -1,5 +1,4 @@
-/* AIC Creator Platform: the sign-in backdrop (7 Dec, Varun: "the sign in is just too plain"; bring back the design
-   that stood at the right, as a background to the form). The hero's creator card and a purchase window float behind
+/* AIC Creator Platform: the sign-in backdrop, behind the form. The hero's creator card and a purchase window float behind
    the card, under a glow of the logo's blue. Static and aria-hidden. The creator, her live campaign and the example
    sale come from lib/data, as on Home. */
 import { Img } from '@/components/media/Img';

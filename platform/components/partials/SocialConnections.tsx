@@ -1,5 +1,5 @@
 'use client';
-/* AIC Creator Platform: Instagram and Facebook connections (Lens pass R13), on Creator > Profile, the admin creator
+/* AIC Creator Platform: Instagram and Facebook connections, on Creator > Profile, the admin creator
    detail and creator onboarding. Each row shows its status chip (Connected; Expired, reconnect; Not connected), the
    followers AIC last read and when. Connect opens a short sheet on what AIC reads; its button goes on to the
    platform's own login (/api/meta/connect), which comes back to Accounts (or onboarding) with the result. The admin

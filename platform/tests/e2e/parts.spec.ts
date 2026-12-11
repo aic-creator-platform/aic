@@ -1,8 +1,8 @@
 import { expect, test } from './fixtures';
 import { rangeDay } from './helpers';
 
-/* Lens pass, shared parts: the date picker (R15), readable charts (R17), tables (R18, R19), clean CSV (R26),
-   info tips (R32) and the cohort heatmap (R35). */
+/* Shared parts: the date picker, readable charts, tables, clean CSV,
+   info tips and the cohort heatmap. */
 test.describe('shared parts', () => {
   test('the date picker applies a preset and names the comparison', async ({ page }) => {
     await page.goto('/admin/analytics');
@@ -33,7 +33,7 @@ test.describe('shared parts', () => {
   });
 
   test('analytics bars carry an axis, value labels and an exact tip', async ({ page }) => {
-    test.fixme(true, 'Written for the stand-in data; rewrite against the e2e seed (build/backend/plan.md)');
+    test.fixme(true, 'Written for the old demo data; rewrite against the e2e seed');
     await page.goto('/admin/analytics');
     const chart = page.locator('.m-bars').first();
     await expect(chart.locator('.m-bars__y span').first()).toBeVisible();
@@ -49,7 +49,7 @@ test.describe('shared parts', () => {
   });
 
   test('brand creators export every row as clean CSV', async ({ page }) => {
-    test.fixme(true, 'Written for the stand-in data; rewrite against the e2e seed (build/backend/plan.md)');
+    test.fixme(true, 'Written for the old demo data; rewrite against the e2e seed');
     await page.goto('/brand/creators');
     const [download] = await Promise.all([
       page.waitForEvent('download'),

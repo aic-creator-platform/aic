@@ -1,7 +1,6 @@
 'use client';
-/* AIC Creator Platform: the overview's headline figure (Keel), the Final / Settling / Projected toggle (Opta) and
-   the 14-day window bar. Copy: copy.md update 3, checkpoint 3 (a1): a range with nothing final yet says so in one
-   line, and every "still settling" line names the range's own days. */
+/* AIC Creator Platform: the overview's headline figure, the Final / Settling / Projected toggle and
+   the 14-day window bar. A range with nothing final yet says so in one line, and every "still settling" line names the range's own days. */
 import { HeroSpark } from '@/components/ui/HeroSpark';
 import { InfoTip } from '@/components/ui/InfoTip';
 import { Estimate, Money } from '@/components/ui/Money';

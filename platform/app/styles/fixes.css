@@ -1,6 +1,6 @@
-/* AIC Creator Platform: fixes styles (Lens simplification pass, 4 Dec). Loaded after globals.css, so rules here win at equal specificity. */
+/* AIC Creator Platform: fixes styles. Loaded after globals.css, so rules here win at equal specificity. */
 
-/* ---- R09: the 404 inside a role's shell (components/partials/AppNotFound.tsx) ---- */
+/* ---- the 404 inside a role's shell (components/partials/AppNotFound.tsx) ---- */
 .o-appMissing {
   max-width: 56rem;
   padding-top: 6.4rem;
@@ -41,7 +41,7 @@
   background: var(--c-surface);
 }
 
-/* ---- R04: API keys ask for the password before Reveal or Copy (components/partials/KeyRow.tsx) ---- */
+/* ---- API keys ask for the password before Reveal or Copy (components/partials/KeyRow.tsx) ---- */
 .m-keyRow__timer {
   display: block;
   margin-top: 0.4rem;
@@ -55,7 +55,7 @@
   margin-bottom: 1.6rem;
 }
 
-/* ---- R07, R25: commission rules (app/admin/commissions/_components/CommissionRules.tsx) ---- */
+/* ---- commission rules (app/admin/commissions/_components/CommissionRules.tsx) ---- */
 .m-crPick {
   flex-wrap: wrap;
   align-items: flex-end;
@@ -253,7 +253,7 @@
   width: 1%;
 }
 
-/* ==== No browser-default controls (Varun, 11 Dec): checkboxes, radios, search boxes and scrollbars in the site's
+/* ==== No browser-default controls: checkboxes, radios, search boxes and scrollbars in the site's
    own look ==== */
 /* checkboxes: a rounded box, filled with the deep colour and a white tick when on. Switches and the invisible
    inputs inside chips and tiles keep their own styles. */

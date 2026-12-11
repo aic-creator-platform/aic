@@ -1,5 +1,5 @@
 'use client';
-/* AIC Creator Platform: sales by placement on the overview: ranked rows with max-relative bars (Plausible), each
+/* AIC Creator Platform: sales by placement on the overview: ranked rows with max-relative bars, each
    placement's share, and the sales per click line, redrawn for the view and the date range. */
 import type { CSSProperties } from 'react';
 import { Estimate, Money } from '@/components/ui/Money';
