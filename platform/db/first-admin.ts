@@ -2,7 +2,7 @@
    This makes a one-time admin invite (7 days) and prints its link: open it to set a password. After that, admins,
    brands and creators are invited from the app (Admin > Users and roles).
 
-     npm run db:first-admin -- --env .env.live you@example.com "Your Name"
+     npm run db:first-admin -- --env .env you@example.com "Your Name"
 
    Reads DIRECT_DATABASE_URL (or DATABASE_URL) and APP_URL from the env file. An email that already has an account
    is refused; an open admin invite for the same email is replaced. */
