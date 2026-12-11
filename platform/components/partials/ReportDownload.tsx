@@ -2,7 +2,7 @@
 
 /* R16: pick a week or month (and, for admin, a brand) and open its printable report in a new tab. */
 import { useId, useState } from 'react';
-import { Icon } from '@/components/ui/Icon';
+import { Dropdown } from '@/components/ui/Dropdown';
 
 export function ReportDownload({
   periods,
@@ -22,42 +22,33 @@ export function ReportDownload({
   return (
     <div className="m-reportHist__pick">
       {brands && (
-        <label className="m-reportHist__field" htmlFor={uid + 'b'}>
-          <span className="a-field__label">Brand</span>
-          <span className="a-select -field">
-            <select id={uid + 'b'} value={brand} onChange={(e) => setBrand(e.target.value)}>
-              {brands.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.name}
-                </option>
-              ))}
-            </select>
-            <Icon name="i-chev" />
-          </span>
-        </label>
+        <div className="m-reportHist__field">
+          <label className="a-field__label" htmlFor={uid + 'b'}>
+            Brand
+          </label>
+          <Dropdown
+            id={uid + 'b'}
+            value={brand}
+            onChange={setBrand}
+            placeholder="No brands yet"
+            options={brands.map((b) => ({ value: b.id, label: b.name }))}
+          />
+        </div>
       )}
-      <label className="m-reportHist__field" htmlFor={uid + 'p'}>
-        <span className="a-field__label">Period</span>
-        <span className="a-select -field">
-          <select id={uid + 'p'} value={period} onChange={(e) => setPeriod(e.target.value)}>
-            <optgroup label="Months">
-              {months.map((p) => (
-                <option key={p.value} value={p.value}>
-                  {p.label}
-                </option>
-              ))}
-            </optgroup>
-            <optgroup label="Weeks">
-              {weeks.map((p) => (
-                <option key={p.value} value={p.value}>
-                  {p.label}
-                </option>
-              ))}
-            </optgroup>
-          </select>
-          <Icon name="i-chev" />
-        </span>
-      </label>
+      <div className="m-reportHist__field">
+        <label className="a-field__label" htmlFor={uid + 'p'}>
+          Period
+        </label>
+        <Dropdown
+          id={uid + 'p'}
+          value={period}
+          onChange={setPeriod}
+          options={[
+            ...months.map((p) => ({ value: p.value, label: p.label, group: 'Months' })),
+            ...weeks.map((p) => ({ value: p.value, label: p.label, group: 'Weeks' })),
+          ]}
+        />
+      </div>
       <a className="a-button -primary" href={href} target="_blank" rel="noopener">
         Download PDF
       </a>

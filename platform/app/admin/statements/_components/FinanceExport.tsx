@@ -20,7 +20,8 @@ export function FinanceExport({ select }: { select: string }) {
       type="button"
       disabled={busy}
       onClick={async () => {
-        const month = (document.getElementById(select) as HTMLSelectElement | null)?.value ?? '';
+        // the month field's value lives in its hidden input (the custom dropdown)
+        const month = document.querySelector<HTMLInputElement>('input[name="' + select + '"]')?.value ?? '';
         setBusy(true);
         const answer = await send(exportFinanceCsv, { month });
         setBusy(false);

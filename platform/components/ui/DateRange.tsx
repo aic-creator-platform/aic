@@ -24,6 +24,7 @@ import {
   type CompareMode,
   type DateRange,
 } from '@/lib/range';
+import { Dropdown } from '@/components/ui/Dropdown';
 
 const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 const WEEKDAY_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -284,21 +285,16 @@ export function RangePicker({
         </div>
       </div>
       <div className="m-picker__foot">
-        <label className="m-picker__compare">
-          <span>Compare to</span>
-          <span className="a-select">
-            <select value={mode} onChange={(e) => setMode(e.target.value as CompareMode)}>
-              {MODES.map((m) => (
-                <option key={m} value={m}>
-                  {COMPARE_LABEL[m]}
-                </option>
-              ))}
-            </select>
-            <svg className="a-svg" aria-hidden="true">
-              <use href="#i-chev" />
-            </svg>
-          </span>
-        </label>
+        <div className="m-picker__compare">
+          <span aria-hidden="true">Compare to</span>
+          <Dropdown
+            className="-pill"
+            label="Compare to"
+            value={mode}
+            onChange={(v) => setMode(v as CompareMode)}
+            options={MODES.map((m) => ({ value: m, label: COMPARE_LABEL[m] }))}
+          />
+        </div>
         <span className="m-picker__vs">{vs}</span>
         <span className="m-picker__btns">
           <button type="button" className="a-button -secondary -sm" onClick={onCancel}>

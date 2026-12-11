@@ -1,7 +1,7 @@
 'use client';
 /* AIC Creator Platform: invite a user: the Brand field shows only when Role is Brand (copy.md). */
 import { useState, type ReactNode } from 'react';
-import { Icon } from '@/components/ui/Icon';
+import { Dropdown } from '@/components/ui/Dropdown';
 
 export function RoleFields({ brandSelect }: { brandSelect: ReactNode }) {
   const [role, setRole] = useState('Brand');
@@ -11,23 +11,19 @@ export function RoleFields({ brandSelect }: { brandSelect: ReactNode }) {
         <label className="a-field__label" htmlFor="iu-role">
           Role
         </label>
-        <span className="a-select -field">
-          <select id="iu-role" name="role" value={role} onChange={(e) => setRole(e.target.value)}>
-            <option>Admin</option>
-            <option>Brand</option>
-            <option>Creator</option>
-          </select>
-          <Icon name="i-chev" />
-        </span>
+        <Dropdown
+          id="iu-role"
+          name="role"
+          value={role}
+          onChange={setRole}
+          options={['Admin', 'Brand', 'Creator'].map((r) => ({ value: r, label: r }))}
+        />
       </div>
       <div className="a-field" data-role-brand="" hidden={role !== 'Brand'}>
         <label className="a-field__label" htmlFor="iu-brand">
           Brand
         </label>
-        <span className="a-select -field">
-          {brandSelect}
-          <Icon name="i-chev" />
-        </span>
+        {brandSelect}
       </div>
     </>
   );

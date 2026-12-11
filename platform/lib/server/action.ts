@@ -4,11 +4,43 @@
    anything unexpected (logged on the server by action name only, never with the submitted values). Next's
    redirect() and notFound() pass through. */
 import 'server-only';
+import { revalidatePath } from 'next/cache';
 import { unstable_rethrow } from 'next/navigation';
 import { z } from 'zod';
 import { ActionError } from './viewer';
 
 export type Fields = Record<string, string | string[]>;
+
+/* Actions that add, change or remove something an open screen lists: once one succeeds, the page re-reads its data,
+   so a new campaign, brand, invite or rule shows without a manual refresh. Lookups, sign-in steps and the one-time
+   token flows (invites, onboarding) are left out on purpose: re-reading a page whose link was just used would
+   replace its "done" step with "this link has expired". */
+const REFRESHES = new Set([
+  'addBrand',
+  'approveApplication',
+  'declineApplication',
+  'createCampaign',
+  'inviteCreators',
+  'inviteUser',
+  'inviteTeammate',
+  'createInviteLink',
+  'revokeInviteLink',
+  'revokeApiKey',
+  'rotateWebhookSecret',
+  'saveCommissionRule',
+  'saveDiscordSettings',
+  'saveSubscriptionEndpoint',
+  'saveSyncAlerts',
+  'saveWhiteLabel',
+  'saveAmazonPublishers',
+  'saveAdvertiserProfile',
+  'disconnectAmazonAds',
+  'retrySync',
+  'importAmazonCsv',
+  'removeReportRecipient',
+  'disconnectMetaLogin',
+  'saveProfile',
+]);
 export type Answer<T extends object = object> = ({ ok: true } & T) | { ok: false; error: string };
 
 export async function runAction<S extends z.ZodType, R extends object | void>(
@@ -28,6 +60,13 @@ export async function runAction<S extends z.ZodType, R extends object | void>(
   }
   try {
     const result = await fn(parsed.data);
+    if (REFRESHES.has(name)) {
+      try {
+        revalidatePath('/', 'layout');
+      } catch {
+        // outside a request (scripts, tests) there's no page to refresh
+      }
+    }
     return { ok: true, ...((result ?? {}) as R extends object ? R : object) };
   } catch (err) {
     unstable_rethrow(err);

@@ -11,6 +11,7 @@ import { count, moneyText } from '@/lib/format';
 import { prefersReducedMotion } from '@/lib/hooks/useMedia';
 import type { Overview, Place, View } from '@/lib/overview';
 import type { BrandOverviewData, OverviewCreator } from '@/lib/types';
+import { Dropdown } from '@/components/ui/Dropdown';
 
 const PLACES: { value: Place; label: string }[] = [
   { value: 'all', label: 'All placements' },
@@ -120,18 +121,13 @@ export function TopCreators({
             </button>
           ))}
         </div>
-        <label className="o-topCreators__select">
-          <span className="sr-only">Placement</span>
-          <span aria-hidden="true">{PLACES.find((p) => p.value === place)!.label}</span>
-          <Icon name="i-chev" />
-          <select value={place} onChange={(e) => onPlace(e.target.value as Place)}>
-            {PLACES.map((p) => (
-              <option key={p.value} value={p.value}>
-                {p.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Dropdown
+          className="-pill o-topCreators__select"
+          label="Placement"
+          value={place}
+          onChange={(v) => onPlace(v as Place)}
+          options={PLACES.map((p) => ({ value: p.value, label: p.label }))}
+        />
         <Link className="a-link o-topCreators__all" href="/brand/creators">
           {'All ' + data.creatorCount + ' creators'}
         </Link>

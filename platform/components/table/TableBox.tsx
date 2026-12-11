@@ -15,10 +15,14 @@ import {
   useState,
   type ComponentPropsWithoutRef,
   type ReactNode,
+  Children,
+  isValidElement,
+  type ReactElement,
 } from 'react';
 import { useToast } from '@/components/providers/ToastProvider';
 import { downloadText, toCsv } from '@/lib/client/files';
 import { replaceSearch, useSearchParam } from '@/lib/hooks/useUrl';
+import { Dropdown } from '@/components/ui/Dropdown';
 
 export type Patch = Record<string, string>;
 export type RowAction = { label: string; key: string; row: Record<string, string>; opener: HTMLElement };
@@ -200,13 +204,26 @@ export function TableSearch(props: Omit<ComponentPropsWithoutRef<'input'>, 'valu
   );
 }
 
-/** a filter select; its value must appear in a row for the row to show */
-export function TableSelect({ name, children }: { name: string; children: ReactNode }) {
+/** a filter dropdown; its value must appear in a row for the row to show. The choices are written as <option>
+    children (as for a select): each one's value, or its text when it has none. */
+export function TableSelect({ name, label, children }: { name: string; label?: string; children: ReactNode }) {
   const b = useBox();
+  const options = Children.toArray(children)
+    .filter(
+      (c): c is ReactElement<{ value?: string; children?: ReactNode }> => isValidElement(c) && c.type === 'option',
+    )
+    .map((o) => {
+      const text = Children.toArray(o.props.children).join('');
+      return { value: o.props.value ?? text, label: text };
+    });
   return (
-    <select value={b.selects[name] ?? ''} onChange={(e) => b.setSelect(name, e.target.value)}>
-      {children}
-    </select>
+    <Dropdown
+      className="-pill"
+      label={label ?? name}
+      value={b.selects[name] ?? ''}
+      onChange={(v) => b.setSelect(name, v)}
+      options={options}
+    />
   );
 }
 

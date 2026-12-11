@@ -3,13 +3,13 @@ import { DateRangeProvider } from '@/components/providers/DateRangeProvider';
 import { Bars } from '@/components/table/Bars';
 import { QuietTable } from '@/components/table/QuietTable';
 import { DateRangeButton } from '@/components/ui/DateRange';
-import { Icon } from '@/components/ui/Icon';
 import { Tab, TabPanel, Tabs } from '@/components/ui/Tabs';
 import type { TableData } from '@/lib/types';
 import { RangeKpis } from './_components/RangeKpis';
 import { TrendPeriods } from './_components/TrendPeriods';
 import { getTrends, listCohorts } from '@/lib/data';
 import { requireArea } from '@/lib/server/viewer';
+import { Dropdown } from '@/components/ui/Dropdown';
 
 export const metadata: Metadata = {
   title: 'Analytics: AIC Creator Platform',
@@ -80,13 +80,7 @@ export default async function Page() {
                 <RangeKpis weekly={weekly} monthly={monthly} />
                 <TrendPeriods
                   brandSelect={
-                    <label className="a-select">
-                      <span className="sr-only">Brand</span>
-                      <select>
-                        <option>All brands</option>
-                      </select>
-                      <Icon name="i-chev" />
-                    </label>
+                    <Dropdown className="-pill" label="Brand" options={[{ value: 'all', label: 'All brands' }]} />
                   }
                   weekly={<Trends data={weekly} label="Weekly trends, all brands" lead="Week" />}
                   monthly={<Trends data={monthly} per="month" label="Monthly trends, all brands" lead="Month" />}

@@ -15,6 +15,7 @@ import { monthName, pageLabel } from '@/lib/format';
 import { ROUTES } from '@/lib/routes';
 import { options } from '@/lib/tables';
 import { requireArea } from '@/lib/server/viewer';
+import { Dropdown } from '@/components/ui/Dropdown';
 
 export const metadata: Metadata = {
   title: 'Statements and payouts: AIC Creator Platform',
@@ -159,18 +160,14 @@ export default async function Page() {
                     <label className="a-field__label" htmlFor="ef-month">
                       Month
                     </label>
-                    <span className="a-select -field">
-                      <select id="ef-month">
-                        {sm.months
-                          .filter((x) => !x.settling)
-                          .map((x) => (
-                            <option key={x.month} value={x.month}>
-                              {monthName(x.month)}
-                            </option>
-                          ))}
-                      </select>
-                      <Icon name="i-chev" />
-                    </span>
+                    <Dropdown
+                      id="ef-month"
+                      name="ef-month"
+                      placeholder="No closed months yet"
+                      options={sm.months
+                        .filter((x) => !x.settling)
+                        .map((x) => ({ value: x.month, label: monthName(x.month) }))}
+                    />
                   </div>
                 </div>
                 <div className="m-dialog__foot">

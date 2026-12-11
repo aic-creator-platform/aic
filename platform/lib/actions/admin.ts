@@ -139,7 +139,7 @@ export async function inviteCreators(f: Fields): Promise<Answer> {
 export async function saveCommissionRule(f: Fields): Promise<Answer> {
   const schema = z.object({
     target: z.enum(['creator', 'brand', 'campaign']),
-    brand_id: uuid,
+    brand_id: z.string().min(1, 'Choose a creator first.').pipe(uuid),
     campaign_id: uuid.optional(),
     creator_id: uuid.optional(),
     rate_manychat: percentBps,

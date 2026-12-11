@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { QuietTable } from '@/components/table/QuietTable';
 import { StaticPager } from '@/components/table/StaticPager';
 import { TableBox, TableSelect } from '@/components/table/TableBox';
-import { Icon } from '@/components/ui/Icon';
 import { countAllTrackingLinks, listAllTrackingLinks, listBrands } from '@/lib/data';
 import { ROUTES } from '@/lib/routes';
 import { pageLabel } from '@/lib/format';
@@ -44,16 +43,12 @@ export default async function Page() {
             </p>
             <div className="m-toolbar">
               {selects.map(([name, values]) => (
-                <label className="a-select" key={name}>
-                  <span className="sr-only">{name}</span>
-                  <TableSelect name={name}>
-                    <option value="">{name}</option>
-                    {values.map((v) => (
-                      <option key={v}>{v}</option>
-                    ))}
-                  </TableSelect>
-                  <Icon name="i-chev" />
-                </label>
+                <TableSelect key={name} name={name} label={name}>
+                  <option value="">{name}</option>
+                  {values.map((v) => (
+                    <option key={v}>{v}</option>
+                  ))}
+                </TableSelect>
               ))}
             </div>
             <QuietTable

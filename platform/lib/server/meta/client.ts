@@ -6,7 +6,8 @@
      and is refreshed by the daily sync once it is a day old.
    - Facebook login (graph.facebook.com): adds the Pages the person manages and the Instagram accounts linked to
      them. Scopes: instagram_basic, instagram_manage_insights, pages_show_list, pages_read_engagement,
-     business_management. The user token is exchanged for a 60-day one; each Page's token made from it doesn't
+     business_management (read_insights is refused for this app type, so Facebook Page videos show likes and
+     comments, not views). The user token is exchanged for a 60-day one; each Page's token made from it doesn't
      expire, and both the Page and its linked Instagram account are read with the Page token.
 
    Tokens travel in the Authorization header, never in a URL we build (except the token exchanges, which Meta
@@ -29,8 +30,6 @@ export const SCOPES: Record<LoginKind, string[]> = {
     'pages_show_list',
     'pages_read_engagement',
     'business_management',
-    // Page video views; without it Facebook videos show their likes and comments only
-    'read_insights',
   ],
 };
 

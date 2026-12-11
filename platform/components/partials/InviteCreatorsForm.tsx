@@ -10,6 +10,7 @@ import { Seg } from '@/components/ui/Seg';
 import { InviteLinks } from './InviteLinks';
 import { inviteCreators } from '@/lib/actions/forms';
 import type { InviteDraft, InviteLink } from '@/lib/types';
+import { Dropdown } from '@/components/ui/Dropdown';
 
 const initials = (name: string) =>
   name
@@ -67,16 +68,12 @@ export function InviteCreatorsForm({
             <label className="a-field__label" htmlFor="ic-campaign">
               Campaign
             </label>
-            <span className="a-select -field">
-              <select id="ic-campaign" value={campaignId} onChange={(e) => setCampaignId(e.target.value)}>
-                {d.campaigns.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name + ', ' + c.brand}
-                  </option>
-                ))}
-              </select>
-              <Icon name="i-chev" />
-            </span>
+            <Dropdown
+              id="ic-campaign"
+              value={campaignId}
+              onChange={setCampaignId}
+              options={d.campaigns.map((c) => ({ value: c.id, label: c.name + ', ' + c.brand }))}
+            />
           </div>
         )}
         <label className="a-field -search -full">

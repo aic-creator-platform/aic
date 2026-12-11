@@ -49,26 +49,18 @@ export default async function Page() {
                 <Icon name="i-search" />
                 <TableSearch className="a-input" placeholder="Search creators" />
               </label>
-              <label className="a-select">
-                <span className="sr-only">Campaign</span>
-                <TableSelect name="campaign">
-                  <option value="">All campaigns</option>
-                  {campaigns.map((c) => (
-                    <option key={c.id}>{c.name}</option>
-                  ))}
-                </TableSelect>
-                <Icon name="i-chev" />
-              </label>
-              <label className="a-select">
-                <span className="sr-only">Placement</span>
-                <TableSelect name="placement">
-                  <option value="">All placements</option>
-                  <option>ManyChat</option>
-                  <option>Link-in-bio</option>
-                  <option>Facebook bio button</option>
-                </TableSelect>
-                <Icon name="i-chev" />
-              </label>
+              <TableSelect name="campaign" label="Campaign">
+                <option value="">All campaigns</option>
+                {campaigns.map((c) => (
+                  <option key={c.id}>{c.name}</option>
+                ))}
+              </TableSelect>
+              <TableSelect name="placement" label="Placement">
+                <option value="">All placements</option>
+                <option>ManyChat</option>
+                <option>Link-in-bio</option>
+                <option>Facebook bio button</option>
+              </TableSelect>
             </div>
             <QuietTable
               rowid="Handle"

@@ -6,6 +6,8 @@ import { AuditTable } from '@/components/partials/AuditTable';
 import { Icon } from '@/components/ui/Icon';
 import { downloadText, toCsv } from '@/lib/client/files';
 import { AUDIT_TARGET_TYPES, type AuditEvent } from '@/lib/audit-targets';
+import { Dropdown } from '@/components/ui/Dropdown';
+import { DatePicker } from '@/components/ui/DatePicker';
 
 const ALL = '';
 
@@ -23,18 +25,13 @@ function Select({
   onChange: (v: string) => void;
 }) {
   return (
-    <label className="a-select m-audit__select">
-      <span className="sr-only">{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)}>
-        <option value={ALL}>{all}</option>
-        {options.map((o) => (
-          <option key={o} value={o}>
-            {o}
-          </option>
-        ))}
-      </select>
-      <Icon name="i-chev" />
-    </label>
+    <Dropdown
+      className="-pill m-audit__select"
+      label={label}
+      value={value}
+      onChange={onChange}
+      options={[{ value: ALL, label: all }, ...options.map((o) => ({ value: o, label: o }))]}
+    />
   );
 }
 
@@ -111,28 +108,32 @@ export function AuditLog({ events, csvName = 'aic-audit-log' }: { events: AuditE
         <Select label="Action" value={action} options={actions} all="Any action" onChange={setAction} />
         <Select label="Target type" value={type} options={types} all="Any target" onChange={setType} />
         <div className="m-audit__dates">
-          <label className="m-audit__date">
-            <span>From</span>
-            <input
-              className="a-input"
-              type="date"
+          <div className="m-audit__date">
+            <span aria-hidden="true">From</span>
+            <DatePicker
+              className="-pill"
+              label="From"
               value={from}
               min={first}
               max={to || last}
-              onChange={(e) => setFrom(e.target.value)}
+              optional
+              placeholder="Any date"
+              onChange={setFrom}
             />
-          </label>
-          <label className="m-audit__date">
-            <span>To</span>
-            <input
-              className="a-input"
-              type="date"
+          </div>
+          <div className="m-audit__date">
+            <span aria-hidden="true">To</span>
+            <DatePicker
+              className="-pill"
+              label="To"
               value={to}
               min={from || first}
               max={last}
-              onChange={(e) => setTo(e.target.value)}
+              optional
+              placeholder="Any date"
+              onChange={setTo}
             />
-          </label>
+          </div>
         </div>
       </div>
       <div className="m-audit__meta">

@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { QuietTable } from '@/components/table/QuietTable';
 import { TableBox, TableSelect } from '@/components/table/TableBox';
-import { Icon } from '@/components/ui/Icon';
 import { getBrand, listBrandTrackingLinks, listCampaignDetails } from '@/lib/data';
 import { pageBrand } from '../_components/pageBrand';
 
@@ -29,36 +28,24 @@ export default async function Page() {
               Each link is a unique Amazon Attribution tag for one creator, campaign and placement.
             </p>
             <div className="m-toolbar">
-              <label className="a-select">
-                <span className="sr-only">Creator</span>
-                <TableSelect name="creator">
-                  <option value="">All creators</option>
-                  {[...new Set(links.rows.map((r) => r[links.head.indexOf('Creator')]))].sort().map((name) => (
-                    <option key={name}>{name}</option>
-                  ))}
-                </TableSelect>
-                <Icon name="i-chev" />
-              </label>
-              <label className="a-select">
-                <span className="sr-only">Campaign</span>
-                <TableSelect name="campaign">
-                  <option value="">Campaign</option>
-                  {campaigns.map((c) => (
-                    <option key={c.id}>{c.name}</option>
-                  ))}
-                </TableSelect>
-                <Icon name="i-chev" />
-              </label>
-              <label className="a-select">
-                <span className="sr-only">Placement</span>
-                <TableSelect name="placement">
-                  <option value="">Placement</option>
-                  <option>ManyChat</option>
-                  <option>Facebook bio button</option>
-                  <option>Link-in-bio</option>
-                </TableSelect>
-                <Icon name="i-chev" />
-              </label>
+              <TableSelect name="creator" label="Creator">
+                <option value="">All creators</option>
+                {[...new Set(links.rows.map((r) => r[links.head.indexOf('Creator')]))].sort().map((name) => (
+                  <option key={name}>{name}</option>
+                ))}
+              </TableSelect>
+              <TableSelect name="campaign" label="Campaign">
+                <option value="">Campaign</option>
+                {campaigns.map((c) => (
+                  <option key={c.id}>{c.name}</option>
+                ))}
+              </TableSelect>
+              <TableSelect name="placement" label="Placement">
+                <option value="">Placement</option>
+                <option>ManyChat</option>
+                <option>Facebook bio button</option>
+                <option>Link-in-bio</option>
+              </TableSelect>
             </div>
             <QuietTable
               data={links}

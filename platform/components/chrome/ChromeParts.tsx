@@ -68,7 +68,7 @@ export function Suggestions({ groups }: { groups: SuggestGroup[] }) {
         </p>,
         <ul className="m-search__list" key={g.label}>
           {g.items.map((i) => (
-            <li key={i.title}>
+            <li key={i.href + i.title}>
               <a className="m-search__item" href={i.href}>
                 <span>{i.title}</span>
                 <small>{i.sub}</small>

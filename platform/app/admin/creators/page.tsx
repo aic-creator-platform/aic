@@ -102,16 +102,12 @@ export default async function Page() {
                     <TableSearch className="a-input" placeholder="Search by name, handle or email" />
                   </label>
                   {selects.map(([name, values]) => (
-                    <label className="a-select" key={name}>
-                      <span className="sr-only">{name}</span>
-                      <TableSelect name={name}>
-                        <option value="">{name}</option>
-                        {values.map((v) => (
-                          <option key={v}>{v}</option>
-                        ))}
-                      </TableSelect>
-                      <Icon name="i-chev" />
-                    </label>
+                    <TableSelect key={name} name={name} label={name}>
+                      <option value="">{name}</option>
+                      {values.map((v) => (
+                        <option key={v}>{v}</option>
+                      ))}
+                    </TableSelect>
                   ))}
                 </div>
                 <ViewPanel id="cr-all">

@@ -12,6 +12,8 @@ import { send } from '@/lib/actions';
 import { markStatementsPaid } from '@/lib/actions/forms';
 import type { PayoutBatch, ReconMonth } from '@/lib/data/admin';
 import { monthOnly, moneyText } from '@/lib/format';
+import { Dropdown } from '@/components/ui/Dropdown';
+import { DatePicker } from '@/components/ui/DatePicker';
 
 export type PaidFields = { date: string; method: 'Bank transfer' | 'PayPal' | 'Wise'; reference: string };
 
@@ -102,35 +104,22 @@ export function PayDialog({
             <label className="a-field__label" htmlFor={uid + '-date'}>
               Paid date
             </label>
-            <input
-              className="a-input"
-              id={uid + '-date'}
-              type="date"
-              required
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-            />
+            <DatePicker id={uid + '-date'} value={date} onChange={setDate} />
           </div>
           <div className="a-field">
             <label className="a-field__label" htmlFor={uid + '-method'}>
               Method
             </label>
-            <span className="a-select -field">
-              <select
-                id={uid + '-method'}
-                value={method}
-                onChange={(e) => {
-                  const m = e.target.value as PaidFields['method'];
-                  setMethod(m);
-                  setReference(defaultRef(date, m));
-                }}
-              >
-                <option>Bank transfer</option>
-                <option>PayPal</option>
-                <option>Wise</option>
-              </select>
-              <Icon name="i-chev" />
-            </span>
+            <Dropdown
+              id={uid + '-method'}
+              value={method}
+              onChange={(v) => {
+                const m = v as PaidFields['method'];
+                setMethod(m);
+                setReference(defaultRef(date, m));
+              }}
+              options={['Bank transfer', 'PayPal', 'Wise'].map((m) => ({ value: m, label: m }))}
+            />
           </div>
           <div className="a-field">
             <label className="a-field__label" htmlFor={uid + '-ref'}>

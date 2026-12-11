@@ -142,16 +142,13 @@ function Select({
   className?: string;
 }) {
   return (
-    <span className={cx('a-select m-mediaBar__select', className)}>
-      <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}>
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-      <Icon name="i-chev" />
-    </span>
+    <Dropdown
+      className={cx('-pill m-mediaBar__select', className)}
+      label={label}
+      value={value}
+      onChange={onChange}
+      options={options}
+    />
   );
 }
 

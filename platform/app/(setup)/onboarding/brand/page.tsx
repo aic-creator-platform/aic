@@ -11,6 +11,7 @@ import { getBrandOnboarding, getBrandOnboardingForViewer } from '@/lib/data/invi
 import { listProfilesFor } from '@/lib/server/amazon/connect';
 import { activeBrandId, getViewer } from '@/lib/server/viewer';
 import { ROUTES } from '@/lib/routes';
+import { Dropdown } from '@/components/ui/Dropdown';
 
 /* The invite email's link carries ?t=<token>. Without a valid one the page says the link has expired. The account
    step sends the token back (hidden field), creates the account and signs the person in; the page then carries on
@@ -177,14 +178,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
                     <label className="a-field__label" htmlFor="bp-mkt">
                       Marketplace
                     </label>
-                    <span className="a-select -field">
-                      <select id="bp-mkt" name="marketplace">
-                        {inv.marketplaces.map((o) => (
-                          <option key={o}>{o}</option>
-                        ))}
-                      </select>
-                      <Icon name="i-chev" />
-                    </span>
+                    <Dropdown
+                      id="bp-mkt"
+                      name="marketplace"
+                      options={inv.marketplaces.map((o) => ({ value: o, label: o }))}
+                    />
                   </div>
                   {profiles.length > 0 ? (
                     <button className="a-button -primary -block" type="submit">

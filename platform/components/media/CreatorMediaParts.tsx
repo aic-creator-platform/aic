@@ -22,6 +22,7 @@ import {
 } from '@/lib/media';
 import type { TrackedAccount } from '@/lib/types';
 import { ViewsChart } from './ViewsChart';
+import { Dropdown } from '@/components/ui/Dropdown';
 
 const MAX = 4;
 
@@ -222,16 +223,13 @@ export function YourAccounts({
           Your accounts <span className="c-count">{accounts.length + ' connected'}</span>
         </h2>
         <div className="c-yours__tools">
-          <span className="a-select c-yours__by">
-            <select aria-label="Rank by" value={by} onChange={(e) => setBy(e.target.value as RankBy)}>
-              {RANK_BY.map((r) => (
-                <option key={r.value} value={r.value}>
-                  {'Rank by: ' + r.label}
-                </option>
-              ))}
-            </select>
-            <Icon name="i-chev" />
-          </span>
+          <Dropdown
+            className="-pill c-yours__by"
+            label="Rank by"
+            value={by}
+            onChange={(v) => setBy(v as RankBy)}
+            options={RANK_BY.map((r) => ({ value: r.value, label: 'Rank by: ' + r.label }))}
+          />
           <label className="c-yours__find">
             <Icon name="i-search" />
             <span className="sr-only">Find by name</span>

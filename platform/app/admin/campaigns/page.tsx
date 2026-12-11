@@ -11,6 +11,9 @@ import { listAllCampaigns, listBrands } from '@/lib/data';
 import { ROUTES } from '@/lib/routes';
 import { countBy, options } from '@/lib/tables';
 import { requireArea } from '@/lib/server/viewer';
+import { Dropdown } from '@/components/ui/Dropdown';
+import { DatePicker } from '@/components/ui/DatePicker';
+import { calendarToday } from '@/lib/range';
 
 const NO_RULES = {};
 
@@ -80,14 +83,13 @@ export default async function Page() {
                   <label className="a-field__label" htmlFor="cc-brand">
                     Brand
                   </label>
-                  <span className="a-select -field">
-                    <select id="cc-brand" name="brand" defaultValue={firstBrand}>
-                      {options(brands, 'Brand').map((b) => (
-                        <option key={b}>{b}</option>
-                      ))}
-                    </select>
-                    <Icon name="i-chev" />
-                  </span>
+                  <Dropdown
+                    id="cc-brand"
+                    name="brand"
+                    defaultValue={firstBrand}
+                    placeholder="Add a brand first"
+                    options={options(brands, 'Brand').map((b) => ({ value: b, label: b }))}
+                  />
                 </div>
                 <div className="a-field">
                   <label className="a-field__label" htmlFor="cc-name">
@@ -115,13 +117,13 @@ export default async function Page() {
                     <label className="a-field__label" htmlFor="cc-start">
                       Starts
                     </label>
-                    <input className="a-input" id="cc-start" name="starts" type="date" />
+                    <DatePicker id="cc-start" name="starts" defaultValue={calendarToday()} />
                   </div>
                   <div className="a-field">
                     <label className="a-field__label" htmlFor="cc-end">
                       Ends <span className="a-field__tag">Optional</span>
                     </label>
-                    <input className="a-input" id="cc-end" name="ends" type="date" />
+                    <DatePicker id="cc-end" name="ends" optional placeholder="No end date" />
                   </div>
                 </div>
               </div>

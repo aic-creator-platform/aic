@@ -11,6 +11,7 @@ import { send, submit } from '@/lib/actions';
 import { createInviteLink, listInviteLinksFor, revokeInviteLink } from '@/lib/actions/forms';
 import { MONTHS } from '@/lib/format';
 import type { InviteLink, PlacementKind } from '@/lib/types';
+import { Dropdown } from '@/components/ui/Dropdown';
 
 const noop = () => () => {};
 
@@ -104,31 +105,23 @@ export function InviteLinks({
           <label className="a-field__label" htmlFor={uid + 'exp'}>
             Expires
           </label>
-          <span className="a-select -field">
-            <select id={uid + 'exp'} value={expires} onChange={(e) => setExpires(e.target.value)}>
-              {expiry.map(([n, iso, label]) => (
-                <option key={iso} value={iso}>
-                  {'In ' + n + ' days, ' + label}
-                </option>
-              ))}
-            </select>
-            <Icon name="i-chev" />
-          </span>
+          <Dropdown
+            id={uid + 'exp'}
+            value={expires}
+            onChange={setExpires}
+            options={expiry.map(([n, iso, label]) => ({ value: iso, label: 'In ' + n + ' days, ' + label }))}
+          />
         </div>
         <div className="a-field m-inviteLinks__tpl">
           <label className="a-field__label" htmlFor={uid + 'tpl'}>
             Commission template
           </label>
-          <span className="a-select -field">
-            <select id={uid + 'tpl'} value={tpl} onChange={(e) => setTpl(Number(e.target.value))}>
-              {templates.map(([l], i) => (
-                <option key={l} value={i}>
-                  {l}
-                </option>
-              ))}
-            </select>
-            <Icon name="i-chev" />
-          </span>
+          <Dropdown
+            id={uid + 'tpl'}
+            value={String(tpl)}
+            onChange={(v) => setTpl(Number(v))}
+            options={templates.map(([l], i) => ({ value: String(i), label: l }))}
+          />
         </div>
         <button type="button" className="a-button -primary m-inviteLinks__create" onClick={create}>
           <Icon name="i-plus" />

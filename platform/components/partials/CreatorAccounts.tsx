@@ -16,6 +16,7 @@ import { Icon } from '@/components/ui/Icon';
 import { cx } from '@/lib/cx';
 import { groups } from '@/lib/format';
 import { compact } from '@/lib/media';
+import { META_STATUS } from '@/lib/meta-status';
 import { ROUTES } from '@/lib/routes';
 import type { AccountEvent, CreatorAccounts, CreatorLogin, TrackedAccount } from '@/lib/types';
 
@@ -33,22 +34,6 @@ const CHOICES: { platform: Platform; title: string; text: string }[] = [
     text: 'Sign in with Facebook. Adds every Page you manage, and the Instagram accounts linked to those Pages.',
   },
 ];
-
-/** what ?meta=<status> from the callback says, as a toast */
-const META_STATUS: Record<string, string> = {
-  connected: 'Connected. Your accounts are updating; figures show within a few minutes.',
-  'no-accounts':
-    "That login didn't give AIC any accounts to read. Instagram needs a Creator or Business account; Facebook needs a Page you manage.",
-  'missing-permissions':
-    'AIC needs to read your Pages and their posts. Connect again and leave every permission switched on.',
-  'account-taken': 'That account is already connected by another creator on AIC. Message the AIC team if it’s yours.',
-  unavailable: 'Connecting Instagram and Facebook isn’t open yet. Try again soon.',
-  denied: 'Nothing was connected. You can try again any time.',
-  expired: 'That took too long. Start again.',
-  busy: 'Too many tries. Wait a few minutes, then try again.',
-  failed: 'Instagram or Facebook didn’t finish the sign in. Try again.',
-  error: 'Something went wrong. Try again.',
-};
 
 export function AccountsScreen({ data }: { data: CreatorAccounts }) {
   const toast = useToast();

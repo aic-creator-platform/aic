@@ -169,13 +169,77 @@
     padding: 3.6rem 4rem;
   }
 }
-/* the sent and received steps */
+/* the sent and received steps: the message on the left, the application's progress on a card at the right, like
+   the form it replaces */
 .o-joinDone {
-  max-width: 60rem;
+  display: grid;
+  gap: 3.2rem;
   padding: 4rem 0;
 }
-.o-joinDone > .a-status {
+.o-joinDone__intro > .a-status {
   margin-bottom: 1.6rem;
+}
+.o-joinDone__card {
+  display: grid;
+  gap: 2.4rem;
+}
+.o-joinDone__cardTitle {
+  margin: 0;
+  color: var(--c-text);
+  font-size: var(--t-h4, 2rem);
+  font-weight: var(--w-strong);
+}
+.o-joinDone__steps {
+  margin: 0;
+}
+/* the steps are drawn for a dark card elsewhere; on this light card they take the card's own text colours */
+.o-joinDone__steps .m-checklist__item {
+  align-items: center;
+  color: var(--c-text-3);
+  font-size: var(--t-body);
+}
+.o-joinDone__steps .m-checklist__item.is-done,
+.o-joinDone__steps .m-checklist__item.is-now {
+  color: var(--c-text);
+}
+.o-joinDone__steps .m-checklist__tile {
+  background: var(--c-wash);
+  color: var(--c-text-3);
+}
+.o-joinDone__steps .m-checklist__item.is-done .m-checklist__tile {
+  background: var(--c-deep);
+  color: var(--c-on-deep);
+}
+.o-joinDone__next {
+  display: grid;
+  gap: 1.2rem;
+  margin: 0;
+  padding: 2.4rem 0 0;
+  border-top: 1px solid var(--c-line);
+  list-style: none;
+  color: var(--c-text-2);
+}
+.o-joinDone__next li {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+}
+.o-joinDone__note {
+  margin: 0;
+  color: var(--c-text-3);
+  font-size: var(--t-small);
+}
+@media (min-width: 1025px) {
+  .o-joinDone {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 52rem);
+    column-gap: 6.4rem;
+    align-items: center;
+    min-height: calc(100svh - 5.6rem - 12rem);
+    padding: 0;
+  }
+  .o-joinDone__card {
+    padding: 3.6rem 4rem;
+  }
 }
 .o-joinDone__check {
   max-width: 40rem;
@@ -197,7 +261,7 @@
   flex-wrap: wrap;
   gap: 0.8rem;
 }
-.m-pick {
+.m-picks .m-pick {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -216,7 +280,7 @@
 }
 /* the real input stays in the label for keyboards and screen readers, laid invisibly over the whole chip so any tap
    on the chip lands on it; the chip shows its state */
-.m-pick input {
+.m-picks .m-pick input {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -226,7 +290,7 @@
   opacity: 0;
   cursor: pointer;
 }
-.m-pick .a-svg {
+.m-picks .m-pick .a-svg {
   width: 1.6rem;
   height: 1.6rem;
   color: var(--c-text-3);
@@ -236,18 +300,18 @@
     background: var(--c-wash);
   }
 }
-.m-pick:has(input:checked) {
+.m-picks .m-pick:has(input:checked) {
   background: var(--c-deep);
   box-shadow: none;
   color: var(--c-on-deep);
 }
-.m-pick:has(input:checked) .a-svg {
+.m-picks .m-pick:has(input:checked) .a-svg {
   color: currentColor;
 }
-.m-pick:has(input:focus-visible) {
+.m-picks .m-pick:has(input:focus-visible) {
   outline: 2px solid var(--c-focus);
   outline-offset: 2px;
 }
-.m-pick:active {
+.m-picks .m-pick:active {
   transform: scale(0.97);
 }

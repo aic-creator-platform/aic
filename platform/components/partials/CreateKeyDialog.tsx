@@ -10,6 +10,7 @@ import { Icon } from '@/components/ui/Icon';
 import { fieldsOf, send } from '@/lib/actions';
 import { createApiKey } from '@/lib/actions/forms';
 import { copyText } from '@/lib/client/files';
+import { Dropdown } from '@/components/ui/Dropdown';
 
 export function CreateKeyDialog({ brands, brand }: { brands: string[]; brand: string }) {
   const toast = useToast();
@@ -79,14 +80,13 @@ export function CreateKeyDialog({ brands, brand }: { brands: string[]; brand: st
               <label className="a-field__label" htmlFor="ck-brand">
                 Brand
               </label>
-              <span className="a-select -field">
-                <select id="ck-brand" name="brand" defaultValue={brand}>
-                  {brands.map((b) => (
-                    <option key={b}>{b}</option>
-                  ))}
-                </select>
-                <Icon name="i-chev" />
-              </span>
+              <Dropdown
+                id="ck-brand"
+                name="brand"
+                defaultValue={brand || undefined}
+                placeholder="Add a brand first"
+                options={brands.map((b) => ({ value: b, label: b }))}
+              />
             </div>
             <div className="a-field">
               <label className="a-field__label" htmlFor="ck-name">

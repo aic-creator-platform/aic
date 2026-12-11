@@ -7,6 +7,7 @@ import { inviteUser } from '@/lib/actions/forms';
 import { firstBrandRef, getBrand, listBrands } from '@/lib/data';
 import { options } from '@/lib/tables';
 import { RoleFields } from './RoleFields';
+import { Dropdown } from '@/components/ui/Dropdown';
 
 const RULES = { email: { error: 'Enter an email we can reply to.' } };
 
@@ -46,11 +47,13 @@ export async function DialogInviteUser({ brandId }: { brandId?: string }) {
           </div>
           <RoleFields
             brandSelect={
-              <select id="iu-brand" name="brand" defaultValue={brand?.name}>
-                {brandNames.map((b) => (
-                  <option key={b}>{b}</option>
-                ))}
-              </select>
+              <Dropdown
+                id="iu-brand"
+                name="brand"
+                defaultValue={brand?.name}
+                placeholder="Add a brand first"
+                options={brandNames.map((b) => ({ value: b, label: b }))}
+              />
             }
           />
         </div>

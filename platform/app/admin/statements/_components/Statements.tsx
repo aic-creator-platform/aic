@@ -13,13 +13,13 @@ import {
   TableSelect,
   useTableBox,
 } from '@/components/table/TableBox';
-import { Icon } from '@/components/ui/Icon';
 import { useToast } from '@/components/providers/ToastProvider';
 import { PayDialog, usePay } from './Payouts';
 import { send } from '@/lib/actions';
 import { approveStatements, lockStatements } from '@/lib/actions/forms';
 import { useSearchParam } from '@/lib/hooks/useUrl';
 import type { StatementStatus } from '@/lib/types';
+import { Dropdown } from '@/components/ui/Dropdown';
 
 export const STATUSES: StatementStatus[] = ['Settling', 'Final', 'Approved', 'Locked', 'Paid'];
 
@@ -78,27 +78,19 @@ export function Statements({
   return (
     <>
       <div className="m-toolbar -flush">
-        <label className="a-select">
-          <span className="sr-only">Month</span>
-          <select value={month} onChange={(e) => setPicked(e.target.value)}>
-            {months.map((m) => (
-              <option value={m.month} key={m.month}>
-                {m.label}
-              </option>
-            ))}
-          </select>
-          <Icon name="i-chev" />
-        </label>
-        <label className="a-select">
-          <span className="sr-only">Brand</span>
-          <TableSelect name="brand">
-            <option value="">All brands</option>
-            {brands.map((b) => (
-              <option key={b}>{b}</option>
-            ))}
-          </TableSelect>
-          <Icon name="i-chev" />
-        </label>
+        <Dropdown
+          className="-pill"
+          label="Month"
+          value={month}
+          onChange={setPicked}
+          options={months.map((m) => ({ value: m.month, label: m.label }))}
+        />
+        <TableSelect name="brand" label="Brand">
+          <option value="">All brands</option>
+          {brands.map((b) => (
+            <option key={b}>{b}</option>
+          ))}
+        </TableSelect>
         {chips.map(({ month: m, counts }) => (
           <div className="m-chips" role="group" aria-label="Status" data-month-chips={m} hidden={m !== month} key={m}>
             {STATUSES.map((st) => (

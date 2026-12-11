@@ -18,6 +18,8 @@ import { saveCommissionRule } from '@/lib/actions/forms';
 import type { CommissionChange, CommissionDefault, CommissionSetup, Rates } from '@/lib/data/commissions';
 import { moneyText } from '@/lib/format';
 import { useSearchParam } from '@/lib/hooks/useUrl';
+import { Dropdown } from '@/components/ui/Dropdown';
+import { DatePicker } from '@/components/ui/DatePicker';
 
 type Key = keyof Rates;
 type Values = Record<Key, string>;
@@ -237,36 +239,28 @@ export function CommissionRules({ setup, initial, today }: { setup: CommissionSe
           <label className="a-field__label" htmlFor="cr-brand">
             Brand
           </label>
-          <span className="a-select">
-            <select
-              id="cr-brand"
-              value={brand}
-              onChange={(e) => {
-                setBrand(e.target.value);
-                setCampaign('');
-              }}
-            >
-              <option value="">All brands</option>
-              {brands.map((b) => (
-                <option key={b}>{b}</option>
-              ))}
-            </select>
-            <Icon name="i-chev" />
-          </span>
+          <Dropdown
+            id="cr-brand"
+            className="-pill"
+            value={brand}
+            onChange={(v) => {
+              setBrand(v);
+              setCampaign('');
+            }}
+            options={[{ value: '', label: 'All brands' }, ...brands.map((b) => ({ value: b, label: b }))]}
+          />
         </div>
         <div className="a-field -inline">
           <label className="a-field__label" htmlFor="cr-campaign">
             Campaign
           </label>
-          <span className="a-select">
-            <select id="cr-campaign" value={campaign} onChange={(e) => setCampaign(e.target.value)}>
-              <option value="">All campaigns</option>
-              {campaigns.map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
-            <Icon name="i-chev" />
-          </span>
+          <Dropdown
+            id="cr-campaign"
+            className="-pill"
+            value={campaign}
+            onChange={setCampaign}
+            options={[{ value: '', label: 'All campaigns' }, ...campaigns.map((c) => ({ value: c, label: c }))]}
+          />
         </div>
         <div className="a-field -inline m-crPick__search">
           <label className="a-field__label" htmlFor="cr-pick">
@@ -398,13 +392,7 @@ export function CommissionRules({ setup, initial, today }: { setup: CommissionSe
             <label className="a-field__label" htmlFor="cr-from">
               Effective from
             </label>
-            <input
-              className="a-input"
-              id="cr-from"
-              type="date"
-              value={effective}
-              onChange={(e) => setEffective(e.target.value)}
-            />
+            <DatePicker id="cr-from" value={effective} onChange={setEffective} />
           </div>
           <div className="m-crForm__acts">
             {creator && base && (override || dirty) && (

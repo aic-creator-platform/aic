@@ -155,16 +155,24 @@ export default function Page() {
             </StepView>
             {/* Application received (also what open applicants see after onboarding) */}
             <StepView step="received" className="o-joinDone">
-              <span className="a-status -settling">Pending review</span>
-              <h2 className="o-join__title" tabIndex={-1}>
-                Thanks, your application is in
-              </h2>
-              <p className="o-join__lead">
-                The AIC team reviews each application. Once you&apos;re approved, you can accept campaign invites and
-                get your links.
-              </p>
-              <div className="m-checklist o-joinDone__check">
-                <ol className="m-checklist__list" data-steps="">
+              <div className="o-joinDone__intro">
+                <span className="a-status -settling">Pending review</span>
+                <h2 className="o-join__title" tabIndex={-1}>
+                  Thanks, your application is in
+                </h2>
+                <p className="o-join__lead">
+                  The AIC team reviews each application. Once you&apos;re approved, you can accept campaign invites and
+                  get your links.
+                </p>
+                {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- plain anchor on purpose: every route loads in full (Home's load sequence runs from the head script) */}
+                <a className="a-link o-joinDone__back" href="/">
+                  Back to home
+                </a>
+              </div>
+              {/* the right half: where the application is, and what comes next (Varun, 11 Dec: it was empty) */}
+              <div className="o-join__card o-joinDone__card u-onLight">
+                <p className="o-joinDone__cardTitle">Your application</p>
+                <ol className="m-checklist__list o-joinDone__steps" data-steps="">
                   {CHECKLIST.map(([step, label]) => (
                     <StepItem key={step} step={step} className="m-checklist__item">
                       <span className="m-checklist__tile">
@@ -177,11 +185,18 @@ export default function Page() {
                     </StepItem>
                   ))}
                 </ol>
+                <ul className="o-joinDone__next">
+                  {NEXT.map(([icon, text]) => (
+                    <li key={text}>
+                      <span className="a-iconTile">
+                        <Icon name={icon} />
+                      </span>
+                      {text}
+                    </li>
+                  ))}
+                </ul>
+                <p className="o-joinDone__note">We&apos;ll email you as soon as it&apos;s reviewed.</p>
               </div>
-              {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- plain anchor on purpose: every route loads in full (Home's load sequence runs from the head script) */}
-              <a className="a-link o-joinDone__back" href="/">
-                Back to home
-              </a>
             </StepView>
           </Steps>
         </div>

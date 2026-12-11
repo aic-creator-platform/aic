@@ -8,6 +8,7 @@ import { createCreatorAccount, saveCreatorAccounts, saveCreatorPayout } from '@/
 import { getCreatorOnboarding, getCreatorOnboardingForViewer } from '@/lib/data/invites';
 import { listCreatorConnections } from '@/lib/data/journey';
 import { getViewer } from '@/lib/server/viewer';
+import { META_STATUS } from '@/lib/meta-status';
 import { ROUTES } from '@/lib/routes';
 import type { PlacementKind } from '@/lib/types';
 import { OnboardingLinks } from './_components/OnboardingLinks';
@@ -139,6 +140,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
                 <p className="o-auth__lead">
                   Connect the accounts you post from. Your followers then update on their own.
                 </p>
+                {/* back from Instagram or Facebook: say what happened, so a failed connect never looks like nothing */}
+                {sp.meta && META_STATUS[sp.meta] ? (
+                  <div className={'m-banner' + (sp.meta === 'connected' ? '' : ' -warn')} role="status">
+                    <Icon name="i-info" />
+                    <p className="m-banner__text">{META_STATUS[sp.meta]}</p>
+                  </div>
+                ) : null}
                 <StepForm className="o-auth__fields" next="placements" action={saveCreatorAccounts}>
                   <div className="a-field">
                     <label className="a-field__label" htmlFor="cp-name">
@@ -192,7 +200,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
                           <span>
                             <span className="m-placeTile__name">{name}</span>
                             <span className="m-placeTile__desc">{desc}</span>
-                            <span className="m-placeTile__rate">{inv.rates[value] + '%'}</span>
+                            <span className="m-placeTile__rate">{inv.rates[value] + '% commission on sales'}</span>
                           </span>
                           <input type="checkbox" name="placements" value={value} defaultChecked />
                         </label>

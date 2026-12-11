@@ -2,10 +2,10 @@
 /* AIC Creator Platform: creators ranked by views, link sales or sales per 1,000 views, each with their share of
    the views. Sales per 1,000 views needs 5,000 views to rank; under that it shows a dash and goes last. */
 import { useState } from 'react';
-import { Icon } from '@/components/ui/Icon';
 import { dollars, moneyText } from '@/lib/format';
 import { compact, type RankRow } from '@/lib/media';
 import { Avatar } from './MediaParts';
+import { Dropdown } from '@/components/ui/Dropdown';
 
 type By = 'views' | 'sales' | 'per1k';
 const BY: { value: By; label: string }[] = [
@@ -28,19 +28,18 @@ export function Ranking({ rows, range, showBrand }: { rows: RankRow[]; range: st
           Ranking
         </h2>
         <p className="m-postCal__sum">{rows.length} creators</p>
-        <label className="a-select m-rank__by">
+        <span className="m-rank__by">
           <span className="m-rank__byLabel" aria-hidden="true">
             Rank by
           </span>
-          <select aria-label="Rank by" value={by} onChange={(e) => setBy(e.target.value as By)}>
-            {BY.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-          <Icon name="i-chev" />
-        </label>
+          <Dropdown
+            className="-pill"
+            label="Rank by"
+            value={by}
+            onChange={(v) => setBy(v as By)}
+            options={BY.map((o) => ({ value: o.value, label: o.label }))}
+          />
+        </span>
       </div>
       <table className="m-rank__table">
         <thead>

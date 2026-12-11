@@ -9,6 +9,7 @@ import { addBrand } from '@/lib/actions/forms';
 import { listBrands } from '@/lib/data';
 import { ROUTES } from '@/lib/routes';
 import { requireArea } from '@/lib/server/viewer';
+import { Dropdown } from '@/components/ui/Dropdown';
 
 export const metadata: Metadata = {
   title: 'Brands: AIC Creator Platform',
@@ -79,12 +80,11 @@ export default async function Page() {
                   <label className="a-field__label" htmlFor="ab-market">
                     Marketplace
                   </label>
-                  <span className="a-select -field">
-                    <select id="ab-market" name="marketplace">
-                      <option>Amazon.com</option>
-                    </select>
-                    <Icon name="i-chev" />
-                  </span>
+                  <Dropdown
+                    id="ab-market"
+                    name="marketplace"
+                    options={[{ value: 'Amazon.com', label: 'Amazon.com' }]}
+                  />
                 </div>
                 <div className="a-field">
                   <label className="a-field__label" htmlFor="ab-user">
