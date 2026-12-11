@@ -3,7 +3,7 @@
    A campaign gets its Amazon aa_campaignid here, unique for the brand, so every creator link made later carries it. */
 import 'server-only';
 import { and, eq, sql } from 'drizzle-orm';
-import { brands, campaigns, users } from '@/db/schema';
+import { brands, campaigns, users, accessRequests } from '@/db/schema';
 import { slugify } from './applications';
 import { audit } from './audit';
 import { emitEvent } from './webhooks';
@@ -41,11 +41,11 @@ export function initialsOf(name: string): string {
 
 export async function addBrand(
   actor: Viewer,
-  v: { name: string; marketplace: string; userName?: string; userEmail: string },
-): Promise<void> {
+  v: { name: string; marketplace: string; userName?: string; userEmail: string; requestId?: string },
+): Promise<{ url: string; name: string }> {
   const marketplace = v.marketplace.toLowerCase();
   if (!MARKETPLACES.includes(marketplace)) throw new ActionError('Choose a marketplace Amazon Attribution supports.');
-  await db().transaction(async (tx) => {
+  return db().transaction(async (tx) => {
     const taken = await tx.select({ id: users.id }).from(users).where(eq(users.email, v.userEmail)).limit(1);
     if (taken.length)
       throw new ActionError(
@@ -82,6 +82,14 @@ export async function addBrand(
       tx,
       inviteEmail(v.userEmail, { who: actor.name, what: v.name + ' on AIC', url: inv.url, days: INVITE_DAYS }),
     );
+    // the access request this brand came from is done
+    if (v.requestId)
+      await tx
+        .update(accessRequests)
+        .set({ status: 'approved', handledBy: actor.userId, handledAt: new Date() })
+        .where(eq(accessRequests.id, v.requestId));
+    // the admin can send the same link themselves (the email only reaches addresses the mail service accepts)
+    return { url: inv.url, name: v.userName || v.userEmail };
   });
 }
 
@@ -155,5 +163,18 @@ export async function createCampaign(
       brandId: brand.id,
       after: { name: v.name, asin, startsOn: v.startsOn, endsOn: v.endsOn ?? null },
     });
+  });
+}
+
+/** an access request handled without adding a brand: contacted, or declined */
+export async function setAccessRequest(actor: Viewer, id: string, status: 'contacted' | 'declined'): Promise<void> {
+  await db().transaction(async (tx) => {
+    const done = await tx
+      .update(accessRequests)
+      .set({ status, handledBy: actor.userId, handledAt: new Date() })
+      .where(eq(accessRequests.id, id))
+      .returning({ id: accessRequests.id });
+    if (!done.length) throw new ActionError('That request no longer exists.', 'not-found');
+    await audit(tx, actor, { action: 'access_request.' + status, entityType: 'access_request', entityId: id });
   });
 }

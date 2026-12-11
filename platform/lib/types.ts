@@ -517,7 +517,7 @@ export interface AdminChromeData {
   brands: { name: string; href: string }[];
   /** every campaign, for the switcher's jump list (Lens pass) */
   campaigns: { name: string; brand: string; status: string; href: string }[];
-  counts: { brands: number; creators: number; applications: number; campaigns: number; links: number };
+  counts: { brands: number; creators: number; applications: number; requests?: number; campaigns: number; links: number };
   failedSyncs: number;
   syncedAgo: string;
   suggest: SuggestGroup[];

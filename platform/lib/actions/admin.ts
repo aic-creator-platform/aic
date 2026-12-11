@@ -58,7 +58,9 @@ export async function reviewApplication(f: Fields): Promise<Answer> {
 }
 
 /* ---- people ---- */
-export async function inviteUser(f: Fields): Promise<Answer> {
+export async function inviteUser(
+  f: Fields,
+): Promise<{ ok: true; url: string; name: string } | { ok: false; error: string }> {
   const schema = z.object({
     name: z.string().trim().max(120, 'That’s too long.').optional(),
     email: email('Enter an email we can reply to.'),
@@ -70,26 +72,49 @@ export async function inviteUser(f: Fields): Promise<Answer> {
     brand: z.string().trim().max(200).optional(),
   });
   return runAction('inviteUser', schema, f, async (v) => {
-    await team.inviteUser(await requireActor('admin'), { ...v, name: v.name || undefined });
+    return team.inviteUser(await requireActor('admin'), { ...v, name: v.name || undefined });
+  });
+}
+
+/** "Copy invite link" for someone invited who hasn't set up their account: a fresh link for the admin to send */
+export async function userInviteLink(
+  f: Fields,
+): Promise<{ ok: true; url: string; name: string } | { ok: false; error: string }> {
+  return runAction('userInviteLink', byId, f, async ({ id }) => {
+    const actor = await requireActor('admin');
+    await limit('invite-link:' + actor.userId, 30, 3600);
+    return team.reissueInvite(actor, id);
+  });
+}
+
+/** Decline (or mark contacted) a brand's access request */
+export async function setAccessRequest(f: Fields): Promise<Answer> {
+  const schema = z.object({ id: uuid, status: z.enum(['contacted', 'declined'], { error: 'Choose what to do.' }) });
+  return runAction('setAccessRequest', schema, f, async (v) => {
+    await records.setAccessRequest(await requireActor('admin'), v.id, v.status);
   });
 }
 
 /* ---- brands and campaigns ---- */
-export async function addBrand(f: Fields): Promise<Answer> {
+export async function addBrand(
+  f: Fields,
+): Promise<{ ok: true; url: string; name: string } | { ok: false; error: string }> {
   const schema = z.object({
     brand_name: text(120, 'Enter the brand’s name.'),
     marketplace: text(40, 'Choose a marketplace.'),
     brand_user_name: z.string().trim().max(120, 'That’s too long.').optional(),
     brand_user_email: email('Enter the brand user’s email.'),
+    request_id: z.union([z.literal(''), uuid]).optional(),
   });
-  return runAction('addBrand', schema, f, async (v) => {
-    await records.addBrand(await requireActor('admin'), {
+  return runAction('addBrand', schema, f, async (v) =>
+    records.addBrand(await requireActor('admin'), {
       name: v.brand_name,
       marketplace: v.marketplace,
       userName: v.brand_user_name || undefined,
       userEmail: v.brand_user_email,
-    });
-  });
+      requestId: v.request_id || undefined,
+    }),
+  );
 }
 
 export async function createCampaign(f: Fields): Promise<Answer> {

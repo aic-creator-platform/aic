@@ -37,6 +37,8 @@ import { useTableActive, useTableBox } from './TableBox';
 export type DataTableProps = TableSpec & {
   /** rows with this Status get a "Copy invite link" button (approved applications) */
   copyInvite?: string;
+  /** what the Id column holds: an application (Applications) or an invite (Users and roles) */
+  copyInviteKind?: 'application' | 'invite';
   data: TableData;
   /** creator name to their stock portrait (listFeaturedCreators) */
   portraits: Record<string, string>;
@@ -355,7 +357,7 @@ export function DataTable(props: DataTableProps) {
         {extra.head}
       </th>,
     );
-  if (spec.action)
+  if (spec.action || props.copyInvite)
     headCells.push(
       <th key="act" className="m-table__th -act" scope="col">
         <span className="sr-only">Actions</span>
@@ -511,19 +513,20 @@ export function DataTable(props: DataTableProps) {
   };
 
   const labelled = !!sheet || !!props.unit || cards.size > 0;
+  // an invited person without an account yet (approved application, or a pending invite): their setup link
+  const copyCell = (r: string[]): ReactNode => {
+    const statusAt = head.indexOf('Status');
+    const idAt = head.indexOf('Id');
+    return props.copyInvite && statusAt > -1 && idAt > -1 && r[statusAt].trim() === props.copyInvite ? (
+      <ApplicationLinkButton id={r[idAt]} name={r[cols[0].i]} kind={props.copyInviteKind} />
+    ) : null;
+  };
   const actionCell = (row: Row): ReactNode => {
     const a = spec.action;
-    if (!a) return null;
     const r = row.values;
+    if (!a) return copyCell(r);
     const show = !row.noAction && (a.col === null || a.values.includes(r[a.col].trim()));
-    if (!show) {
-      // an approved application: the setup link, for the admin to send
-      const statusAt = head.indexOf('Status');
-      const idAt = head.indexOf('Id');
-      return props.copyInvite && statusAt > -1 && idAt > -1 && r[statusAt].trim() === props.copyInvite ? (
-        <ApplicationLinkButton id={r[idAt]} name={r[cols[0].i]} />
-      ) : null;
-    }
+    if (!show) return copyCell(r);
     const who = <span className="sr-only">{' ' + r[cols[0].i]}</span>;
     if (a.href)
       return (
@@ -643,7 +646,7 @@ export function DataTable(props: DataTableProps) {
                           {pill(row.extra)}
                         </td>
                       )}
-                      {spec.action && <td className="-act">{actionCell(row)}</td>}
+                      {(spec.action || props.copyInvite) && <td className="-act">{actionCell(row)}</td>}
                     </>
                   )}
                 </TableRow>

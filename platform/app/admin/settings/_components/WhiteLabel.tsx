@@ -1,6 +1,7 @@
 'use client';
 /* AIC Creator Platform: white-label. The preview follows the fields as you type (the name, the short name in the
    tile, and the main and accent colours as --wl-main and --wl-accent). */
+import { ColourField } from '@/components/ui/ColourField';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { SaveButton } from '@/components/ui/SaveButton';
 import { saveWhiteLabel } from '@/lib/actions/forms';
@@ -52,19 +53,13 @@ export function WhiteLabel({ wl, figure }: { wl: PlatformSettings['whiteLabel'];
             <label className="a-field__label" htmlFor="wl-main">
               Main colour
             </label>
-            <span className="o-wl__colour">
-              <input type="color" id="wl-main" value={main ?? wl.main} onChange={(e) => setMain(e.target.value)} />
-              <span>{main ? main.toUpperCase() : wl.main}</span>
-            </span>
+            <ColourField id="wl-main" value={main ?? wl.main} onChange={setMain} />
           </div>
           <div className="a-field">
             <label className="a-field__label" htmlFor="wl-acc">
               Accent colour
             </label>
-            <span className="o-wl__colour">
-              <input type="color" id="wl-acc" value={accent ?? wl.accent} onChange={(e) => setAccent(e.target.value)} />
-              <span>{accent ? accent.toUpperCase() : wl.accent}</span>
-            </span>
+            <ColourField id="wl-acc" value={accent ?? wl.accent} onChange={setAccent} />
           </div>
         </div>
         <div className="m-card__actions">

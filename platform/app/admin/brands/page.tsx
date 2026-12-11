@@ -6,7 +6,7 @@ import { DialogOpen, Dialogs, ModalDialog } from '@/components/ui/Dialogs';
 import { CheckedForm, CheckedInput, FieldError, FormConfirm } from '@/components/ui/Form';
 import { Icon } from '@/components/ui/Icon';
 import { addBrand } from '@/lib/actions/forms';
-import { listBrands } from '@/lib/data';
+import { getAccessRequest, listBrands } from '@/lib/data';
 import { ROUTES } from '@/lib/routes';
 import { requireArea } from '@/lib/server/viewer';
 import { Dropdown } from '@/components/ui/Dropdown';
@@ -19,9 +19,11 @@ export const metadata: Metadata = {
 
 const RULES = { brand_user_email: { error: 'Enter an email we can reply to.' } };
 
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
   await requireArea('admin');
-  const brands = await listBrands();
+  // ?from=<request id>: Add a brand filled in from that access request (Access requests, Add brand)
+  const { from } = await searchParams;
+  const [brands, request] = await Promise.all([listBrands(), from ? getAccessRequest(from) : null]);
   /* each brand's name links to its page, by slug */
   const links = brands.rows
     .map((r) => r[brands.head.indexOf('Brand')] + '>' + ROUTES.adminBrands + '/' + r[brands.head.indexOf('Slug')])
@@ -74,7 +76,15 @@ export default async function Page() {
                   <label className="a-field__label" htmlFor="ab-name">
                     Brand name
                   </label>
-                  <input className="a-input" id="ab-name" name="brand_name" type="text" autoComplete="organization" />
+                  <input
+                    className="a-input"
+                    id="ab-name"
+                    name="brand_name"
+                    type="text"
+                    autoComplete="organization"
+                    defaultValue={request?.company ?? ''}
+                  />
+                  {request ? <input type="hidden" name="request_id" value={request.id} /> : null}
                 </div>
                 <div className="a-field">
                   <label className="a-field__label" htmlFor="ab-market">
@@ -90,7 +100,14 @@ export default async function Page() {
                   <label className="a-field__label" htmlFor="ab-user">
                     Brand user&apos;s name
                   </label>
-                  <input className="a-input" id="ab-user" name="brand_user_name" type="text" autoComplete="name" />
+                  <input
+                    className="a-input"
+                    id="ab-user"
+                    name="brand_user_name"
+                    type="text"
+                    autoComplete="name"
+                    defaultValue={request?.name ?? ''}
+                  />
                 </div>
                 <div className="a-field">
                   <label className="a-field__label" htmlFor="ab-email">
@@ -102,6 +119,7 @@ export default async function Page() {
                     name="brand_user_email"
                     type="email"
                     autoComplete="email"
+                    defaultValue={request?.email ?? ''}
                     aria-describedby="ab-email-err"
                   />
                   <FieldError name="brand_user_email" id="ab-email-err" />

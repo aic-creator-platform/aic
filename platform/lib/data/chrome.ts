@@ -66,6 +66,7 @@ export async function getAdminChrome(): Promise<AdminChromeData> {
         (select count(*)::int from brands where archived_at is null) as brands,
         (select count(*)::int from creators) as creators,
         (select count(*)::int from applications where status in ('new', 'under-review')) as applications,
+        (select count(*)::int from access_requests where status = 'new') as requests,
         (select count(*)::int from campaigns c join brands b on b.id = c.brand_id
           where c.status <> 'archived' and b.archived_at is null) as campaigns,
         (select count(*)::int from tracking_links) as links,
@@ -99,6 +100,7 @@ export async function getAdminChrome(): Promise<AdminChromeData> {
       brands: number;
       creators: number;
       applications: number;
+      requests: number;
       campaigns: number;
       links: number;
       failed: number;
@@ -156,6 +158,7 @@ export async function getAdminChrome(): Promise<AdminChromeData> {
       brands: c.brands,
       creators: c.creators,
       applications: c.applications,
+      requests: c.requests,
       campaigns: c.campaigns,
       links: c.links,
     },

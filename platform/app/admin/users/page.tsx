@@ -64,6 +64,8 @@ export default async function Page() {
                 label="Users"
                 avatar="initials"
                 filter="Role"
+                copyInvite="Invited"
+                copyInviteKind="invite"
                 cols="Name:person|Email:meta|Role:text|Brand:text|Last active:meta|Status:pill"
               />
               <StaticPager label={pageLabel(total)} />

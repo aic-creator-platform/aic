@@ -61,7 +61,7 @@ test('signed out: any role area goes to sign in, which comes back to the page as
   await expect(page).toHaveURL(/\/sign-in\?next=%2Fadmin%2Fusers$/);
   await page.locator('#si-email').fill('talia@aic.example');
   await page.locator('#si-pw').fill('aic-local-2026');
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.getByRole('button', { name: 'Sign in with email', exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/users$/);
   const cookies = await page.context().cookies();
   // a real session: one httpOnly cookie the page can't read, and no role cookie anyone could set
@@ -73,7 +73,7 @@ test('sign in ignores a ?next= the role may not open', async ({ page }) => {
   await page.goto('/sign-in?next=%2Fadmin%2Fusers');
   await page.locator('#si-email').fill('marcus.webb@mail.example');
   await page.locator('#si-pw').fill('aic-local-2026');
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.getByRole('button', { name: 'Sign in with email', exact: true }).click();
   await expect(page).toHaveURL(/\/creator$/);
 });
 
@@ -82,7 +82,7 @@ test('sign out ends the session', async ({ page, context }) => {
   await page.goto('/sign-in');
   await page.locator('#si-email').fill('joanna@haverlyskin.example');
   await page.locator('#si-pw').fill('aic-local-2026');
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.getByRole('button', { name: 'Sign in with email', exact: true }).click();
   await expect(page).toHaveURL(/\/brand$/);
   await page.goto('/sign-out');
   await expect(page).toHaveURL(/\/sign-in$/);

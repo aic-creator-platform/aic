@@ -65,7 +65,7 @@ export async function requestAccess(f: Fields): Promise<Answer> {
       await notifyAdmins(tx, {
         title: 'New access request',
         body: `${v.name}${v.company_name ? ', ' + v.company_name : ''} (${v.you_are}) asked for access. Reply to ${v.work_email}, then add them under Brands.`,
-        href: '/admin/brands#add-brand',
+        href: '/admin/requests',
       });
       await queueEmail(
         tx,

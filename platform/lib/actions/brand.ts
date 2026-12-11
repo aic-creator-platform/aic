@@ -87,14 +87,16 @@ export async function removeReportRecipient(f: Fields): Promise<Answer> {
 }
 
 /** A brand user invites a colleague to their own brand: a brand-user invite, emailed, audited. */
-export async function inviteTeammate(f: Fields): Promise<Answer> {
+export async function inviteTeammate(
+  f: Fields,
+): Promise<{ ok: true; url: string; name: string } | { ok: false; error: string }> {
   const schema = z.object({ name: optText(120), email: email('Enter their work email.') });
   return runAction('inviteTeammate', schema, f, async (input) => {
     const v = await requireActor('admin', 'brand');
     await limit('invite-teammate:' + v.userId, 10, 3600);
     const b = await ownBrand(v);
     const ip = await clientIp();
-    await db().transaction(async (tx) => {
+    return db().transaction(async (tx) => {
       const taken = await tx.select({ id: users.id }).from(users).where(eq(users.email, input.email)).limit(1);
       if (taken.length)
         throw new ActionError('That email already has an AIC account. Ask the AIC team to add them.', 'conflict');
@@ -118,6 +120,7 @@ export async function inviteTeammate(f: Fields): Promise<Answer> {
         ip,
       );
       await queueEmail(tx, inviteEmail(input.email, { who: v.name, what: b.name, url: inv.url, days: INVITE_DAYS }));
+      return { url: inv.url, name: input.name || input.email };
     });
   });
 }

@@ -20,7 +20,7 @@ import { ThemeSwitch } from '@/components/ui/ThemeSwitch';
 const SEARCH = 'Search brands, creators, campaigns and links';
 
 export function AdminChrome({ search, chrome }: { search: SearchIndex; chrome: AdminChromeData }) {
-  const tabs = adminTabs({ applications: chrome.counts.applications });
+  const tabs = adminTabs({ applications: chrome.counts.applications, requests: chrome.counts.requests });
   return (
     <>
       <Sprite />

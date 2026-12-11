@@ -11,7 +11,7 @@ test.describe('sign in', () => {
       await page.goto('/sign-in');
       await page.locator('#si-email').fill(email);
       await page.locator('#si-pw').fill('aic-local-2026');
-      await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+      await page.getByRole('button', { name: 'Sign in with email', exact: true }).click();
       await expect(page).toHaveURL(new RegExp(`${home}$`));
     });
   }

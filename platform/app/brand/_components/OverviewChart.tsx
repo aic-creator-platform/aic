@@ -4,6 +4,7 @@
    The last 14 days are dotted, the estimate dashed over a faint band (2b note 3). */
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { BAND_TIP, LineChart, dayAt } from '@/components/ui/LineChart';
+import { InfoTip } from '@/components/ui/InfoTip';
 import { Estimate, Money } from '@/components/ui/Money';
 import { cx } from '@/lib/cx';
 import { count, groups, moneyText, round10 } from '@/lib/format';
@@ -135,9 +136,12 @@ export function OverviewChart({
                     <i className="-dot" />
                     Still settling
                   </span>
-                  <span className="m-chartTile__key" title={BAND_TIP}>
+                  <span className="m-chartTile__key">
                     <i className="-proj" />
                     Projected
+                    <InfoTip label="Projected" align="end">
+                      {BAND_TIP}
+                    </InfoTip>
                   </span>
                 </>
               )}

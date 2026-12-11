@@ -1517,3 +1517,50 @@ export async function firstBrandRef(): Promise<string | null> {
   )) as unknown as { slug: string }[];
   return r?.slug ?? null;
 }
+
+const REQUEST_STATUS = { new: 'New', contacted: 'Contacted', approved: 'Brand added', declined: 'Declined' } as const;
+const REGISTRY = { enrolled: 'Enrolled', vendor: 'Vendor', 'not-yet': 'Not yet', 'not-sure': 'Not sure' } as const;
+
+export interface AccessRequestRow {
+  id: string;
+  name: string;
+  email: string;
+  company: string;
+  kind: 'Brand' | 'Agency';
+  registry: string;
+  requested: string;
+  status: (typeof REQUEST_STATUS)[keyof typeof REQUEST_STATUS];
+}
+
+/** Brands and agencies asking for access (the public Request access form), newest first. Admins only. */
+export async function listAccessRequests(): Promise<AccessRequestRow[]> {
+  await requireActor('admin');
+  const rows = (await db().execute(sql`
+    select id, name, work_email, coalesce(company_name, '') as company, kind, brand_registry, status, created_at
+    from access_requests order by created_at desc limit 500`)) as unknown as {
+    id: string;
+    name: string;
+    work_email: string;
+    company: string;
+    kind: 'brand' | 'agency';
+    brand_registry: keyof typeof REGISTRY;
+    status: keyof typeof REQUEST_STATUS;
+    created_at: Date | string;
+  }[];
+  return rows.map((r) => ({
+    id: r.id,
+    name: r.name,
+    email: r.work_email,
+    company: r.company,
+    kind: r.kind === 'agency' ? 'Agency' : 'Brand',
+    registry: REGISTRY[r.brand_registry] ?? r.brand_registry,
+    requested: shortDate(r.created_at),
+    status: REQUEST_STATUS[r.status],
+  }));
+}
+
+/** one request, to fill in Add brand from it */
+export async function getAccessRequest(id: string): Promise<AccessRequestRow | null> {
+  if (!isId(id)) return null;
+  return (await listAccessRequests()).find((r) => r.id === id) ?? null;
+}

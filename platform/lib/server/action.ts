@@ -23,6 +23,7 @@ const REFRESHES = new Set([
   'inviteCreators',
   'inviteUser',
   'inviteTeammate',
+  'setAccessRequest',
   'createInviteLink',
   'revokeInviteLink',
   'revokeApiKey',

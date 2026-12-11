@@ -1,7 +1,8 @@
 'use client';
 /* AIC Creator Platform: a one-person setup link for the admin to send themselves (the approval email can only reach
    addresses the mail service accepts). The link is shown with a Copy button. */
-import { useId } from 'react';
+import { useId, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import { useToast } from '@/components/providers/ToastProvider';
 import { Dialog, DialogClose, DialogX } from '@/components/ui/Dialog';
 import { copyText } from '@/lib/client/files';
@@ -22,7 +23,14 @@ export function InviteLinkDialog({
   const toast = useToast();
   // one per row, so each needs its own ids
   const ids = useId();
-  return (
+  // drawn at the page's top level: it often opens as the dialog that asked for it closes
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+  if (!mounted) return null;
+  return createPortal(
     <Dialog className="m-dialog m-inviteLink" aria-labelledby={ids + 't'} open={!!url} onClose={onClose}>
       <div className="m-dialog__head">
         <h2 className="m-dialog__title" id={ids + 't'}>
@@ -33,7 +41,9 @@ export function InviteLinkDialog({
       <div className="m-dialog__body">
         <p>
           {'Send this to ' + name + ' so they can set up their account. It works once and lasts 7 days.'}
-          {replaced ? ' Links sent to them before have stopped working.' : ' We’ve also emailed it to them.'}
+          {replaced
+            ? ' Links sent to them before have stopped working.'
+            : ' We’ve also emailed it, though email only reaches addresses the mail service accepts for now.'}
         </p>
         <div className="a-field">
           <label className="a-field__label" htmlFor={ids + 'u'}>
@@ -54,6 +64,7 @@ export function InviteLinkDialog({
           Copy invite link
         </button>
       </div>
-    </Dialog>
+    </Dialog>,
+    document.body,
   );
 }

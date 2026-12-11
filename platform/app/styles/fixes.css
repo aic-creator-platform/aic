@@ -233,3 +233,203 @@
 .m-syncNotice .a-live {
   flex: none;
 }
+
+/* access requests: the who cell (name over email) and the row's buttons */
+.m-table__who {
+  display: grid;
+  color: var(--c-text);
+}
+.m-table__who small {
+  font-size: var(--t-meta);
+}
+.m-reqActs {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: 0.8rem;
+  white-space: nowrap;
+}
+.t-adminRequests .m-table__t td.-act {
+  width: 1%;
+}
+
+/* ==== No browser-default controls (Varun, 11 Dec): checkboxes, radios, search boxes and scrollbars in the site's
+   own look ==== */
+/* checkboxes: a rounded box, filled with the deep colour and a white tick when on. Switches and the invisible
+   inputs inside chips and tiles keep their own styles. */
+input[type='checkbox']:not([role='switch']) {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.8rem;
+  height: 1.8rem;
+  margin: 0;
+  border-radius: 0.5rem;
+  box-shadow: inset 0 0 0 1.5px var(--c-field);
+  background: var(--c-surface);
+  cursor: pointer;
+  transition:
+    background-color var(--d-toggle) var(--ease-snap),
+    box-shadow var(--d-toggle) var(--ease-snap);
+}
+input[type='checkbox']:not([role='switch'])::after {
+  content: '';
+  width: 1.1rem;
+  height: 1.1rem;
+  background: var(--c-on-deep);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.2 6.3 4.8 8.8 9.8 3.4' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.2 6.3 4.8 8.8 9.8 3.4' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  transform: scale(0);
+  transition: transform var(--d-toggle) var(--ease-snap);
+}
+input[type='checkbox']:not([role='switch']):checked {
+  background: var(--c-deep);
+  box-shadow: none;
+}
+input[type='checkbox']:not([role='switch']):checked::after {
+  transform: scale(1);
+}
+/* "some rows picked" on a select-all box: a bar instead of a tick */
+input[type='checkbox']:not([role='switch']):indeterminate {
+  background: var(--c-deep);
+  box-shadow: none;
+}
+input[type='checkbox']:not([role='switch']):indeterminate::after {
+  height: 0.2rem;
+  border-radius: 1px;
+  -webkit-mask: none;
+  mask: none;
+  transform: scale(1);
+}
+input[type='checkbox']:not([role='switch']):focus-visible,
+input[type='radio']:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+}
+/* radios: a ring, with a filled centre when chosen */
+input[type='radio'] {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.8rem;
+  height: 1.8rem;
+  margin: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--c-field);
+  background: var(--c-surface);
+  cursor: pointer;
+}
+input[type='radio']::after {
+  content: '';
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: var(--c-on-deep);
+  transform: scale(0);
+  transition: transform var(--d-toggle) var(--ease-snap);
+}
+input[type='radio']:checked {
+  background: var(--c-deep);
+  box-shadow: none;
+}
+input[type='radio']:checked::after {
+  transform: scale(1);
+}
+/* search boxes: no browser clear button or decorations */
+input[type='search']::-webkit-search-cancel-button,
+input[type='search']::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+/* scrollbars: thin, in the page's own colours */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--c-field) transparent;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  border-radius: 8px;
+  background: var(--c-field);
+}
+
+/* the colour field (components/ui/ColourField.tsx) */
+.a-colour {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  height: 4.4rem;
+  padding: 0 0.6rem;
+  border-radius: var(--r-sm);
+  box-shadow: inset 0 0 0 1px var(--c-field);
+  color: var(--c-text-2);
+}
+.a-colour__swatch {
+  width: 3.2rem;
+  height: 3.2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.6rem;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+  cursor: pointer;
+}
+.a-colour__swatch:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+}
+.a-colour__hex {
+  font-variant-numeric: tabular-nums;
+}
+.a-colour__panel {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 0.6rem);
+  left: 0;
+  display: grid;
+  gap: 1.2rem;
+  width: 23.2rem;
+  padding: 1.4rem;
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  box-shadow: var(--sh-pop);
+}
+.a-colour__grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.8rem;
+}
+.a-colour__chip {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 0.6rem;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+  cursor: pointer;
+}
+.a-colour__chip[aria-pressed='true'] {
+  outline: 2px solid var(--c-text);
+  outline-offset: 2px;
+}
+.a-colour__custom {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--c-text-2);
+  font-size: var(--t-small);
+}
+.a-colour__custom .a-input {
+  height: 3.6rem;
+  text-transform: uppercase;
+}

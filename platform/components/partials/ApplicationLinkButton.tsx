@@ -1,12 +1,22 @@
 'use client';
-/* AIC Creator Platform: "Copy invite link" on an approved application that has no account yet. */
+/* AIC Creator Platform: "Copy invite link" on an approved application, or on someone invited (Users and roles), who has
+   no account yet: a fresh link for the admin to send. */
 import { useState } from 'react';
 import { InviteLinkDialog } from '@/components/partials/InviteLinkDialog';
 import { useToast } from '@/components/providers/ToastProvider';
 import { send } from '@/lib/actions';
-import { applicationLink } from '@/lib/actions/forms';
+import { applicationLink, userInviteLink } from '@/lib/actions/forms';
 
-export function ApplicationLinkButton({ id, name }: { id: string; name: string }) {
+export function ApplicationLinkButton({
+  id,
+  name,
+  kind = 'application',
+}: {
+  id: string;
+  name: string;
+  /** an approved application's id, or a pending invite's (Users and roles) */
+  kind?: 'application' | 'invite';
+}) {
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [url, setUrl] = useState<string | null>(null);
@@ -18,7 +28,7 @@ export function ApplicationLinkButton({ id, name }: { id: string; name: string }
         disabled={busy}
         onClick={async () => {
           setBusy(true);
-          const answer = await send(applicationLink, { id });
+          const answer = await send(kind === 'invite' ? userInviteLink : applicationLink, { id });
           setBusy(false);
           if (!answer.ok) toast(answer.error);
           else if ('url' in answer) setUrl(answer.url as string);

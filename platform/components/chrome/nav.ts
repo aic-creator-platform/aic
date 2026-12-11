@@ -6,10 +6,19 @@ import { ROUTES as R } from '@/lib/routes';
 export type SubTab = { href: string; label: string; count?: number | string | null };
 export type SectionTab = { href: string; label: string; icon: string; match: string[]; sub?: SubTab[] };
 
-export function adminTabs(counts: { applications: number }): SectionTab[] {
+export function adminTabs(counts: { applications: number; requests?: number }): SectionTab[] {
   return [
     { href: R.admin, label: 'Overview', icon: 'i-home', match: [R.admin] },
-    { href: R.adminBrands, label: 'Brands', icon: 'i-store', match: [R.adminBrands] },
+    {
+      href: R.adminBrands,
+      label: 'Brands',
+      icon: 'i-store',
+      match: [R.adminBrands, R.adminRequests],
+      sub: [
+        { href: R.adminBrands, label: 'All brands' },
+        { href: R.adminRequests, label: 'Access requests', count: counts.requests || null },
+      ],
+    },
     {
       href: R.adminCreators,
       label: 'Creators',

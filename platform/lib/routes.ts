@@ -26,6 +26,7 @@ export const ROUTES = {
   adminCreators: '/admin/creators',
   adminCreator: '/admin/creators/' + STANDIN.creatorId,
   adminApplications: '/admin/applications',
+  adminRequests: '/admin/requests',
   adminCampaigns: '/admin/campaigns',
   adminLinks: '/admin/links',
   adminCommissions: '/admin/commissions',
