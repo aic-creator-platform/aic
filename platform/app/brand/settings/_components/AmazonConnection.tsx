@@ -37,6 +37,12 @@ function resultText(result: string, brand: string): string | null {
         brand +
         "'s ads."
       );
+    case 'advertiser-taken':
+      return (
+        'That Amazon advertiser is already connected to another brand on AIC. Connect the Amazon account that runs ' +
+        brand +
+        '.'
+      );
     case 'denied':
       return 'Amazon Ads was not connected: access was declined on Amazon’s page.';
     case 'expired':

@@ -8,24 +8,33 @@ import { getAuth } from '@/lib/server/auth';
 
 export const dynamic = 'force-dynamic';
 
-async function signOutNow(): Promise<Response> {
+/** ?next=: a path on this site to come back to after signing in again (an invite page); anything else is dropped */
+function nextOf(request: Request): string | null {
+  const next = new URL(request.url).searchParams.get('next');
+  if (!next || !next.startsWith('/') || next.startsWith('//') || /[\u0000-\u001f\u007f\\]/.test(next)) return null;
+  return next;
+}
+
+async function signOutNow(next: string | null): Promise<Response> {
   const res = await getAuth().api.signOut({ headers: await headers(), asResponse: true });
-  const out = new Response(null, { status: 303, headers: { Location: '/sign-in', 'Cache-Control': 'no-store' } });
+  const to = '/sign-in' + (next ? '?next=' + encodeURIComponent(next) : '');
+  const out = new Response(null, { status: 303, headers: { Location: to, 'Cache-Control': 'no-store' } });
   for (const c of res.headers.getSetCookie()) out.headers.append('Set-Cookie', c);
   return out;
 }
 
 export async function GET(request: Request) {
   const site = request.headers.get('sec-fetch-site');
-  if (site === null || site === 'same-origin' || site === 'none') return signOutNow();
+  const next = nextOf(request);
+  if (site === null || site === 'same-origin' || site === 'none') return signOutNow(next);
   const html = `<!doctype html><meta charset="utf-8"><title>Sign out</title><meta name="robots" content="noindex">
 <body style="font-family:Arial,sans-serif;display:grid;place-items:center;min-height:90vh;background:#0e1747;color:#fff">
-<form method="post" action="/sign-out"><p>Sign out of AIC?</p><button style="padding:10px 18px;border-radius:999px;border:0;background:#1093ff;color:#060a1f;font-weight:600">Sign out</button></form>`;
+<form method="post" action="/sign-out${next ? '?next=' + encodeURIComponent(next) : ''}"><p>Sign out of AIC?</p><button style="padding:10px 18px;border-radius:999px;border:0;background:#1093ff;color:#060a1f;font-weight:600">Sign out</button></form>`;
   return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
 }
 
 export async function POST(request: Request) {
   const site = request.headers.get('sec-fetch-site');
   if (site !== null && site !== 'same-origin') return new Response('Forbidden', { status: 403 });
-  return signOutNow();
+  return signOutNow(nextOf(request));
 }

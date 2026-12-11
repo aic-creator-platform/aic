@@ -44,7 +44,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
           { param: 'step', value: '2', step: 'connect' },
           { param: 'amazon', value: 'choose-profile', step: 'profile' },
           { param: 'amazon', value: 'connected', step: 'connected' },
-          ...['no-profile', 'denied', 'expired', 'failed', 'error', 'busy'].map((value) => ({
+          ...['no-profile', 'advertiser-taken', 'denied', 'expired', 'failed', 'error', 'busy'].map((value) => ({
             param: 'amazon',
             value,
             step: 'connect',

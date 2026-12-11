@@ -42,7 +42,7 @@ export default async function Page() {
               <QuietTable
                 data={reportSettings}
                 label="Email reports by brand"
-                action="Edit>/admin/users"
+                action="Edit>/view-brand?to=reports&brand={Slug}"
                 cols="Brand:lead|Weekly:toggle|Monthly:toggle|Recipients:meta"
               />
             </section>

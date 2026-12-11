@@ -72,7 +72,7 @@ describe.skipIf(!hasDb)('connecting Amazon Ads', () => {
     ).rejects.toBeInstanceOf(ActionError);
   });
 
-  it('lets an admin connect any brand, and sends them back to that brand’s page', async () => {
+  it('lets an admin connect any brand, and sends them back to that brand’s settings', async () => {
     const b = await makeBrand(db);
     const admin = {
       userId: await makeUser(db, 'admin'),
@@ -82,7 +82,8 @@ describe.skipIf(!hasDb)('connecting Amazon Ads', () => {
     };
     await startConnect(admin, b.id, 'settings', { client: mock });
     expect(await completeConnect(admin, b.id, 'mock-' + 'a'.repeat(24), { client: mock })).toBe('connected');
-    expect(await returnPath(admin, b.id, 'settings')).toBe('/admin/brands/' + b.slug);
+    // admins come back to the brand's own Settings (opened as admin), which shows the result and the profile picker
+    expect(await returnPath(admin, b.id, 'settings')).toBe('/brand/settings?as=admin');
     expect(await returnPath({ role: 'brand' }, b.id, 'settings')).toBe('/brand/settings');
     expect(await returnPath({ role: 'brand' }, b.id, 'onboarding')).toBe('/onboarding/brand');
   });

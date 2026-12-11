@@ -64,8 +64,8 @@ export async function requestAccess(f: Fields): Promise<Answer> {
       await audit(tx, null, { action: 'access_request.create', entityType: 'access_request', entityId: row.id });
       await notifyAdmins(tx, {
         title: 'New access request',
-        body: `${v.company_name ?? v.name} (${v.you_are}) asked for access.`,
-        href: '/admin/brands',
+        body: `${v.name}${v.company_name ? ', ' + v.company_name : ''} (${v.you_are}) asked for access. Reply to ${v.work_email}, then add them under Brands.`,
+        href: '/admin/brands#add-brand',
       });
       await queueEmail(
         tx,

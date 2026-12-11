@@ -10,6 +10,7 @@ import { db } from './db';
 import { noticeEmail } from './email';
 import { createInvite, INVITE_DAYS } from './invites';
 import { queueEmail } from './notify';
+import { env } from './env';
 import { ActionError, type Viewer } from './viewer';
 
 export function slugify(v: string): string {
@@ -79,10 +80,15 @@ export async function approveApplication(actor: Viewer, id: string): Promise<{ n
     if (creator.userId) {
       await queueEmail(
         tx,
-        noticeEmail(app.email, 'You’re approved on AIC', [
-          `Good news, ${app.fullName}: your application is approved.`,
-          'Sign in to accept campaign invites and get your links.',
-        ]),
+        noticeEmail(
+          app.email,
+          'You’re approved on AIC',
+          [
+            `Good news, ${app.fullName}: your application is approved.`,
+            'Sign in to accept campaign invites and get your links.',
+          ],
+          { label: 'Sign in', href: env().APP_URL + '/sign-in' },
+        ),
       );
     } else {
       const inv = await createInvite(tx, {

@@ -42,11 +42,9 @@ export async function returnPath(
   to: ReturnTo | undefined,
 ): Promise<string> {
   if (to === 'onboarding') return '/onboarding/brand';
-  if (v.role === 'admin') {
-    if (!brandId) return '/admin/sync';
-    const [b] = await db().select({ slug: brands.slug }).from(brands).where(eq(brands.id, brandId)).limit(1);
-    return b ? '/admin/brands/' + encodeURIComponent(b.slug) : '/admin/sync';
-  }
+  // admins connect from the brand's own Settings (opened through View as brand), which shows the result and the
+  // profile picker; the admin brand pages don't
+  if (v.role === 'admin') return brandId ? '/brand/settings?as=admin' : '/admin/sync';
   return '/brand/settings';
 }
 

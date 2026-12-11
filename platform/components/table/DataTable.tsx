@@ -527,7 +527,11 @@ export function DataTable(props: DataTableProps) {
     const who = <span className="sr-only">{' ' + r[cols[0].i]}</span>;
     if (a.href)
       return (
-        <a className="a-button -secondary m-table__act" href={a.href}>
+        <a
+          className="a-button -secondary m-table__act"
+          // {Column} in the link takes the row's value for that column (a brand's slug, say)
+          href={a.href.replace(/\{([A-Za-z ]+)\}/g, (_, c: string) => encodeURIComponent(r[head.indexOf(c)] ?? ''))}
+        >
           {a.label}
           {who}
         </a>

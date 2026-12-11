@@ -28,7 +28,17 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** the ?amazon= answers the Amazon callback sends back (amazon.md); anything else is ignored */
-const AMAZON_RESULTS = ['connected', 'choose-profile', 'no-profile', 'denied', 'expired', 'failed', 'error', 'busy'];
+const AMAZON_RESULTS = [
+  'connected',
+  'choose-profile',
+  'no-profile',
+  'advertiser-taken',
+  'denied',
+  'expired',
+  'failed',
+  'error',
+  'busy',
+];
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ amazon?: string | string[] }> }) {
   const brandId = await pageBrand('/brand/settings');

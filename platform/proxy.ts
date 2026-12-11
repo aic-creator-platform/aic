@@ -18,7 +18,10 @@ export function proxy(request: NextRequest) {
     to.searchParams.set('next', pathname + search);
     return NextResponse.redirect(to);
   }
-  return NextResponse.next();
+  // pass the path on, so a page that sends someone to sign in (an expired session) can bring them back to it
+  const h = new Headers(request.headers);
+  h.set('x-aic-path', pathname + search);
+  return NextResponse.next({ request: { headers: h } });
 }
 
 export const config = {

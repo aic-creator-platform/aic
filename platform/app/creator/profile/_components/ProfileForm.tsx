@@ -131,13 +131,14 @@ export function ProfileForm({
           Password
         </h2>
         <div className="o-profile__fields">
-          <a className="a-button -secondary" href="/reset-password">
+          {/* a reset link to their own email: the reset page needs the link's code, so it can't be opened directly */}
+          <a className="a-button -secondary" href="/forgot-password">
             Change password
           </a>
         </div>
       </section>
       <div className="o-profile__acts">
-        <a className="a-button -secondary" href="/sign-in">
+        <a className="a-button -secondary" href="/sign-out">
           Sign out
         </a>
         <button className="a-button -primary" type="button" onClick={save}>

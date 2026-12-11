@@ -79,7 +79,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               <span className={'a-status -' + conn.tone}>{conn.status}</span>
               <span className="o-pageHead__meta">{brand.marketplaceLabel}</span>
               <div className="o-pageHead__actions">
-                <a className="a-button -secondary" href={ROUTES.brand + '?as=admin'}>
+                <a className="a-button -secondary" href={'/view-brand?brand=' + encodeURIComponent(ref.slug)}>
                   View as brand
                 </a>
                 <DialogOpen dialog="invite-user" className="a-button -primary">
@@ -172,7 +172,10 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                     <button className="a-button -secondary -sm" type="button" disabled>
                       Previous
                     </button>
-                    <a className="a-button -secondary -sm" href={ROUTES.brandCreators + '?page=2&as=admin'}>
+                    <a
+                      className="a-button -secondary -sm"
+                      href={'/view-brand?brand=' + encodeURIComponent(ref.slug) + '&to=creators'}
+                    >
                       Next
                     </a>
                   </span>

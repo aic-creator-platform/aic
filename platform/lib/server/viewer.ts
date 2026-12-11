@@ -97,7 +97,11 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
 /** For layouts and pages: the viewer, or a redirect (to sign in, or to their own area with the denied toast). */
 export async function requireArea(area: Role, path?: string): Promise<Viewer> {
   const v = await getViewer();
-  if (!v) redirect('/sign-in' + (path ? '?next=' + encodeURIComponent(path) : ''));
+  if (!v) {
+    // the page asked for (proxy.ts passes it on), so signing in comes back to it
+    const asked = path ?? (await headers()).get('x-aic-path') ?? undefined;
+    redirect('/sign-in' + (asked ? '?next=' + encodeURIComponent(asked) : ''));
+  }
   if (!mayOpen(v.role, area)) redirect(HOME[v.role] + '?denied=1&for=' + area);
   return v;
 }

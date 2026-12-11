@@ -12,6 +12,19 @@ import { landingFor } from '@/lib/auth';
 import { EMAIL } from '@/lib/hooks/useFormCheck';
 import { useSearchParam } from '@/lib/hooks/useUrl';
 
+/** what each ?error= from Google or Discord means for the person (codes from Better Auth) */
+const OAUTH_ERRORS: Record<string, string> = {
+  'no-account':
+    'There’s no AIC account for that email. Use the email your invite went to, or sign in with your password.',
+  access_denied: 'Sign in was cancelled. Try again, or use your password.',
+  account_not_linked:
+    'That account’s email isn’t verified, so it can’t be used to sign in. Verify it there, or use your password.',
+  email_doesn_t_match: 'That account uses a different email from your AIC account. Use your password.',
+  state_mismatch: 'That sign in took too long or was opened twice. Try again.',
+  state_not_found: 'That sign in took too long or was opened twice. Try again.',
+  invalid_callback_request: 'That sign in took too long or was opened twice. Try again.',
+};
+
 const MISMATCH = "That email and password don't match. Try again, or reset your password.";
 
 export function SignInForm() {
@@ -33,7 +46,12 @@ export function SignInForm() {
     const res = await fetch('/api/auth/sign-in/social', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ provider, callbackURL: next || '/', errorCallbackURL: '/sign-in?error=no-account' }),
+      // back through /signed-in, which sends each person to their own area (or the page they asked for)
+      body: JSON.stringify({
+        provider,
+        callbackURL: '/signed-in' + (next ? '?next=' + encodeURIComponent(next) : ''),
+        errorCallbackURL: '/sign-in?' + (next ? 'next=' + encodeURIComponent(next) + '&' : '') + 'error=no-account',
+      }),
     });
     const body = (await res.json().catch(() => null)) as { url?: string } | null;
     if (res.ok && body?.url) window.location.assign(body.url);
@@ -91,10 +109,7 @@ export function SignInForm() {
         <PasswordInput id="si-pw" name="password" autoComplete="current-password" required aria-describedby="si-err" />
       </div>
       <p className="m-formStatus -fail" id="si-err" role="alert">
-        {error ||
-          (oauthError
-            ? 'There’s no AIC account for that email. Use the email your invite went to, or sign in with your password.'
-            : '')}
+        {error || (oauthError ? (OAUTH_ERRORS[oauthError] ?? OAUTH_ERRORS['no-account']) : '')}
       </p>
       <button className="a-button -primary -block" type="submit">
         Sign in

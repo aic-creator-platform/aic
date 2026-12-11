@@ -1,4 +1,7 @@
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
+import { landingFor } from '@/lib/auth';
+import { getViewer } from '@/lib/server/viewer';
 import { SignInForm } from './_components/SignInForm';
 import { AuthBackdrop } from '@/components/partials/AuthBackdrop';
 
@@ -7,7 +10,10 @@ export const metadata: Metadata = {
   description: 'Sign in to AIC as an admin, brand or creator.',
 };
 
-export default function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  // already signed in: straight to their own area (or the page they were sent here from)
+  const v = await getViewer();
+  if (v) redirect(landingFor(v.role, (await searchParams).next));
   return (
     <main className="o-appMain -bare" id="main" tabIndex={-1}>
       <div className="t-auth u-onNavy">

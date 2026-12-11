@@ -136,7 +136,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
                     </a>
                   )}
                   {mode === 'other-account' && (
-                    <a className="a-button -primary" href="/sign-out">
+                    <a className="a-button -primary" href={'/sign-out?next=' + encodeURIComponent(back)}>
                       Sign out to accept
                     </a>
                   )}

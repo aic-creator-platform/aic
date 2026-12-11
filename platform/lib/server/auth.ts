@@ -44,6 +44,9 @@ function build() {
     basePath: '/api/auth',
     secret: e.BETTER_AUTH_SECRET,
     trustedOrigins: [e.APP_URL],
+    // a failed Google or Discord sign-in (back button, an expired or mixed-up attempt) comes back to our sign-in page
+    // with ?error=, never to Better Auth's own error page
+    onAPIError: { errorURL: '/sign-in' },
     telemetry: { enabled: false },
     disabledPaths: [
       '/sign-up/email',
