@@ -8828,6 +8828,51 @@ body:has(.t-invite) {
   line-height: 3rem;
   text-wrap: pretty;
 }
+.o-legal__meta {
+  padding-bottom: 2.4rem;
+  border-bottom: 1px solid var(--c-line);
+  color: var(--c-text-2);
+}
+.o-legal p.o-legal__meta {
+  margin-top: 1.6rem;
+  font-size: 1.6rem;
+  line-height: 2.6rem;
+}
+.o-legal h2[id] {
+  scroll-margin-top: calc(var(--nav-h, 5.6rem) + 2.4rem);
+}
+.o-legal h3 {
+  margin-top: 2.8rem;
+  font-size: 1.8rem;
+  font-weight: var(--w-mid);
+  line-height: 2.8rem;
+}
+.o-legal ul,
+.o-legal ol {
+  margin-top: 1.2rem;
+  padding-left: 2.4rem;
+}
+.o-legal ul {
+  list-style: disc;
+}
+.o-legal ol {
+  list-style: decimal;
+}
+.o-legal li {
+  padding-left: 0.4rem;
+  font-size: 1.8rem;
+  line-height: 3rem;
+  text-wrap: pretty;
+}
+.o-legal li + li {
+  margin-top: 0.4rem;
+}
+.o-legal li::marker {
+  color: var(--c-text-2);
+}
+.o-legal strong {
+  font-weight: var(--w-mid);
+}
 @media (min-width: 1025px) {
   .o-legal {
     margin-top: calc(var(--nav-h) + 4.8rem);
