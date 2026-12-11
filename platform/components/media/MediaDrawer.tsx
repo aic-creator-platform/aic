@@ -40,7 +40,10 @@ export function MediaDrawer({
         ['Comments', groups(Math.round(views * p.commentRate))],
         ['Shares', groups(Math.round(views * p.shareRate))],
         ['Saves', groups(Math.round(views * p.saveRate))],
-        ['Average watch time', clock(p.watch) + ' of ' + clock(p.length)],
+        // Instagram gives a Reel's average watch time but not its length, and photos have neither
+        ...(p.watch
+          ? [['Average watch time', clock(p.watch) + (p.length ? ' of ' + clock(p.length) : '')] as [string, string]]
+          : []),
       ]
     : [];
   return (
@@ -78,7 +81,7 @@ export function MediaDrawer({
             <div className="m-mediaDrawer__top">
               <div className="m-mediaDrawer__thumb">
                 <Img src={p.thumb} alt={p.thumbAlt} sizes="160px" />
-                <span className="m-mediaDrawer__len">{clock(p.length)}</span>
+                {p.length ? <span className="m-mediaDrawer__len">{clock(p.length)}</span> : null}
               </div>
               <div className="m-mediaDrawer__what">
                 <p className="m-mediaDrawer__caption">{p.caption}</p>

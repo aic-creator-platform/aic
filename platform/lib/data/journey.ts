@@ -486,7 +486,9 @@ export async function getCreatorAccounts(creatorId: string): Promise<CreatorAcco
       since: shortDate(l.connected_at),
       read:
         l.status === 'connected'
-          ? ago(l.last_read_at ?? l.connected_at).replace(/^Just now$/, 'just now')
+          ? l.last_read_at
+            ? ago(l.last_read_at).replace(/^Just now$/, 'just now')
+            : 'in a few minutes'
           : shortDate(l.expired_at ?? l.connected_at),
     })),
     accounts: accounts.map((a) => ({

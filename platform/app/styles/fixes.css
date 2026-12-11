@@ -224,3 +224,12 @@
     padding: 1.6rem;
   }
 }
+
+/* "reading your posts": the live dot beside the line, above the Media and Accounts screens */
+.m-syncNotice {
+  align-items: center;
+  margin-bottom: 2rem;
+}
+.m-syncNotice .a-live {
+  flex: none;
+}

@@ -450,3 +450,30 @@ export async function mediaDetails(ids: string[]): Promise<Record<string, MediaD
   }
   return out;
 }
+
+/** How many creators have a new Instagram or Facebook connection whose first read hasn't finished (the sync runs
+    every few minutes): the Media and Accounts screens say "reading your posts" until it has. Daily re-reads don't
+    count, so the notice shows only after a connect. A creator sees their own; a brand its creators; admins all. */
+export async function metaFirstReads(scope: { creatorId?: string; brandId?: string } = {}): Promise<number> {
+  const v = await requireActor('admin', 'brand', 'creator');
+  let where = sql``;
+  if (v.role === 'creator') where = sql`and l.creator_id = ${v.creatorId ?? '00000000-0000-0000-0000-000000000000'}`;
+  else if (scope.creatorId) where = sql`and l.creator_id = ${scope.creatorId}`;
+  if (v.role === 'brand' || scope.brandId) {
+    const b = scope.brandId ? await findBrand(scope.brandId) : null;
+    const brandId = b?.id ?? (v.role === 'brand' ? v.brandIds[0] : null);
+    if (!brandId) return 0;
+    assertBrand(v, brandId);
+    where = sql`${where} and exists (select 1 from campaign_creators cc join campaigns ca on ca.id = cc.campaign_id
+      where cc.creator_id = l.creator_id and ca.brand_id = ${brandId} and cc.status = 'active')`;
+  }
+  const [r] = (await db().execute(sql`
+    select count(distinct l.creator_id)::int as n from meta_logins l
+    where l.status = 'connected' ${where}
+      and (l.last_read_at is null or exists (
+        select 1 from jobs j where j.kind = 'meta.sync' and j.status in ('queued', 'running')
+          and j.payload->>'loginId' = l.id::text and j.payload->>'trigger' = 'connect'))`)) as unknown as {
+    n: number;
+  }[];
+  return r?.n ?? 0;
+}

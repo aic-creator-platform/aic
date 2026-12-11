@@ -435,7 +435,7 @@ function MediaScreen({
                       <span className="m-mediaCard__plat">
                         <PlatformIcon platform={p.platform} />
                       </span>
-                      <span className="m-mediaCard__len">{clock(p.length)}</span>
+                      {p.length ? <span className="m-mediaCard__len">{clock(p.length)}</span> : null}
                     </span>
                     <span className="m-mediaCard__body">
                       <span className="m-mediaCard__who">
@@ -513,7 +513,7 @@ function MediaScreen({
                       <td className="-num">{compact(v)}</td>
                       <td className="-num">{compact(likes)}</td>
                       <td className="-num">{groups(Math.round(v * p.commentRate))}</td>
-                      <td className="-num">{clock(p.watch)}</td>
+                      <td className="-num">{p.watch ? clock(p.watch) : '-'}</td>
                       <td className="-num">{data.days[p.day]}</td>
                       <td className="-num">
                         {dollars(sales.sales)}
