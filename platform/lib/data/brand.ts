@@ -773,21 +773,45 @@ const formWeeksDays = () => formWeekStarts().daysIn;
 /** One campaign's creators tab: every creator with links in it, to date. */
 export async function listCampaignCreators(campaignId: CampaignId): Promise<TableData> {
   const c = await campaignFor(campaignId);
-  const links = await linkFigures(c.brandId, { campaignId: c.id });
+  const [links, enrolled] = await Promise.all([
+    linkFigures(c.brandId, { campaignId: c.id }),
+    db().execute(sql`
+      select cr.id, cr.name, cr.handle, cr.slug,
+        coalesce((select array_agg(p.placement::text) from creator_placements p where p.creator_id = cr.id), '{}') as placements
+      from campaign_creators cc join creators cr on cr.id = cc.creator_id
+      where cc.campaign_id = ${c.id} and cc.status = 'active'
+      order by cr.name`) as unknown as Promise<Record<string, unknown>[]>,
+  ]);
   const daysIn = formWeeksDays();
   const groups = groupLinks(links, (l) => l.creatorId).sort((a, b) => b.fin + b.settling - (a.fin + a.settling));
+  const seen = new Set(groups.map((g) => g.first.creatorId));
   return {
     head: ['Creator', 'Handle', 'Placements', 'Clicks', 'Purchases', 'Final sales', 'Settling', 'Form'],
-    rows: groups.map((g) => [
-      g.first.creator,
-      '@' + g.first.handle,
-      placeList(g.places),
-      int(g.clicks),
-      int(g.purchases),
-      cents(g.fin),
-      cents(g.settling),
-      formText(formOf(g.weeks, daysIn)),
-    ]),
+    rows: groups
+      .map((g) => [
+        g.first.creator,
+        '@' + g.first.handle,
+        placeList(g.places),
+        int(g.clicks),
+        int(g.purchases),
+        cents(g.fin),
+        cents(g.settling),
+        formText(formOf(g.weeks, daysIn)),
+      ])
+      .concat(
+        enrolled
+          .filter((r) => !seen.has(String(r.id)))
+          .map((r) => [
+            String(r.name),
+            '@' + handleOf(r.handle as string | null, String(r.slug)),
+            placeList(new Set(r.placements as PlacementKind[])),
+            '0',
+            '0',
+            cents(0),
+            cents(0),
+            formText(formOf(new Array(daysIn.length).fill(0), daysIn)),
+          ]),
+      ),
   };
 }
 
@@ -841,7 +865,8 @@ export async function listBrandCreators(brandRef: string, page = 1): Promise<Tab
   const [links, enrolled] = await Promise.all([
     linkFigures(b.id, { from }),
     db().execute(sql`
-      select cr.id, cr.name, cr.handle, cr.slug, c.name as campaign
+      select cr.id, cr.name, cr.handle, cr.slug, c.name as campaign,
+        coalesce((select array_agg(p.placement::text) from creator_placements p where p.creator_id = cr.id), '{}') as placements
       from campaign_creators cc join campaigns c on c.id = cc.campaign_id join creators cr on cr.id = cc.creator_id
       where c.brand_id = ${b.id} and cc.status = 'active'
       order by cr.name, c.name`) as unknown as Promise<Record<string, unknown>[]>,
@@ -850,7 +875,10 @@ export async function listBrandCreators(brandRef: string, page = 1): Promise<Tab
   const groups = groupLinks(links, (l) => l.creatorId);
   const seen = new Set(groups.map((g) => g.first.creatorId));
   /* creators on a campaign without a link yet still belong on the list, at zero */
-  const waiting = new Map<string, { name: string; handle: string; campaigns: Set<string> }>();
+  const waiting = new Map<
+    string,
+    { name: string; handle: string; campaigns: Set<string>; places: Set<PlacementKind> }
+  >();
   for (const r of enrolled) {
     const id = String(r.id);
     if (seen.has(id)) continue;
@@ -858,6 +886,7 @@ export async function listBrandCreators(brandRef: string, page = 1): Promise<Tab
       name: String(r.name),
       handle: handleOf(r.handle as string | null, String(r.slug)),
       campaigns: new Set<string>(),
+      places: new Set(r.placements as PlacementKind[]),
     };
     w.campaigns.add(String(r.campaign));
     waiting.set(id, w);
@@ -880,7 +909,7 @@ export async function listBrandCreators(brandRef: string, page = 1): Promise<Tab
         w.name,
         '@' + w.handle,
         [...w.campaigns].sort().join(', '),
-        '',
+        placeList(w.places),
         '0',
         '0',
         cents(0),
